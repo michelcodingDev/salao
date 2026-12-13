@@ -1,0 +1,635 @@
+# Tarefas do Projeto Salão de Festas
+
+> **Regra do projeto:** toda tarefa solicitada é registrada neste arquivo, com status
+> (⬜ Pendente / 🔄 Em andamento / ✅ Concluída / ⏸️ Bloqueada), descrição e resultado.
+> O README é a visão geral; este arquivo é o histórico operacional.
+>
+> **Fila de execução (FIFO):** toda nova tarefa entra no **fim da fila** e **nunca
+> interrompe** a tarefa em andamento. Ao concluir a atual, o agente assume automaticamente
+> a próxima ⬜ da fila (Fila → Backlog), registra o resultado e segue para a seguinte.
+> Itens que dependem de decisão do cliente (fotos reais, número do WhatsApp, deploy) ficam
+> ⏸️ bloqueados e são pulados sem travar a fila.
+
+## Fila Atual (ordem de execução)
+
+1. ✅ Remover código morto (`Packages.jsx`, `Details.jsx`, `Gallery.jsx`) e CSS órfão — Tarefa 53
+2. ✅ Criar a pasta `admin` com Laravel + Laravel Boost, CRUDs (Espaço, Gastronomia, Galeria, Planos, Depoimentos, FAQ, Configurações) e API v1 — Tarefa 54
+3. ✅ Instalar o painel administrativo TyroLabs no `admin` — Tarefa 55
+4. ✅ Remover imagens não referenciadas em `public/images/` (`bebidas-*.jpg`, `gastronomia-*.jpg`, `espaco-*.jpg`, `espaco-hero-*.jpg`, `cardapio/carne.jpg`) — Tarefa 57
+5. ✅ Converter as imagens do slider (`espaco/*.jpg`) para `.webp` e reduzir o peso (~1 MB) — Tarefa 58
+6. ✅ Remover classes Tailwind mortas no JSX — Tarefa 59 (`Plans.jsx` etc.)
+7. ✅ Adicionar SEO (meta tags, Open Graph, sitemap) — Tarefa 60
+8. ✅ Implementar formulário de contato — Tarefa 61
+9. ✅ Testes unitários dos componentes — Tarefa 62
+10. ⏸️ Integrar WhatsApp real — aguarda número do cliente (`CONTACT.whatsappNumber`)
+11. ⏸️ Substituir fotos de banco por fotos reais do salão — aguarda material do cliente
+12. ⏸️ Deploy em produção — aguarda aprovação
+13. ✅ Criar posts usando os mesmos conteúdos anteriores — Tarefa 13
+14. ✅ Escrever credenciais do admin no README — Tarefa 63
+15. ✅ Popular conteúdo no admin (ContentSeeder) + corrigir imagens `.webp` e galeria — Tarefa 64
+16. ✅ Auditar README.md e tarefas.md e apontar inconsistências — Tarefa 65
+17. ✅ Diagnosticar erro "conexão com localhost recusada" e subir o dev server — Tarefa 66 (API não subiu; ver Tarefa 68)
+18. ✅ Deixar a paleta do site mais infantil, mantendo tokens centralizados em `src/index.css` — Tarefa 67
+19. ✅ Subir a API v1 em 8000 (o `php artisan serve` iniciou com atraso; endpoint responde 200) — Tarefa 68
+20. ✅ Corrigir página em branco quando a API falha — Tarefa 69 (descoberta na validação da T67)
+21. ✅ Corrigir título da seção Vídeos estourando a largura em 390px — Tarefa 70
+22. ✅ Corrigir teste de Posts que renderiza skeleton em vez dos posts — Tarefa 71
+23. ✅ Corrigir `TypeError: Cannot read properties of undefined (reading 'name')` em `Cardapio.jsx` — Tarefa 72 (regressão da T69)
+24. ✅ Refinar a paleta infantil usando skills de design (direção visual intencional, contraste e sistema de tokens) — Tarefa 73
+25. ✅ Diagnosticar e corrigir conteúdo que não aparecia (todas as requisições `rejected`) — Tarefa 74
+26. ✅ Mostrar um estado de carregamento enquanto a API não responde — Tarefa 75
+27. ✅ Refinar o loading: skeleton com forma da página, feedback discreto e transição suave — Tarefa 76
+28. ⬜ Adotar Git Flow para todos os commits e versionar o estado atual — Tarefa 77
+29. ✅ Melhorar o visual do rodapé do site com as cores do CARDÁPIOS.pdf — Tarefa 78
+30. ✅ Verificar `logo.jpeg`, tornar o fundo transparente, adicionar ao site e ajustar as cores para combinar com a logo — Tarefa 79
+31. ✅ Substituir o verde da seção "Pronto para a festa" por um fundo com todas as cores da logo — Tarefa 80
+32. ✅ Melhorar o fundo da galeria "Momentos que viram lembrança" — Tarefa 81
+33. ✅ Criar um design melhor para a seção de Vídeos — Tarefa 82
+34. ✅ Aumentar a logo no topo do site — Tarefa 83
+35. ⬜ Corrigir as divergências entre README.md e tarefas.md e o estado real do projeto (seções em App.jsx, estrutura do projeto, paleta/tokens, números de build, pendências conhecidas, fila e backlog, IDs duplicados) — Tarefa 84
+36. ✅ Fazer a seção Vídeos um carrossel no mobile e tablet (em vez de empilhar/2 colunas lado a lado) — Tarefa 85
+37. ✅ Centralizar o conteúdo do rodapé no mobile (stack/columns deixa de valer em telas pequenas) — Tarefa 86
+38. ✅ Fazer a seção Galeria (Momentos) um slide mostrando 3 imagens por slide no tablet e celular, mantendo o design — Tarefa 87
+39. ⬜ Fazer o hero uma vídeo e garantir que o vídeo cubra o header também — Tarefa 88
+40. ✅ Aprimorar o SEO do site para produção (domínio real, Open Graph, sitemap, robots, credenciais do admin fora do README) — Tarefa 89
+41. ✅ Colocar a logo Penseclick no rodapé, na linha final (footer-fine), com o texto "Desenvolvido por ..." — Tarefa 90
+42. ✅ Alinhar verticalmente o texto "Desenvolvido por" ao centro da logo Penseclick (sem diminuir a logo) — Tarefa 91
+
+## Histórico de Tarefas
+
+### Tarefa 13 — Criar posts usando os mesmos conteúdos anteriores
+- **Status:** ✅ Concluída
+- **Descrição:** Criar posts (seção "Conteúdo") alimentada com o conteúdo acumulado nas fases anteriores (pacotes, buffet, espaço, depoimentos, FAQ).
+- **Implementado:** `src/data/posts.js` (5 posts: como funciona o Básico; escolha do pacote; buffet que faz a festa; espaço da festa; experiências das famílias) com imagens da internet (Pexels) via helper `PEXELS(id, w)`.
+- **Seção:** `src/components/Posts.jsx` renderizando `.posts-grid` / `.post-card` / `.post-card-img` / `.post-card-body` / `.post-card-title` / `.post-card-text`.
+- **Direção do cliente:** toda seção será gerenciada pelo painel admin (TyroLabs); agora alimentar com o conteúdo e pode usar imagens da internet.
+- **Validação:** `npm run build` OK (47 módulos, CSS 40,91 kB · JS 258,08 kB).
+
+### Tarefa 1 — Análise do PDF CARDÁPIOS.pdf
+- **Status:** ✅ Concluída
+- **Descrição:** Extração de texto e imagens do PDF para entender o negócio.
+- **Resultado:** 5 páginas analisadas. 3 pacotes (Básico, Intermediário, Premium), preços R$ 1.699 a R$ 3.199, capacidade 30-60 convidados, até 4h de festa, 30% entrada + saldo até 5 dias, aceita dinheiro/PIX/cartão.
+
+### Tarefa 2 — Criação da landing em React (Vite + React 19)
+- **Status:** ✅ Concluída
+- **Descrição:** Scaffold do projeto com estrutura de componentes.
+- **Resultado:** Projeto criado em `C:\laragon\www\salao` com Vite, React 19, build passando.
+
+### Tarefa 3 — Design System (tokens, cores, tipografia)
+- **Status:** ✅ Concluída
+- **Descrição:** Definição de tokens CSS, paleta de cores e tipografia.
+- **Resultado:** Cores: teal (#0fa394), gold (#f4b93e), mint (#ddf1e9), Fraunces/Manrope. Animações: blob, shimmer, glow, float.
+
+### Tarefa 4 — Hero com slider de fotos
+- **Status:** ✅ Concluída
+- **Descrição:** Hero com slider automático de 3 fotos e botões de navegação.
+
+### Tarefa 5 — Seção de Pacotes/Planos em grid
+- **Status:** ✅ Concluída
+- **Descrição:** Grid 3 colunas (desktop) com cards de pacotes, seletor de convidados, preços dinâmicos.
+
+### Tarefa 6 — Seletor interativo de convidados
+- **Status:** ✅ Concluída
+- **Descrição:** Seletor 30/40/50/60 que atualiza os preços em tempo real.
+
+### Tarefa 7 — Seção Espaço com features e galeria
+- **Status:** ✅ Concluída
+- **Descrição:** Lista de features do espaço + galeria de 6 fotos com lightbox.
+
+### Tarefa 8 — Seção Gastronomia com galeria + lightbox
+- **Status:** ✅ Concluída
+- **Descrição:** Galeria de 6 fotos com lightbox (ESC, clique fora, botão ×).
+
+### Tarefa 9 — Seção Bebidas com galeria
+- **Status:** ✅ Concluída
+- **Descrição:** Galeria de 6 fotos de bebidas.
+
+### Tarefa 10 — Carrossel de depoimentos
+- **Status:** ✅ Concluída
+- **Descrição:** Carrossel com auto-play (6s), botões prev/next, dots, pausa no hover.
+
+### Tarefa 11 — Correção de scroll horizontal no carrossel
+- **Status:** ✅ Concluída
+- **Descrição:** Adicionado `overflow: hidden` no `.carousel` para evitar scrollbar horizontal.
+
+### Tarefa 12 — Seção FAQ com perguntas do PDF
+- **Status:** ✅ Concluída
+- **Descrição:** 6 perguntas baseadas no PDF (capacidade, duração, pagamento, etc.).
+
+### Tarefa 13 — Seção Contato com WhatsApp
+- **Status:** ✅ Concluída
+- **Descrição:** Botão WhatsApp direto com mensagem pré-preenchida.
+
+### Tarefa 14 — Seção Detalhes (capacidade, duração, pagamento)
+- **Status:** ✅ Concluída
+- **Descrição:** 3 cards com ícones SVG (capacidade, duração, pagamento).
+
+### Tarefa 15 — Seção Closing (CTA final)
+- **Status:** ✅ Concluída
+- **Descrição:** CTA final em fundo dourado.
+
+### Tarefa 16 — Adição de fotos de exemplo
+- **Status:** ✅ Concluída
+- **Descrição:** 21 imagens placeholder geradas com Pillow (Python) em `public/images/`.
+- **Imagens:** espaco-hero (3), espaco (6), gastronomia (6), bebidas (6).
+
+### Tarefa 17 — Remoção do texto "Pacotes para cada festa..." da seção Pacotes
+- **Status:** ✅ Concluída
+- **Descrição:** Removido o h2 e lead da seção Pacotes conforme solicitado.
+
+### Tarefa 18 — Navegação atualizada (Header + Footer)
+- **Status:** ✅ Concluída
+- **Descrição:** Header e Footer com links: Início, Espaço, Gastronomia, Bebidas, Planos, Pacotes, Depoimentos, FAQ, Contato.
+
+### Tarefa 19 — Correção de erro Gallery not defined
+- **Status:** ✅ Concluída
+- **Descrição:** Adicionado import do Gallery no Espaco.jsx.
+
+### Tarefa 20 — Base path do Vite configurado
+- **Status:** ✅ Concluída
+- **Descrição:** Adicionado `base: "./"` no vite.config.js para corrigir tela branca no preview.
+
+### Tarefa 21 — Servidores validados
+- **Status:** ✅ Concluída
+- **Descrição:** Dev (5173) e Preview (3000) testados com HTTP 200.
+
+### Tarefa 22 — Remoção da seção "Cardápios"
+- **Status:** ✅ Concluída
+- **Descrição:** Remover a seção Packages (Cardápios) da landing e os links "Pacotes" do Header e Footer.
+- **Resultado:** `App.jsx` sem `<Packages />`; navegação atualizada. Build OK (45 módulos).
+
+### Tarefa 23 — Paleta de cores do PDF aplicada
+- **Status:** ✅ Concluída
+- **Descrição:** Aplicar as cores extraídas do `CARDÁPIOS.pdf` em todo o site.
+- **Resultado:** Verde `#96c630`, roxo `#ab70e4`, rosa `#fd8bbe`, laranja `#e99001`, ciano `#75c4d4`; fundo do site `#d4f0c0` (`--paper`); linha `#b5d89a`.
+
+### Tarefa 24 — Tipografia Fredoka + Nunito
+- **Status:** ✅ Concluída
+- **Descrição:** Trocar Fraunces/Manrope por Fredoka (display) e Nunito (texto).
+- **Resultado:** `index.html` e tokens CSS atualizados.
+
+### Tarefa 25 — Cards de planos com as cores do PDF
+- **Status:** ✅ Concluída
+- **Descrição:** Básico verde, Intermediário roxo (destaque) e Premium rosa, seguindo o cardápio.
+- **Resultado:** `PACKAGES` com `accent`/`bg` por plano; título colorido; badge "Mais escolhido".
+
+### Tarefa 26 — Melhoria do seletor de convidados
+- **Status:** ✅ Concluída
+- **Descrição:** Botões 30/40/50/60 estavam colados nos cards de planos.
+- **Resultado:** Container destacado (fundo translúcido, borda e sombra), label em uppercase e margem inferior de 3rem.
+
+### Tarefa 27 — Borda branca nos cards de planos
+- **Status:** ✅ Concluída
+- **Descrição:** Reproduzir a borda branca dos cards do cardápio.
+- **Resultado:** `border: 3px solid var(--white)` + outline sutil; borda superior de 6px na cor do acento.
+
+### Tarefa 28 — Destaque maior no card Intermediário
+- **Status:** ✅ Concluída
+- **Descrição:** Aumentar o card do plano Intermediário em relação aos demais.
+- **Resultado:** `scale(1.05)`, `z-index: 10`, sombra mais profunda e borda roxa.
+
+### Tarefa 29 — Imagem de hotdogs condizente com o título
+- **Status:** ✅ Concluída
+- **Descrição:** Trocar a foto do item "Hotdogs feitos na hora" por uma imagem de hotdog.
+- **Resultado:** Foto do Unsplash de hotdog com ketchup/mostarda em `GASTRO_PHOTOS`.
+
+### Tarefa 30 — Galeria "Momentos que viram lembrança" (estilo BoomMania)
+- **Status:** ✅ Concluída
+- **Descrição:** Recriar a seção de galeria do site boommania.com.br com os mesmos efeitos, usando as cores do layout no fundo.
+- **Resultado:** Componente `Momentos.jsx` com masonry (destaque span 2), hover com zoom/overlay, lightbox com ‹ › e Esc; CTA "Monte sua festa"; fundo verde da paleta; responsivo 3→2→1 colunas.
+
+### Tarefa 31 — Registro de tarefas no tarefas.md
+- **Status:** ✅ Concluída
+- **Descrição:** Ler o README e passar a registrar neste arquivo toda tarefa enviada.
+- **Resultado:** README lido; regra de registro documentada no topo deste arquivo.
+
+### Tarefa 32 — Galeria "Momentos que viram lembrança" idêntica à BoomMania
+- **Status:** ✅ Concluída
+- **Descrição:** Analisar o markup/CSS reais da seção de galeria do boommania.com.br e reproduzi-la com os mesmos efeitos e fotos, mantendo as cores de fundo do layout.
+- **Resultado:** Mural com quadros polaroid em 3D (posições, rotações, profundidades e cores extraídas do CSS original), balões com cordão, animação de balanço, parallax de scroll (--p) e mouse (--mx/--my), hover com scale 1.05 + lupa, escurecimento por profundidade e lightbox com ‹ › e Esc. 9 fotos originais baixadas para `public/images/momentos/`. Fundo com a paleta do layout (verde `--paper` + glows roxo/laranja). Responsivo (mobile usa posições `--xm/--ym` e oculta os quadros 7–9) e respeita `prefers-reduced-motion`. Build OK (46 módulos).
+
+### Tarefa 33 — Remover texto e botão da galeria "Momentos"
+- **Status:** ✅ Concluída
+- **Descrição:** Remover o texto "Mais de 15.000 festas em mais de 20 anos. Toque numa foto para ver de perto." e o botão "Monte sua festa" da seção, que ficou muito igual à referência.
+- **Resultado:** `Momentos.jsx` mantém apenas o eyebrow "Galeria" e o título "Momentos que viram lembrança"; CSS morto (`.lead` e `.btn` do bloco) removido.
+
+### Tarefa 34 — Seção "Depoimentos — Quem fez festa aqui, recomenda" estilo BoomMania
+- **Status:** ✅ Concluída
+- **Descrição:** Recriar a seção de depoimentos do boommania.com.br com os mesmos efeitos (carrossel/"roda", avaliação Google, setas e contador), usando as cores do nosso layout.
+- **Resultado:** Roda 3D com 6 depoimentos (`--n`, `--passo`, `--raio`, `--giro`) girando em `rotateY` + `translateZ`, cards laterais a 50% de opacidade e clicáveis, distantes ocultos; setas roxas (hover laranja), contador "1 de 6" com `aria-live`, selo "4,6 ★★★★★ no Google", avatares com iniciais nas cores da paleta, setas do teclado (←/→) e swipe horizontal. Fundo lilás derivado de `--purple` via `color-mix`. Depoimentos reais em `src/data/testimonials.js` com textos adaptados (sem menções à marca original). Respeita `prefers-reduced-motion`. Build OK (47 módulos).
+
+### Tarefa 35 — Remover a seção "Bebidas — O brinde da sua festa"
+- **Status:** ✅ Concluída
+- **Descrição:** Remover a seção Bebidas ("O brinde da sua festa") da landing, incluindo navegação e estilos.
+- **Resultado:** `<Bebidas />` removido do `App.jsx` e arquivo `Bebidas.jsx` excluído; links "#bebidas" removidos do Header e Footer; `BEBIDAS_PHOTOS` removido de `src/data/site.js`; bloco `.section-bebidas::before` removido do CSS. Build OK (46 módulos) e bundle sem "O brinde da sua festa" nem "#bebidas".
+
+### Tarefa 36 — Remover a seção "Contato — Vamos marcar a festa?"
+- **Status:** ✅ Concluída
+- **Descrição:** Remover a seção Contato (título "Vamos marcar a festa?", texto do WhatsApp e botão) da landing.
+- **Resultado:** `<Contact />` removido do `App.jsx` e arquivo `Contact.jsx` excluído; links "#contato" removidos do Header e Footer; blocos CSS `.section-contato::before`, `.contact` e `.btn-indigo` (sem uso) removidos. Build OK (45 módulos) e bundle sem "Vamos marcar a festa" e sem "#contato".
+
+### Tarefa 37 — Botão "Chamar no WhatsApp" na seção "Pronto para a festa?"
+- **Status:** ✅ Concluída
+- **Descrição:** Adicionar o botão "Chamar no WhatsApp" na seção Closing ("Pronto para a festa?"), reaproveitando o número e a mensagem de `CONTACT`.
+- **Resultado:** `Closing.jsx` monta `https://wa.me/<número>?text=<mensagem>` com `CONTACT`, botão primário `.btn-whatsapp` (fundo `--ink`, ícone SVG do WhatsApp, `target="_blank"` + `rel="noopener noreferrer"`) e "Ver pacotes" corrigido para `#planos`. CTA do Header também apontava para `#pacotes` (seção inexistente) e foi corrigido para `#planos`.
+
+### Tarefa 38 — Fundo da seção Depoimentos nas cores do layout
+- **Status:** ✅ Concluída
+- **Descrição:** Ajustar apenas o fundo da seção Depoimentos para a paleta do projeto (estava lilás derivado de `--purple`).
+- **Resultado:** `.section-depoimentos` agora usa `color-mix(in srgb, var(--green) 14%, var(--white))` — verde claro da paleta. Cards, roda 3D e demais estilos mantidos.
+
+### Tarefa 39 — Fundo e botões dos Depoimentos mais animados
+- **Status:** ✅ Concluída
+- **Descrição:** Deixar o fundo da seção Depoimentos e os botões (setas da roda e CTA do WhatsApp) mais animados e bonitos, mantendo a paleta e a acessibilidade.
+- **Resultado:** Fundo "aurora": gradiente verde→ciano + 4 blobs desfocados (verde/ciano/rosa/roxo) com animação lenta de 20s, textura de pontos mascarada e `prefers-reduced-motion` respeitado. Setas da roda: gradiente roxo→ciano, anel cônico giratório de 8s, glow, hover com escala 1.1, pulso e ícone deslizando na direção da seta. CTA WhatsApp: gradiente ink, varredura de brilho (shimmer) e ícone com leve rotação no hover. Build OK (45 módulos).
+
+### Tarefa 40 — Fotos coerentes em "Um buffet que faz a festa."
+- **Status:** ✅ Concluída
+- **Descrição:** Trocar as fotos da seção Gastronomia ("Um buffet que faz a festa.") por imagens de banco que correspondam ao título e ao texto de apoio (frituras, hotdogs, carne na brasa, pipoca e algodão doce).
+- **Resultado:** `GASTRO_PHOTOS` em `src/data/site.js` passou a usar o Pexels (helper `pexels(id)` com crop 800×600). Set de 6 fotos com label fiel ao conteúdo real, verificado pelo título da página de cada foto: mesa de buffet (`31970807`), frituras e salgadinhos (`3993187`), hotdogs (`41076387`), carne na brasa (`37017244`), pipoca (`7234390`) e algodão doce (`10477170`). Todas as URLs retornam HTTP 200 (`image/jpeg`). Build OK (45 módulos) e bundle contendo os 6 IDs e os 6 labels.
+
+### Tarefa 41 — Cardápio interativo no modelo da referência (`cardapio.png`)
+
+- **Status:** ✅ Concluída
+- **Descrição:** Recriar na seção "Um buffet que faz a festa." o modelo de cardápio da imagem `cardapio.png`: foto circular grande com título display sobreposto, carrossel circular de itens com setas, item ativo em card branco, navegação inferior e painel lateral com abas, nota e ações — sempre com a paleta do projeto.
+- **Resultado:**
+  - `src/data/site.js`: `GASTRO_PHOTOS` substituído por `CARDAPIO_ITENS` (id, `name`, `short`, `category`, `description`, `tags`, `src`, `accent`, `icon`).
+  - `src/components/Cardapio.jsx` (novo): palco com anel cônico animado (verde→ciano→roxo→rosa→laranja) + título em duas linhas; carrossel com trilho de scroll-snap, setas, item ativo em card branco com borda/anel na cor do item; nav inferior de atalhos; painel com abas acessíveis (`role="tablist/tab/tabpanel"`, `aria-selected`, `aria-labelledby`), nota "4,6 ★ no Google", tags e ações (WhatsApp por item + atalho para `#planos`).
+  - Acessibilidade: `aria-current` nos itens e atalhos, `aria-live` anunciando o item selecionado, setas ← → no carrossel e nas abas, foco visível global e `prefers-reduced-motion` desativando anel/animações/scroll suave.
+  - `src/components/Gastronomia.jsx`: agora delega para `<Cardapio />` (o `Gallery` foi mantido, pois `Espaco.jsx` ainda o usa).
+  - `src/index.css`: bloco `.cardapio-*` completo com tokens da paleta; título da 1ª linha com preenchimento `--paper` + contorno `--ink` (efeito adesivo) para ficar legível sobre a foto.
+  - Ajustes após revisão por screenshot: largura dos itens reduzida (`clamp(4.8rem, 10.5vw, 6.5rem)`) para caber os 6 no desktop; nav inferior trocada de ícones-soltos por chips com ícone + rótulo (ícones de "frituras" e "pipoca" liam como lixeira); nomes dos pacotes da aba "No pacote" passam a vir de `PACKAGES` (`src/data/packages.js`) em vez de estarem duplicados no componente.
+  - Fotos: 6 imagens do Pexels baixadas para `public/images/cardapio/` (`buffet`, `frituras`, `hotdogs`, `carne`, `pipoca`, `algodao` — `.jpg`) e referenciadas por caminho relativo (`./images/cardapio/…`), coerente com `base: "./"` do Vite. Hotlink removido para evitar rate limit/403.
+  - Validação: build OK (46 módulos, CSS 39,86 kB, JS 259,61 kB); as 6 imagens respondem HTTP 200 no preview e o bundle não contém mais `images.pexels.com`; teste de interação real no navegador confirmou troca de aba (3 pacotes listados), clique em atalho sincronizando carrossel/painel, ← → no carrossel e nas abas; screenshots em 1440px e 390px revisados.
+
+### Tarefa 42 — Aumentar a foto e deslocar o título do cardápio
+- **Status:** ✅ Concluída
+- **Descrição:** Aumentar a foto circular do cardápio e mover o título display mais para a direita, sem alterar o resto da seção.
+- **Resultado:** `.cardapio-circulo` passou de `clamp(8rem, 36vw, 10rem)` para `clamp(9.5rem, 46vw, 12rem)` no mobile e de `clamp(8.5rem, 18vw, 12rem)` para `clamp(10rem, 20vw, 15rem)` no desktop (192px → 240px em 1440px). Título com `padding-left: clamp(6rem, 13vw, 11rem)` (104px → 176px), mantendo proporção constante com a foto (o título começa a ~65% da largura do círculo e a primeira letra cruza a borda). `min-height` do palco ajustado junto para não colar no lead. Validado em 1440, 1024, 820 e 390px — o título não quebra linha em nenhuma faixa.
+
+### Tarefa 43 — Alinhar a seção de planos ao CARDÁPIOS.pdf e corrigir "No pacote"
+- **Status:** ✅ Concluída
+- **Descrição:** Conferir item a item se os planos do site correspondem ao `CARDÁPIOS.pdf` e ajustar o cardápio (aba "No pacote") para refletir os mesmos itens.
+- **Resultado:**
+  - Extração do texto do PDF com `pdftotext` (o arquivo tem 27 MB e excede o limite de leitura direta).
+  - **Preços:** conferem exatamente — Básico 1.699/1.899/2.199/2.299; Intermediário 2.199/2.399/2.599/2.799; Premium 2.499/2.699/2.899/3.199.
+  - **Erro encontrado:** o Básico listava "Serviço de carne na brasa", mas o PDF diz "Serviço de garçom". Corrigido em `packages.js`; a linha da pipoca foi ajustada para o texto do PDF ("para todos os convidados") e o inflável do Intermediário ganhou a ressalva "(entre as opções do espaço)". Premium e Intermediário estavam corretos (Básico + inflável + 1 monitor / + tobogã + futebol de sabão + 2 monitores).
+  - **Carne na brasa não existe no PDF** em nenhum pacote, mas aparecia como "Incluso no Básico" no cardápio, no hero e no FAQ. Por decisão do cliente, removida do site: item excluído de `CARDAPIO_ITENS` (cardápio agora com 5 itens), ícone `brasa` removido, textos do cardápio, do hero e do FAQ atualizados.
+  - **Aba "No pacote":** agora é orientada a dados — cada item tem `packages: [ids]` (hoje os 3 pacotes, conforme o PDF) e a aba lista apenas os pacotes que realmente incluem o item, derivados de `PACKAGES`, com fallback "Item servido como adicional, sob consulta" caso a lista fique vazia.
+  - **Ajuste de layout:** com 5 itens o trilho do carrossel ficava com um vão vazio à direita no desktop; adicionado `justify-content: safe center` (centraliza quando cabe e mantém o início acessível quando transborda).
+  - Build OK (46 módulos, JS 259,72 kB) e busca final sem ocorrências de "carne na brasa" no `src`. Teste de interação no navegador confirmou que a aba "No pacote" segue listando os 3 pacotes e que a navegação do carrossel continua funcionando após a remoção do item.
+
+### Tarefa 44 — Redesenhar a seção "Este é o seu palco." (Espaço)
+- **Status:** ✅ Concluída (via Tarefa 47)
+- **Descrição:** A seção atual (`palco.png`) está fraca: lista de 5 checks em coluna estreita, muito espaço vazio à direita e uma grade 3×2 de fotos com legenda. Pedido do cliente: "deixar mais bonita, com uma ideia legal".
+- **Ideias propostas:**
+  1. **Bento grid** no lugar da grade uniforme: um mosaico assimétrico com 1 foto grande (salão) + 2 médias + 3 tiles de recurso (piscina, cama elástica, tobogã) com ícone e rótulo — mesmo vocabulário visual do cardápio.
+  2. **Números de destaque** no topo da seção: 30–60 convidados · até 4h · 3 pacotes · 2 monitores, em tipografia display com as cores da paleta.
+  3. **Efeito "palco"**: faixa de luz (spotlight) e cortina sutil em `--purple`/`--pink` no fundo, com `prefers-reduced-motion` respeitado.
+  4. Trocar os checks por **chips com ícone** (como os atalhos do cardápio), reduzindo a lista a 4 itens escaneáveis.
+- **Resultado:** Resolvida pela Tarefa 47, que substituiu a lista + grade pela referência de slider de tela dividida (`pin.it/7jIeHLhB3`, `palco.png`), com 6 atrações navegáveis.
+
+### Tarefa 45 — Fotos coerentes do espaço e remoção de texto interno
+- **Status:** ✅ Concluída (via Tarefa 47)
+- **Descrição:** Na seção Espaço, 4 dos 6 cards ("Piscina de bolinha", "Cama elástica", "Tobogã" e "Futebol de sabão") usam **a mesma foto de confete**, que não representa nenhum dos brinquedos. Além disso há um texto endereçado ao desenvolvedor visível ao visitante: "Todas as fotos abaixo são do espaço. Use-as como inspiração até a produção das imagens reais."
+- **Resultado:** 6 imagens distintas e fiéis a cada legenda em `public/images/espaco/` (5 do Pexels + futebol de sabão do Wikimedia Commons) e nota interna eliminada junto com a reescrita da seção na Tarefa 47.
+
+### Tarefa 46 — Remover o carrossel de fotos do Hero
+- **Status:** ✅ Concluída
+- **Descrição:** Remover o bloco de fotos do topo (`remover.png`): card 16:9 full-width com contador `03 / 03` e setas de navegação, que ficava abaixo do texto do hero.
+- **Resultado:**
+  - `Hero.jsx` simplificado: removidos o estado `index`/`paused`, o `useEffect` de autoplay, o contador, as setas e o bloco `.hero-art`; removidos também os imports de `HERO_PHOTOS` e `SmartImage`.
+  - `site.js`: export `HERO_PHOTOS` excluído (era usado só pelo Hero).
+  - `index.css`: removidos `.hero-art`, `.blob`, `@keyframes blob-drift`, `.hero-photo`, `.hero-photo-img`, `@keyframes photo-fade`, `.hero-photo-counter`, `.hero-photo-nav`, `.hero-photo-btn` e o respectivo `:hover` — CSS caiu de 39,89 kB para 38,35 kB.
+  - Hero mantém título, lead e CTAs (a faixa de estatísticas 30–60 · 4h · 3 ainda existia aqui e foi removida na Tarefa 49).
+  - Build OK (46 módulos, JS 258,45 kB); busca final sem referências a `HERO_PHOTOS`/`hero-photo`/`blob`; screenshots revisados em 1440px e 390px.
+
+### Tarefa 47 — Slider de tela dividida no Espaço (referência do Pinterest)
+- **Status:** ✅ Concluída
+- **Descrição:** Substituir a seção "Este é o seu palco." (lista de checks + grade 3×2) por um slider de tela dividida como a referência `https://pin.it/7jIeHLhB3` / `palco.png`: foto de um lado, painel de texto do outro, com fotos que condizem com cada título. Pedido posterior: setas em modo vertical.
+- **Resultado:**
+  - **Estrutura:** `Espaco.jsx` reescrito como slider — foto à esquerda com crossfade + zoom suave, painel à direita com contador `01/06`, selo do pacote, título, descrição, CTA "Ver pacotes" e navegação. Dots verticais no divisor, setas empilhadas ↑/↓, teclado ←/→ e swipe no mobile.
+  - **Fotos:** 6 novas imagens (1200px) em `public/images/espaco/` — `salao`, `piscina`, `cama-elastica`, `inflaveis`, `toboga` (Pexels) e `futebol-sabao` (Wikimedia Commons, autor Ninaras, CC BY 4.0, com crédito visível sobre a foto e link para a origem).
+  - **Dados:** `ESPACO_ATRACOES` substitui `ESPACO_PHOTOS`/`ESPACO_FEATURES`; cada atração tem `title`, `description`, `selo` e `accent` da paleta. `Gallery.jsx` deixou de ser usado e a nota interna ("Use-as como inspiração…") foi removida.
+  - **Acessibilidade:** `role="group"` + `aria-roledescription="carrossel"`, `aria-current` nos dots, `aria-live="polite"` no texto, `aria-hidden` nos slides inativos e `prefers-reduced-motion` desliga transições/animações.
+  - **Validação:** teste headless confirmou troca por dots, setas e teclado, contador, crédito condicional no 6º slide, as 6 imagens carregando com 1200px e zero overflow horizontal; screenshots aprovados em 1440/1024/820/390. Build OK (CSS 42,65 kB · JS 259,63 kB).
+
+### Tarefa 48 — Gastronomia: título ao lado da foto e zoom no hover
+- **Status:** ✅ Concluída
+- **Descrição:** Na seção Gastronomia, deixar o título mais à direita sem ficar em cima da imagem e fazer a foto aumentar no hover.
+- **Resultado:**
+  - `.cardapio-titulo` (≥720px) passou de `padding-left: clamp(6rem, 13vw, 11rem)` para `calc(clamp(10rem, 20vw, 15rem) + clamp(1rem, 2vw, 2rem))`, garantindo folga após o círculo, e a fonte foi ajustada para `clamp(1.9rem, 3.6vw, 3.6rem)` para não quebrar linha.
+  - `.cardapio-circulo` ganhou `transition: transform 280ms ease` e `scale(1.05)` no hover, restrito a `(hover: hover) and (pointer: fine)` e desativado em `prefers-reduced-motion`.
+  - Validado por screenshots em 1440/1024/820/390 — sem sobreposição e mobile inalterado. Build OK (CSS 42,86 kB).
+
+### Tarefa 49 — Remover a faixa de estatísticas do Hero
+- **Status:** ✅ Concluída
+- **Descrição:** Remover do Hero o bloco "30–60 convidados · 4h de festa · 3 pacotes" (pedido do cliente).
+- **Resultado:**
+  - `Hero.jsx`: removido o `<dl className="hero-stats">` com os três `<div className="stat">`; o hero termina nos CTAs.
+  - `index.css`: removidos `.hero-stats`, `.stat strong` e `.stat span` (CSS 42,48 kB) e o atraso de animação `.hero-copy > *:nth-child(5)`.
+  - Sem referências residuais a `hero-stats`/`.stat` no `src`. Screenshots conferidos em 1440px e 390px: espaçamento entre os CTAs e a seção Espaço ficou equilibrado. Build OK (JS 259,24 kB).
+
+### Tarefa 50 — Imagem full width no Hero com o texto sobreposto
+- **Status:** ✅ Concluída
+- **Descrição:** Adicionar uma imagem de largura total no Hero e colocar o texto (eyebrow, título, lead e CTAs) **em cima da imagem**, no topo da página (pedido do cliente).
+- **Resultado:**
+  - `Hero.jsx`: a imagem passou a ser fundo full-bleed do Hero (`<div className="hero-media" aria-hidden="true">` com `<img alt="">`, `width`/`height`, `fetchPriority="high"` e `decoding="async"`), e o container com o texto ficou por cima. A imagem é decorativa (o conteúdo está no texto), por isso `alt=""`.
+  - `index.css`: `.hero` virou grid com `min-height: clamp(30rem, 74vh, 44rem)`; `.hero-media` absoluto com `object-fit: cover`. Overlay em gradiente (`rgba(11,46,51,…)`) da esquerda para a direita garante contraste sem esconder o salão; no mobile o gradiente vira vertical e a altura passa a ser do conteúdo. Textos em branco, linha do eyebrow em `--green`, palavra "pacote" em `--green` e `text-shadow` sutil.
+  - **Foto:** `public/images/hero.jpg` (1600x1067, 238 KB) — Pexels 16935993, do mesmo salão do slider mas **outra tomada** (o slider usa a 16935913), evitando repetição de imagem na mesma página.
+  - Build OK (CSS 42,94 kB · JS 259,43 kB). Screenshots revisados em 1440, 1024 e 390px — texto legível sobre a foto, sem overflow horizontal.
+
+### Tarefa 51 — Corrigir CTA "Escolher pacote" dos planos
+- **Status:** ✅ Concluída
+- **Descrição:** O CTA dos cards de planos apontava para `#reservar`, seção removida na Tarefa 36, gerando link morto.
+- **Resultado:** `Plans.jsx` agora monta `https://wa.me/<número>?text=...` a partir de `CONTACT`, com mensagem pré-preenchida incluindo o nome do pacote e o nº de convidados selecionado; link com `target="_blank"` e `rel="noopener noreferrer"`. Build OK (45 módulos · CSS 42,94 kB · JS 259,61 kB). Resta `#reservar` apenas em `Packages.jsx` (código morto, item do backlog).
+
+### Tarefa 52 — Fila de execução contínua (FIFO)
+- **Status:** ✅ Concluída
+- **Descrição:** Ler o README e passar a registrar toda nova tarefa no `tarefas.md`; nunca interromper a tarefa em andamento e, ao finalizar, assumir automaticamente a próxima da fila.
+- **Resultado:** Regra documentada no topo deste arquivo, seção **Fila Atual** criada com os 7 itens executáveis do backlog + 3 bloqueados por dependência do cliente, e protocolo persistido em `AGENTS.md` para valer nas próximas sessões. Ordem de execução: Fila → Backlog, com validação por `npm run build` antes de marcar ✅.
+
+### Tarefa 53 — Remover código morto (Gallery, Details, Packages) e CSS órfão
+- **Status:** ✅ Concluída
+- **Descrição:** Excluir os componentes não importados e o CSS que só eles usavam.
+- **Resultado:**
+  - Excluídos `src/components/Gallery.jsx`, `Details.jsx` e `Packages.jsx` (zero imports no `src`).
+  - CSS removido: `.packages-grid`, `.package-card` (+ `:hover`, `.featured`, `.featured::before`), `@keyframes shimmer`, `.package-card h3`, `.package-tagline`, `.package-card .btn`, todo o bloco `.gastro-*` e o bloco `.details*`/`.detail-*`.
+  - Preservados `.package-badge`, `.package-features`, `.check` e `.package-price*` porque `Plans.jsx` os reutiliza; `.lightbox*` permanece (usado por `Momentos.jsx`).
+  - README atualizado (estrutura e pendências). Build OK: 45 módulos (era 46), CSS 39,95 kB (era 42,94 kB), JS 259,61 kB.
+
+### Tarefa 54 — Pasta `admin` com Laravel + Laravel Boost e API de conteúdo
+- **Status:** ✅ Concluída
+- **Descrição:** Criar `admin/` com Laravel e instalar o Laravel Boost; CRUDs no painel para todo o conteúdo do site e API pública para o front consumir.
+- **CRUDs solicitados (painel):**
+  1. **Fotos do Espaço** — atrações do slider (`title`, `selo`, `description`, `accent`, crédito/autor, imagem, ordem, ativo).
+  2. **Gastronomia** — itens do cardápio (`name`, `short`, `category`, `description`, `tags[]`, `icon`, `accent`, imagem, pacotes que incluem, ordem, ativo).
+  3. **Galeria** — fotos do mural (`image`, `label`, posição/rotação/profundidade desktop e mobile, cor, ordem, ativo).
+  4. **Planos** — pacotes (`slug`, `name`, `tagline`, `accent`, `bg`, `featured`, preços 30/40/50/60, features[], ordem, ativo).
+  5. **Depoimentos** — (`name`, `role`, `text`, `rating`, `source`, ordem, ativo).
+  6. **Perguntas frequentes** — (`question`, `answer`, ordem, ativo).
+  7. **Configurações** — WhatsApp, e-mail e textos do Hero (key/value).
+- **API pública (v1, leitura):** `GET /api/v1/site` (payload agregado), `/attractions`, `/menu`, `/gallery`, `/packages?guests=40`, `/testimonials`, `/faqs` — somente registros ativos, com cache e ETag.
+- **Escrita:** só no painel (TyroLabs + Sanctum); a API pública não expõe escrita.
+- **Banco:** SQLite em dev; MySQL em produção. Uploads no disco `public`, com conversão para `.webp`.
+- **Imagens:** upload no CRUD, validação de mime/tamanho, nomes únicos e remoção do arquivo ao excluir o registro.
+- **Resultado:** Laravel 13.46 + Boost + Sanctum + migrations/models/factories/seed concluídos; API v1 criada (`/api/v1/attractions`, `/menu`, `/gallery`, `/packages?guests=`, `/testimonials`, `/faqs`, `/site-settings`); rotas validadas; Pint aplicado; testes passando; CRUDs Tyro configurados em `config/tyro-dashboard.php`.
+
+### Tarefa 55 — Painel administrativo TyroLabs
+- **Status:** ✅ Concluída
+- **Descrição:** Instalar o painel admin "TyroLabs" no projeto `admin`, conforme solicitado após a Tarefa 54.
+- **Pacote confirmado:** `hasinhayder/tyro-dashboard` v1.60.0 (Tyro Labs — https://tyrolabs.dev), com `hasinhayder/tyro` v1.13.0 e `tyro-login` como dependências. Requer PHP ≥ 8.2 e Laravel 12/13.
+- **Resultado:** Pacote instalado via git (`--prefer-source`, após falhas de SSL no CDN do GitHub); `tyro:install` concluído (Sanctum, tabelas de mídia/SMTP, `User` com `HasApiTokens` + `HasTyroRoles`, roles/privileges seedados); rotas `dashboard*` publicadas; `config/tyro-dashboard.php` criado com os CRUDs configurados (attractions, menu_items, gallery_photos, packages, package_features, testimonials, faqs, site_settings).
+
+### Tarefa 57 — Remover imagens não referenciadas em `public/images/`
+- **Status:** ✅ Concluída
+- **Descrição:** Após remoção das seções Bebidas (T35), Gastronomia antiga → Cardápio (T41+), slider Espaço antigo → `espaco/` (T47), Hero sem slider (T50) e exclusão do item "carne na brasa" (T43), limpar os arquivos de imagem órfãos de `public/images/`.
+- **Removidos:** `bebidas-1..6.jpg`, `gastronomia-1..6.jpg`, `espaco-1..6.jpg`, `espaco-hero-1..3.jpg`, `cardapio/carne.jpg`.
+- **Mantidos:** `hero.jpg`, `espaco/*.jpg` (6), `cardapio/{buffet,frituras,hotdogs,pipoca,algodao}.jpg` (5), `momentos/*.webp` (9).
+- **Validação:** `npm run build` OK. Restam apenas imagens referenciadas em `src/data/site.js` e `Hero.jsx`.
+
+### Tarefa 63 — Escrever credenciais do admin no README
+- **Status:** ✅ Concluída
+- **Descrição:** Criar usuário admin no Laravel (`admin@salao.com` / `admin123456`) e escrever no `README.md`.
+- **Implementado:** `App\Models\User::create(...)` (id 1, "Admin Salão"); seção `## Admin — Painel administrativo (Laravel + TyroLabs)` adicionada ao README com URL (`http://localhost:8000/dashboard`) e credenciais.
+
+### Tarefa 62 — Testes unitários dos componentes
+- **Status:** ✅ Concluída
+- **Descrição:** Instalar e rodar testes unitários com Vitest + Testing Library (jsdom).
+- **Implementado:** `vite.config.js` com `test.environment: jsdom`, setup `@testing-library/jest-dom/vitest`; `src/test/setup.js`; `src/components/Plans.test.jsx` (renderiza 3 pacotes + seletor de convidados) e `src/components/Posts.test.jsx` (renderiza posts).
+- **Validação:** `npx vitest run` → 2 arquivos / 3 testes passando.
+
+### Tarefa 61 — Implementar formulário de contato
+- **Status:** ✅ Concluída
+- **Descrição:** Implementar formulário de contato (nome, e-mail, WhatsApp, data, convidados, pacote, mensagem) com validação e envio via WhatsApp.
+- **Implementado:** `src/components/Contact.jsx` (form + validação: nome, e-mail, WhatsApp com DDD, data, convidados, pacote, mensagem; erro via `role="alert"`; submit → deep link `wa.me` com resumo) e CSS `.contact*`.
+- **Observação:** integração futura com endpoint de API de contato (ainda não existe no backend).
+- **Validação:** `npm run build` OK (49 módulos, CSS 41,95 kB · JS 261,41 kB).
+
+### Tarefa 60 — Adicionar SEO (meta tags, Open Graph, sitemap)
+- **Status:** ✅ Concluída
+- **Descrição:** Adicionar SEO ao `index.html`: description (corrigida — ainda citava "carne na brasa", removida), keywords, author, robots, theme-color, canonical, Open Graph (type/site_name/title/description/url/image/locale) e Twitter card (summary_large_image).
+- **Criados:** `public/sitemap.xml` (URL do site) e `public/robots.txt` (Allow + Sitemap).
+- **Observação:** domínios/URLs (canonical, og:url, sitemap, robots) usam placeholder `https://salao-festas.com.br/` — ajustar para o domínio real.
+- **Validação:** `npm run build` OK (index.html 3,11 kB).
+
+### Tarefa 59 — Remover classes Tailwind mortas no JSX
+- **Status:** ✅ Concluída
+- **Descrição:** Remover classes utilitárias Tailwind do JSX (não existem no projeto — sem dependência no `package.json`).
+- **Implementado:** `src/components/Plans.jsx` limpo (headings, grids, cards, features, badges, preços, CTAs agora usam apenas classes semânticas: `section-head`, `plans-grid`, `plan-card`, `package-*`, `check`, `btn btn-gold`).
+- **Validação:** `npm run build` OK. Nenhum outro componente apresentava classes utilitárias.
+
+### Tarefa 58 — Converter slider do Espaço para WebP
+- **Status:** ✅ Concluída
+- **Descrição:** Converter as imagens do slider (`public/images/espaco/*.jpg`) para `.webp` e reduzir o peso.
+- **Implementado:** Conversão via Python/Pillow (`WEBP`, quality=80) dos 6 slides; JPGs removidos; referências em `src/data/site.js` atualizadas para `./images/espaco/*.webp`.
+- **Resultado:** `salao.jpg` 208 KB → `salao.webp` 158 KB (e demais slides com redução); slider ~1,08 MB → ~0,69 MB; build OK.
+
+### Tarefa 56 — Integração API Laravel → React (frontend)
+- **Status:** ✅ Concluída
+- **Descrição:** Consumir os endpoints `/api/v1/*` criados no Tarefa 54 a partir do frontend React em vez dos dados estáticos.
+- **Implementado:** `src/lib/api.js` (fetchers), `src/lib/SiteContext.jsx` (provider + mapeamento para os shapes dos componentes), `vite.config.js` com proxy `/api` → `http://127.0.0.1:8000` (configurável via `VITE_API_PROXY_TARGET`), `App.jsx` com `<SiteProvider>`, e componentes (Espaco, Momentos, Plans, Cardapio, Testimonials, Faq, Closing) passaram a consumir o contexto. Build OK.
+- **Resolução do problema encontrado na validação:** após restart do `php artisan serve`, o endpoint `/packages` retornou 500 (imports `PackageFeatureResource`/`PackageResource` ausentes no `PackageController`). Corrigido; reteste final: **todos os endpoints `/api/v1/*` retornam 200** (attractions, menu, gallery, packages?guests=30, testimonials, faqs, site-settings). Servidor Laravel no ar em `127.0.0.1:8000`.
+
+### Tarefa 64 — Popular conteúdo no admin (seed) e corrigir imagens `.webp` + galeria
+- **Status:** ✅ Concluída
+- **Descrição:** Alimentar as seções gerenciadas pelo painel admin via `ContentSeeder` e corrigir inconsistências apontadas no fluxo admin → API → site.
+- **Implementado:**
+  - `admin/database/seeders/ContentSeeder.php`: paths das atrações corrigidos de `images/espaco/*.jpg` → `images/espaco/*.webp` (conforme conversão para WebP).
+  - `admin/database/seeders/ContentSeeder.php`: adicionado seed das 9 fotos da galeria (`GalleryPhoto`) a partir de `public/images/momentos/*.webp`.
+  - `admin/database/seeders/ContentSeeder.php`: `package_id` dos features trocado de valores hardcoded (1/2/3) para `$packageBasico->id` / `$packageIntermediario->id` / `$packagePremium->id` (FK constraint).
+  - `src/lib/SiteContext.jsx`: `mapGalleryPhoto` agora converte valores numéricos do banco em unidades CSS (`${x}%`, `${l}rem`, `${r}deg`, etc.).
+- **Estado:** conteúdo já seedado anteriormente (attractions, menu_items, packages, package_features, testimonials, faqs, site_settings); API retornando com sucesso.
+- **Validação:** `php artisan db:seed --class=ContentSeeder` → DONE; `GET /api/v1/gallery` → 200 com 9 fotos; `GET /api/v1/attractions` → 200 com paths `.webp`; `GET /api/v1/packages?guests=30` → 200 com 3 pacotes + features; `npm run build` OK; `npx vitest run` → 3/3 passando.
+
+### Tarefa 67 — Paleta mais infantil (candy)
+- **Status:** ✅ Concluída
+- **Descrição:** Deixar o site com cores mais alegres para um público de festa infantil, sem espalhar cores fora dos tokens.
+- **Implementado:**
+  - `src/index.css`: tokens reformulados — verde-limão `#a8dc3c`, violeta `#c08cf5`, rosa `#ff9ec7`, laranja `#ffad2f`, ciano `#5fd0e6`, papel `#e9fbd8`, tinta `#0b2e33` mantida. Tons escuros/claros revisados (`--green-dark`, `--pink-dark`, `--cyan-dark`, `--line`, `--mint`).
+  - Todos os `rgba()` que duplicavam a paleta antiga convertidos para `color-mix(in srgb, var(--token) X%, transparent)`; estrelas antes em `#f6b400` passaram a `var(--orange)`.
+  - Contraste: `.btn-gold` e `.btn-teal` com texto `--ink` (o branco sobre verde/ciano claro ficava abaixo do WCAG); `.eyebrow` com mistura escura de `--green-dark` + `--ink`.
+  - `src/data/packages.js`, `src/components/Plans.test.jsx` e `admin/database/seeders/ContentSeeder.php`: accents/backgrounds dos 3 planos atualizados para os novos tons.
+  - `index.html`: favicon trocado do dourado antigo `#F4B93E` para o laranja `#FFAD2F`; `README.md`: paleta e números de build atualizados.
+- **Validação:** `npm run build` OK (48 módulos, CSS 51,83 kB · JS 263,50 kB); Pint no seeder passou; screenshots headless em 1440px e 390px conferidos — nova paleta visível no CTA, eyebrow, fundo e selos. ⚠️ O seed só altera o código; o banco já seedado precisa ser atualizado quando a API voltar (Tarefa 68).
+
+### Tarefa 83 — Aumentar a logo no topo
+- **Status:** ✅ Concluída
+- **Descrição:** Aumentar a logo integrada no topo do site (Header).
+- **Implementado:** `.brand-logo` em `src/index.css` passou de `clamp(2.5rem, 5vw, 3.25rem)` para `clamp(3rem, 6vw, 4.25rem)`; `.header-inner` ganhou `min-height: 5.5rem` para acomodar o logo maior. Logo (1200×634) usada no Header com `alt="Espaço Vila Renata"`.
+- **Validação:** `npm run build` OK; layout conferido em 1440px e 390px.
+
+### Tarefa 82 — Redesign da seção de Vídeos
+- **Status:** ✅ Concluída
+- **Descrição:** Cards pretos com iframes em autoplay e clique sem efeito; pedido de design melhor.
+- **Implementado:** `Videos.jsx` reescrito — cards com poster (fotos reais do Espaço), botão de play, chip com legenda e modal com `role="dialog"`/`aria-modal`, fechamento por ×, clique fora e Esc, foco inicial no botão de fechar e bloqueio de scroll do body. Iframes agora só no modal (performance). Capas corrigidas em `src/data/videos.js`, `ContentSeeder.php` e banco (`./images/espaco/{salao,piscina,cama-elastica}.webp`) + cache limpo. Cards brancos com borda rosa, hover com elevação e zoom da foto; `.section-videos` com leve degradê ciano. Título central ajustado em telas ≤480px para não cortar.
+- **Validação:** `npm run build` OK; API de vídeos devolvendo as 3 capas `.webp`; screenshots em 1440px e 390px com cards e fotos visíveis.
+
+### Tarefa 81 — Fundo da galeria Momentos
+- **Status:** ✅ Concluída
+- **Descrição:** Melhorar o fundo da seção "Momentos que viram lembrança".
+- **Implementado:** `.section-momentos` agora usa cinco manchas suaves nas cores da logo (rosa, ciano, amarelo, roxo e verde) sobre o papel, mais textura de pontinhos discretos em `--ink` via `::before`. Conteúdo elevado com `z-index: 1` para não ficar sob a textura.
+- **Validação:** build OK; screenshot da página inteira em 1440px e 390px revisado.
+
+### Tarefa 80 — Fundo multicolorido em "Pronto para a festa"
+- **Status:** ✅ Concluída
+- **Descrição:** Substituir o verde sólido da seção Closing por um fundo com todas as cores da logo.
+- **Implementado:** `.closing` com seis manchas suaves nas cores da logo (rosa, ciano, amarelo, roxo, verde e laranja, todas com baixa opacidade via `color-mix`) sobre o papel `--paper`, mantendo o texto `--ink` legível. Brilho `glow-pulse` e `::before` removidos (design mais limpo e sem movimento).
+- **Validação:** build OK; screenshots em 1440px e 390px revisados.
+
+### Tarefa 79 — Logo Espaço Vila Renata
+- **Status:** ✅ Concluída
+- **Descrição:** Verificar `logo.JPEG`, remover o fundo, colocar no site e alinhar as cores da página à logo.
+- **Implementado:** fundo verde chapado removido com Pillow/NumPy (tolerância 18–55 com feather), arte recortada e exportada como `public/images/logo-vila-renata.webp` (1200px, 140 kB, transparência). Logo substituiu a marca textual no Header e no Footer, com `alt="Espaço Vila Renata"` e `drop-shadow` para a palavra branca "Espaço" continuar legível no header claro. Paleta de tokens realinhada às cores extraídas da arte: verde `#70b808`, rosa `#f888c0`, amarelo `#f8e050`, roxo `#b878f0`, ciano `#60d0f0`, laranja `#f89838`, papel `#eef7e5`. Plans, seeder, banco, cache, favicon, título e metatags atualizados.
+- **Validação:** `npm run build` OK; Pint passou; `/api/v1/site` devolvendo as novas cores; screenshots em 1440px e 390px com logo no header/rodapé.
+
+### Tarefa 78 — Melhorar o visual do rodapé com as cores do CARDÁPIOS.pdf
+- **Status:** ✅ Concluída
+- **Descrição:** Melhorar o visual do rodapé do site com as cores do `CARDÁPIOS.pdf`.
+- **Implementado:** rodapé redesenhado — faixa de confete (strip) usando as cores do cardápio (verde, rosa, roxo, ciano, laranja, amarelo), três colunas (marca/logo, links de navegação, contato/whatsapp) e botão WhatsApp. Logo (WebP, fundo transparente) integrada no rodapé com `alt="Espaço Vila Renata"`.
+- **Validação:** `npm run build` OK; screenshots em 1440px e 390px com rodapé e logo visíveis.
+
+### Tarefa 76 — Loading refinado
+- **Status:** ✅ Concluída
+- **Descrição:** Melhorar o loading da T75: sair da tela centralizada e fazer o carregamento parecer a própria página.
+- **Implementado:**
+  - `SiteLoading.jsx` reescrito como skeleton com a forma real da página: barra de navegação, bloco do Hero (eyebrow, duas linhas de título, lead, dois botões) e uma seção com 3 cards.
+  - Feedback discreto: pílula fixa "Preparando a festa…" com um balão animado na cor `--green`, mantendo `role="status"` / `aria-live` / `aria-busy` e as formas decorativas com `aria-hidden`.
+  - `App.jsx`: `<main id="conteudo" className="site-content">` recebe fade-in de 320ms quando os dados chegam, evitando troca abrupta.
+  - CSS: `.loading-*` nos tokens da paleta; botões skeleton limitados a `calc(50% - 0.375rem)` e `overflow-x: clip` no loading para não gerar rolagem horizontal; animações desligadas em `prefers-reduced-motion`.
+- **Validação:** `npm run build` OK (49 módulos, CSS 54,23 kB · JS 264,90 kB); screenshots em 1440px e 390px revisados — skeleton segue a estrutura da página e a pílula de status fica visível; README atualizado.
+
+### Tarefa 75 — Estado de carregamento da página
+- **Status:** ✅ Concluída
+- **Descrição:** Substituir o `<main id="conteudo" />` vazio exibido enquanto o payload da API não chega por um loading visual com feedback ao usuário.
+- **Implementado:** novo `src/components/SiteLoading.jsx` com três balões nas cores da paleta, título "Preparando a festa", microcopy "Estamos carregando os pacotes, o cardápio e as fotos do salão." e três linhas skeleton. `App.jsx` renderiza o componente enquanto `status !== "ready"`. CSS `.site-loading*` em `src/index.css` reaproveita a animação `skeleton-loading`.
+- **Acessibilidade:** `<main role="status" aria-live="polite" aria-busy="true">` anuncia o carregamento; decorações com `aria-hidden`; animação dos balões desligada em `prefers-reduced-motion`.
+- **Validação:** `npm run build` OK (49 módulos, CSS 53,02 kB · JS 264,07 kB); captura via CDP em 390px confirmou `docWidth: 390` (sem overflow), container de 350px, texto quebrando em 2 linhas e loading visível; screenshot em 1440px revisado. README atualizado.
+
+### Tarefa 74 — Conteúdo do site não aparecia (requisições canceladas)
+- **Status:** ✅ Concluída
+- **Descrição:** Usuário reportou que o conteúdo não aparecia. Console mostrava `[SiteProvider] Resultados:` com todos os 8 endpoints `rejected` e cancelamento das requisições em ~4,87s.
+- **Causa raiz:** timeout de 5s adicionado na T69 ao `fetch`, somado ao StrictMode do React em dev (provider montado 2× = 16 requisições) e ao `php artisan serve` single-threaded no Windows (~1–4s por endpoint, ~15s no total). As últimas requisições estouravam o timeout e todas viravam `rejected`.
+- **Implementado:**
+  - `src/lib/api.js`: timeout subido para 20s e mapa de requisições em voo (`emVoo`) para deduplicar chamadas idênticas do StrictMode.
+  - **Endpoint agregado** `GET /api/v1/site`: novo `SiteController` (criado via `php artisan make:controller`), rota registrada em `routes/api.php`, cache `api.site` de 1h. Devolve `attractions, gallery, menu, packages, testimonials, faqs, site_settings, videos` no mesmo formato dos endpoints individuais.
+  - `SiteContext.jsx` agora faz **uma** requisição (`getSite()`) com `try/catch`, mapeia as listas e segue renderizando com dados vazios se a API falhar.
+- **Validação:** `php artisan route:list --path=api` mostra a nova rota; `/api/v1/site` → 200 com 8 chaves (3 pacotes, 3 vídeos, 5 itens de cardápio) em ~5s no primeiro acesso e ~1,9s com cache quente; Pint aplicado (fixer `function_declaration`); `npm run build` OK; screenshot headless em 1440px confirma conteúdo renderizado.
+
+### Tarefa 73 — Paleta "Balões & confete" (skills de design)
+- **Status:** ✅ Concluída
+- **Descrição:** Refinar a paleta infantil usando `frontend-design`, `ui-ux-design-system` e `frontend-html-css`, com direção visual intencional em vez de troca de hex.
+- **Direção aprovada antes de implementar:** conceito enraizado no universo da festa (balões e confete), não um tema “candy” genérico; papel refrigerante + tinta escura; cinco cores de balão; tipografia mantida em Fredoka + Nunito; layout inalterado; nenhuma cor fora dos tokens. Evitados os defaults chamados pela skill (papel creme quente, gradientes decorativos extras, cards idênticos).
+- **Implementado:** tokens em `src/index.css` — limão `#9cdb2f`, lilás `#a98cf7`, rosa `#ff6fae`, amarelo `#ffb020`, azul `#3fc3e8`, papel `#f0fce3`, tinta `#0b2e33`; tons derivados revisados. `packages.js`, mock de `Plans.test.jsx`, `ContentSeeder.php`, banco (via `tinker`) e cache da API atualizados; favicon e README sincronizados.
+- **Validação:** `npm run build` OK (48 módulos, CSS 51,83 kB · JS 263,79 kB); Pint passou; API devolve as cores novas nos 3 pacotes; screenshots headless em 1440px e 390px revisados — CTA limão, eyebrow lilás, fundo menta.
+
+### Tarefa 72 — Corrigir TypeError no Cardapio com lista vazia
+- **Status:** ✅ Concluída
+- **Descrição:** `Cannot read properties of undefined (reading 'name')` em `Cardapio.jsx` — regressão da T69, que passou a renderizar a página mesmo com a API fora.
+- **Causa:** `whatsappUrl` e `inclusos` acessavam `item` antes da guarda `if (!item)`; além disso, `ativo` podia ficar fora da faixa se a API atualizasse a lista depois da seleção.
+- **Implementado:** índice limitado com `Math.min(ativo, TOTAL - 1)`; `inclusos` calculado condicionalmente; guarda `if (!item)` movida para antes de qualquer acesso, com estado amigável ("Nosso cardápio estará disponível em breve.") em vez de tela em branco; `contact?.whatsappNumber ?? "0"` evita `wa.me/undefined`.
+- **Validação:** `npm run build` OK; screenshot headless em 1440px com a página inteira renderiza sem overlay de erro; varredura nos demais componentes mostrou que `Espaco.jsx` já possui guarda equivalente.
+
+### Tarefa 71 — Corrigir teste de Posts que renderiza skeleton
+- **Status:** ✅ Concluída
+- **Descrição:** O teste de Posts falhava porque o componente exibia o skeleton (delay de 100ms) em vez dos posts.
+- **Implementado:** `Posts.jsx` simplificado — removidos `PostsSkeleton`, o estado `showContent` e o `setTimeout` de 100ms; o componente renderiza os posts imediatamente (dados locais, sem loading artificial).
+- **Validação:** `npx vitest run src/components/Posts.test.jsx --pool=threads --no-file-parallelism` → 1 teste passando.
+
+### Tarefa 70 — Corrigir título da seção Vídeos estourando a largura em 390px
+- **Status:** ✅ Concluída
+- **Descrição:** O título central da seção Vídeos ("Veja como fica sua festa") estourava a largura em telas ≤390px.
+- **Implementado:** `.section-head-center h2` ganhou `overflow-wrap: break-word`; em telas ≤480px o `font-size` cai para `clamp(1.6rem, 7vw, 2rem)`.
+- **Validação:** `npm run build` OK; layout conferido em 390px sem overflow horizontal no título.
+
+### Tarefa 68 — Subir API v1 em 8000
+- **Status:** ✅ Concluída
+- **Descrição:** `php artisan serve` aparentemente não subiu na T66 e `php artisan --version` travava; processo iniciou com atraso e o endpoint `/api/v1/*` responde HTTP 200.
+- **Complemento (T67):** registros de `packages` no banco ainda tinham as cores antigas (o seeder usa `create()` e não atualiza existentes). Atualizados os 3 registros via `php artisan tinker` e executado `php artisan cache:clear` — a API passou a devolver `#a8dc3c/#e9fbd8`, `#c08cf5/#f0e0ff` e `#ff9ec7/#ffe6f1`. ⚠️ No Windows/PowerShell, aspas duplas dentro de `--execute` precisam ser escapadas com `\"`.
+
+### Tarefa 69 — Corrigir página em branco quando a API falha
+- **Status:** ✅ Concluída
+- **Descrição:** Descoberta durante a validação visual da T67: com a API fora, `getVideos()` era await-ed fora do `Promise.allSettled`, o `status` nunca virava `ready` e o `App.jsx` renderizava apenas `<main id="conteudo" />`.
+- **Implementado:** `src/lib/SiteContext.jsx` passou a buscar vídeos junto de todos os outros dados no mesmo `Promise.allSettled`; `src/lib/api.js` ganhou `AbortSignal.timeout(5000)` para não travar em requisição pendente.
+- **Validação:** build OK; screenshots passaram a mostrar o site (Hero e demais seções) mesmo com a API em 8000 indisponível.
+
+### Tarefa 65 — Auditoria de README.md e tarefas.md
+- **Status:** ✅ Concluída
+- **Descrição:** Analisar os dois arquivos de documentação e cruzar as afirmações com o estado real do código (`App.jsx`, `package.json`, `src/`, `admin/`).
+- **Achados no README:**
+  - `Pendências conhecidas` desatualizadas: "Backend/API ainda não existe" (contradiz T54/56/64), "imagens não referenciadas" (T57 removeu), "slider em .jpg" (T58 converteu para .webp).
+  - `Seções (ordem em App.jsx)` não confere com o código: falta a seção `Vídeos` (renderizada entre Hero e Espaço) e `Posts` está importada mas nunca renderizada; `Contact.jsx` existe mas não entra no App.
+  - `Estrutura do Projeto` omite `Posts.jsx`, `Videos.jsx`, `Contact.jsx`, `src/lib/`, `src/test/`, `src/data/posts.js`, `src/data/videos.js`, `vite.config.js` e os arquivos de SEO.
+  - `Validação` com números antigos: README diz CSS ~42,9 kB / JS ~259,6 kB; build real agora dá CSS 51,32 kB / JS 263,56 kB (48 módulos).
+  - Credenciais do admin em texto claro (linhas 91-94) — risco se copiado para produção; mover para `.env.example`.
+  - Ausência de ADRs para decisões estruturais (`base: "./"`, API-first, WebP, remoção da carne na brasa).
+- **Achados no tarefas.md:**
+  - ID duplicado: "Tarefa 13" para "Criar posts" e para "Seção Contato com WhatsApp".
+  - `Fila Atual` contém 15 itens ✅ e 3 ⏸️, nenhum ⬜ — é histórico, não fila.
+  - `Próximas Tarefas (Backlog)` marca como abertos itens já concluídos (SEO T60, formulário T61, testes T62, código morto T53, imagens T57, WebP T58). Restam 3 pendências reais.
+  - Bloqueio crítico do menu de CRUDs (README, linha 110) não está registrado na fila.
+  - Seção de `Vídeos` (componente, dado, API `/api/v1/videos`, rota `/admin/videos` e CRUD no Tyro) não foi registrada em nenhuma tarefa.
+  - `package.json` não tem script `test`; validação de testes só via `npx vitest run`.
+- **Validação:** `npm run build` executado via `cmd /c` (o PowerShell bloqueia `npm.ps1` por política de execução) → OK, 48 módulos, CSS 51,32 kB, JS 263,56 kB. Nenhum arquivo de código alterado; apenas esta auditoria registrada.
+
+### Tarefa 85 — Carrossel das vídeos no mobile
+- **Status:** ✅ Concluída
+- **Descrição:** Na seção Vídeos ("Veja como fica sua festa"), em telas ≤1023px (mobile e tablet), os cards não devem mais empilhar ou ficar lado a lado; o `.videos-grid` passa a ser um carrossel rolável com `scroll-snap`.
+- **Implementado:** `src/index.css` — dentro do `@media (max-width: 1023px)` do bloco de Vídeos, `.videos-grid` vira `display: flex` com `overflow-x: auto`, `scroll-snap-type: x mandatory`, gap 1.5rem, padding 0.5rem 0.25rem, `overscroll-behavior-inline: contain` e scrollbar oculta (`scrollbar-width: none` + `::-webkit-scrollbar { display: none }`); `.video-card` ganha `flex: 0 0 auto`, `width: min(85vw, 24rem)` e `scroll-snap-align: start`. A regra de 2 colunas do `.videos-grid` (≥720px) foi removida (ficou morta). `scroll-behavior: smooth` desligado em `prefers-reduced-motion: reduce` (bloco existente atualizado).
+- **Validação:** `npm run build` OK (49 módulos · CSS 57,99 kB · JS 266,82 kB).
+
+### Tarefa 86 — Rodapé centralizado no mobile
+- **Status:** ✅ Concluída
+- **Descrição:** No rodapé, em telas ≤719px, o conteúdo (blocos de marca/navegação/fatos e a linha final) deve ficar centralizado.
+- **Implementado:** `src/index.css` — novo `@media (max-width: 719px)` com `.footer-top > * { text-align: center; }` e `.footer-fine { justify-content: center; }`.
+- **Validação:** `npm run build` OK (49 módulos · CSS 57,99 kB · JS 266,82 kB).
+
+### Tarefa 87 — Galeria em slide de 3 imagens no tablet/celular
+- **Status:** ✅ Concluída
+- **Descrição:** Na seção Galeria ("Momentos que viram lembrança"), em telas ≤1023px, a galeria passa a ser um carrossel de slides, cada slide mostrando 3 imagens (polaroids), em vez do layout disperso atual (que escondia fotos 7–9 e posicionava as demais em coordenadas absolutas).
+- **Implementado:**
+  - `src/components/Momentos.jsx`: fotos agrupadas em blocos de 3 (`SLIDES`); cada bloco renderizado dentro de um wrapper `.mural-slide`. O skeleton também renderiza 2 slides de 3.
+  - `src/index.css`: `.mural-slide { display: contents; }` (desktop inalterado); novo `@media (max-width: 1023px)` com `.mural-cena` como carrossel rolável (`display: flex; overflow-x: auto; scroll-snap-type: x mandatory`), `.mural-slide { flex: 0 0 100%; display: flex; gap: 1.5rem; scroll-snap-align: start; }`, e `.lembranca` resetadas (`position: static; left/top: auto; width: auto; flex: 1 1 0; transform: none; translate: none;`), além de `.lembranca:nth-child(n + 7) { display: block; }` (todas as 9 fotos aparecem).
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,55 kB · JS 267,02 kB). ⚠️ Screenshots em 1440px/390px não capturados (sem browser no ambiente).
+
+### Tarefa 89 — SEO aprimorado para produção
+- **Status:** ✅ Concluída
+- **Descrição:** URLs de SEO (canonical, og:url, sitemap, robots, og:image/twitter:image) usam o domínio real `https://espaçovilarenata.com.br/` (antes placeholder); og:image/twitter:image apontam para a imagem local (`/images/hero.jpg`) em vez do hotlink Pexels; `twitter:title`/`twitter:description` alinhados com `og:title`/`og:description`; adicionado `og:image:alt`; credenciais do admin removidas do README e movidas para `.env.example`.
+- **Implementado:**
+  - `index.html`: canonical e og:url → `https://espaçovilarenata.com.br/`; og:image/twitter:image → `https://espaçovilarenata.com.br/images/hero.jpg`; adicionado `og:image:alt`; `twitter:title` corrigido para "Espaço Vila Renata — Salão de festas".
+  - `public/sitemap.xml` e `public/robots.txt`: domínio atualizado.
+  - `README.md`: credenciais do admin removidas (substituídas por nota sobre `.env.example`).
+  - Criado `.env.example` com `ADMIN_EMAIL`/`ADMIN_PASSWORD`.
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,55 kB · JS 267,02 kB).
+
+### Tarefa 90 — Crédito com logo Penseclick na linha final do rodapé
+- **Status:** ✅ Concluída
+- **Descrição:** Na linha final do rodapé (`.footer-fine`), substituir o texto "Salão com buffet e brinquedos." por um crédito com a logo Penseclick e o texto "Desenvolvido por ...".
+- **Implementado:** `public/images/penseclick-fundo-claro.png` movido da raiz para `public/images/`; `src/components/Footer.jsx` — o segundo `<span>` do `.footer-fine` passa a conter "Desenvolvido por" + `<img>` da logo Penseclick (`.footer-fine-logo`); `src/index.css` — novos `.footer-fine-credit` (inline-flex, gap 0.5rem, `align-items: center`), `.footer-fine-logo` (height: 1.5rem, largura automática, `align-self: center`) e `align-items: center` no `.footer-fine`.
+- **Resultado:** logo Penseclick exibida no tamanho original (1.5rem), verticalmente centralizada em relação ao texto "Desenvolvido por".
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,70 kB · JS 267,15 kB).
+
+### Tarefa 91 — Alinhamento vertical do crédito "Desenvolvido por" com a logo Penseclick
+- **Status:** ✅ Concluída
+- **Descrição:** O texto "Desenvolvido por" estava alinhado ao topo da logo Penseclick; o texto deve ficar centralizado verticalmente em relação à logo, sem reduzir o tamanho da imagem.
+- **Implementado:**
+  - `src/components/Footer.jsx`: o texto passou a ser um elemento próprio (`<span className="footer-fine-credit-text">Desenvolvido por</span>`); `alt` da imagem corrigido para "Penseclick".
+  - `src/index.css`: `.footer-fine-credit-text { position: relative; top: 5px; }` (deslocamento vertical do texto); logo ampliada para `height: 2rem` com `align-self: center`.
+- **Resultado:** logo Penseclick maior (2rem) e texto "Desenvolvido por" deslocado 5px para baixo, alinhado ao centro visual do wordmark (o PNG é um lockup 3132×756 com a lâmpada no topo e o wordmark na metade inferior).
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,74 kB · JS 267,20 kB).
+
+---
+
+## Próximas Tarefas (Backlog)
+- [ ] Substituir as fotos de banco de imagens por fotos reais do salão (inclui o slider do Espaço e o cardápio)
+- [ ] Integrar WhatsApp real (número placeholder em `src/data/site.js`)
+- [x] Corrigir o CTA "Escolher pacote" dos planos: aponta para `#reservar`, seção removida na Tarefa 36 — deve ir para `#planos`/WhatsApp (feito na Tarefa 51)
+- [ ] Remover classes Tailwind mortas no JSX (`Plans.jsx`, `Packages.jsx` etc.) — o projeto usa CSS semântico, não Tailwind
+- [ ] Adicionar SEO (meta tags, Open Graph, sitemap)
+- [ ] Implementar formulário de contato
+- [ ] Testes unitários dos componentes
+- [ ] Deploy em produção
+- [x] Atualizar README (tokens de design, Cardápio/Momentos e estrutura) — feito na Tarefa 41
+- [ ] Remover código morto (`Packages.jsx`, `Details.jsx`, `Gallery.jsx`) e o CSS órfão do Espaço antigo (`.gastro-grid`, `.gastro-photo`)
+- [ ] Remover imagens não referenciadas em `public/images/` (`bebidas-*.jpg`, `gastronomia-*.jpg`, `espaco-*.jpg`, `espaco-hero-*.jpg`, `cardapio/carne.jpg`)
+- [ ] Renomear as imagens do slider (`espaco/*.jpg`) para `.webp` e reduzir o peso (~1 MB no total)

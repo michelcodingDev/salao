@@ -1,0 +1,119 @@
+# Salão de Festas — Landing
+
+Landing page em React (Vite + React 19) para os pacotes de salão de festas.
+
+## Conteúdo
+Derivado do cardápio (`CARDÁPIOS.pdf`):
+- **Pacotes:** Básico, Intermediário e Premium.
+- **Itens:** salão com jogos de mesas e toalhas com cobre-manchas, buffets de frituras,
+  hotdogs na hora, piscina de bolinha, cama elástica, pipoca e algodão doce,
+  brinquedos infláveis, monitores, tobogã e futebol de sabão.
+- **Valores:** a partir de R$ 1.699,00 (Básico) até R$ 3.199,00 (Premium).
+- **Condições:** eventos de 30 a 60 convidados, duração de até 4 horas, pagamento com 30% de
+  entrada e saldo até 5 dias antes do evento.
+
+## Comandos
+```bash
+npm run dev    # dev server (http://localhost:5173)
+npm run build  # build de produção
+npm run preview
+```
+
+## Design
+- **Marca:** logo *Espaço Vila Renata* em `public/images/logo-vila-renata.webp`
+  (fundo transparente, obtida de `logo.JPEG`), usada no header e no rodapé.
+- **Paleta:** cores extraídas da logo — verde `#70b808`, rosa `#f888c0`, amarelo
+  `#f8e050`, roxo `#b878f0`, ciano `#60d0f0`, laranja `#f89838`, sobre papel
+  `#eef7e5` e tinta `#0b2e33`. Tokens em `src/index.css`; decorações derivam deles
+  via `color-mix` e textos sobre cores claras usam a tinta (WCAG AA).
+- **Tipografia:** Fredoka (display) e Nunito (texto).
+- **CSS semântico**, sem Tailwind: tokens, classes por componente e `color-mix` para
+  variações da paleta.
+- **Acessibilidade:** skip link, foco visível global, `aria-*` nos controles interativos,
+  navegação por teclado e `prefers-reduced-motion` respeitado em todas as animações.
+
+## Seções (ordem em `App.jsx`)
+Hero → Espaço → Gastronomia → Momentos → Planos → Depoimentos → FAQ → Closing → Footer.
+
+Destaques interativos:
+- **Espaço (`Espaco.jsx`):** slider de tela dividida — foto da atração à esquerda, painel
+  com contador, selo do pacote e texto à direita. Dots verticais no divisor, setas ↑/↓,
+  teclado (←/→), swipe e CTA para os planos. As 6 fotos ficam em `public/images/espaco/`;
+  a do futebol de sabão (Wikimedia Commons) exibe crédito CC BY 4.0 sobre a imagem.
+- **Gastronomia (`Cardapio.jsx`):** cardápio com foto circular (que amplia no hover) e
+  título display ao lado, carrossel de itens com setas, atalhos por categoria e painel com
+  abas ("Visão geral" / "No pacote"), nota do Google e ações de WhatsApp/planos.
+- **Momentos (`Momentos.jsx`):** mural de fotos estilo polaroid com parallax e lightbox.
+- **Depoimentos (`Testimonials.jsx`):** roda 3D com swipe, setas e teclado.
+
+## Estrutura do Projeto
+```
+src/
+├── App.jsx
+├── index.css          → design tokens + base + componentes
+├── main.jsx
+├── data/
+│   ├── packages.js    → pacotes e valores
+│   ├── site.js        → dados do site: cardápio, fotos, FAQ, contato
+│   └── testimonials.js→ depoimentos da roda 3D
+└── components/
+    ├── Header.jsx
+    ├── Hero.jsx
+    ├── Espaco.jsx
+    ├── Cardapio.jsx      → cardápio interativo da seção Gastronomia
+    ├── Gastronomia.jsx   → seção que renderiza o cardápio
+    ├── SmartImage.jsx    → imagem com fallback para placeholder
+    ├── Momentos.jsx
+    ├── Plans.jsx
+    ├── GuestsPicker.jsx
+    ├── Testimonials.jsx
+    ├── Faq.jsx
+    ├── Closing.jsx
+    └── Footer.jsx
+```
+
+## Fotos
+- `public/images/cardapio/` — fotos do cardápio (`buffet`, `frituras`, `hotdogs`,
+  `pipoca`, `algodao`), baixadas do Pexels e servidas localmente. `carne.jpg` ficou
+  órfã após a remoção da carne na brasa.
+- `public/images/momentos/` — 9 fotos do mural.
+- `public/images/hero.jpg` — foto de fundo full-width do Hero, com o texto sobreposto
+  (1600px, Pexels). É outra tomada do salão usada no slider do Espaço, para não repetir a
+  mesma imagem na página.
+- `public/images/espaco/` — 6 fotos do slider do Espaço (1200px, do Pexels), uma por
+  atração: `salao`, `piscina`, `cama-elastica`, `inflaveis`, `toboga` e `futebol-sabao`.
+  A foto `futebol-sabao.jpg` é de Ninaras (Wikimedia Commons, CC BY 4.0) e o crédito é
+  exibido sobre a foto, com link para a origem.
+- `public/images/` — imagens antigas do espaço/hero e das seções removidas
+  (`bebidas-*.jpg`, `gastronomia-*.jpg`, `espaco-*.jpg`, `espaco-hero-*.jpg`), sem uso.
+
+Para trocar uma foto, substitua o arquivo mantendo o mesmo nome e a referência em
+`src/data/site.js`.
+
+## SEO
+- `index.html` inclui meta tags (description, keywords, author, robots, theme-color), canonical, Open Graph (type/site_name/title/description/url/image/image:alt/locale) e Twitter card (summary_large_image).
+- Domínio real: `https://espaçovilarenata.com.br/` (canonical, `og:url`, `public/sitemap.xml`, `public/robots.txt`).
+- `og:image` e `twitter:image` apontam para a imagem local `images/hero.jpg` (via URL absoluta).
+- Criados `public/sitemap.xml` e `public/robots.txt`.
+- Credenciais do admin (e-mail/senha) estão em `.env.example` (não no README).
+
+## Admin — Painel administrativo (Laravel + TyroLabs)
+
+- **URL do painel:** `http://localhost:8000/dashboard`
+- Credenciais (e-mail/senha) do ambiente local estão em `.env.example`.
+- O painel (TyroLabs) expõe os CRUDs de conteúdo (attractions, menu_items, gallery_photos,
+  packages, package_features, testimonials, faqs, site_settings) e configurações.
+- A API pública (`/api/v1/*`) é somente leitura; a escrita de conteúdo fica no painel.
+
+## Validação
+- ✅ `npm run build` — passa sem erros (49 módulos · CSS ~54 kB · JS ~265 kB)
+- ✅ Dev server — `http://localhost:5173`
+- ✅ Preview produção — `http://localhost:3000`
+
+## Pendências conhecidas
+- WhatsApp ainda com número placeholder (`CONTACT.whatsappNumber` em `src/data/site.js`).
+- Imagens não referenciadas em `public/images/` (`bebidas-*.jpg`, `gastronomia-*.jpg`,
+  `espaco-*.jpg`, `espaco-hero-*.jpg`, `cardapio/carne.jpg`).
+- Imagens do slider do Espaço ainda em `.jpg` (~1 MB no total) — converter para `.webp`.
+- Backend/API de conteúdo ainda não existe (em criação na pasta `admin`, Laravel).
+- ⚠️ **Bloqueio Crítico:** Menu de CRUDs no admin (`http://localhost:8000/dashboard`) não está visível, apesar dos recursos estarem definidos em `admin/config/tyro-dashboard.php`. Requer diagnóstico de logs e verificação de rotas (`php artisan route:list`).

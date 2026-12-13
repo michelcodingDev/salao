@@ -1,0 +1,130 @@
+import { useEffect, useState } from "react";
+import { useSite } from "../lib/SiteContext";
+import SmartImage from "./SmartImage";
+
+export default function Videos() {
+  const { videos, status } = useSite();
+  const [activeVideo, setActiveVideo] = useState(null);
+
+  useEffect(() => {
+    if (!activeVideo) return;
+
+    const aoTeclar = (evento) => {
+      if (evento.key === "Escape") setActiveVideo(null);
+    };
+    const overflowAnterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", aoTeclar);
+
+    return () => {
+      window.removeEventListener("keydown", aoTeclar);
+      document.body.style.overflow = overflowAnterior;
+    };
+  }, [activeVideo]);
+
+  if (status === "loading") {
+    return (
+      <section className="section section-videos" id="videos">
+        <div className="container">
+          <div className="section-head section-head-center">
+            <p className="eyebrow">Vídeos</p>
+            <h2>Veja como fica sua festa</h2>
+            <p className="lead">Momentos especiais registrados em nossos salões.</p>
+          </div>
+          <div className="videos-grid">
+            {[0, 1, 2].map((indice) => (
+              <article key={indice} className="video-card skeleton">
+                <div className="video-placeholder skeleton" />
+                <div className="video-info">
+                  <div className="skeleton-text" />
+                  <div className="skeleton-text short" />
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (!videos || videos.length === 0) {
+    return null;
+  }
+
+  return (
+    <section className="section section-videos" id="videos">
+      <div className="container">
+        <div className="section-head section-head-center">
+          <p className="eyebrow">Vídeos</p>
+          <h2>Veja como fica sua festa</h2>
+          <p className="lead">Momentos especiais registrados em nossos salões.</p>
+        </div>
+
+        <div className="videos-grid">
+          {videos.map((video) => (
+            <article className="video-card" key={video.id}>
+              <button
+                type="button"
+                className="video-placeholder"
+                onClick={() => setActiveVideo(video)}
+                aria-label={`Assistir: ${video.title}`}
+              >
+                <SmartImage
+                  src={video.cover}
+                  alt=""
+                  label={video.title}
+                  className="video-cover"
+                />
+                <span className="video-overlay" aria-hidden="true">
+                  <span className="play-icon">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  </span>
+                </span>
+                <span className="video-tag" aria-hidden="true">
+                  {video.subtitle}
+                </span>
+              </button>
+              <div className="video-info">
+                <h3>{video.title}</h3>
+                <p>{video.subtitle}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      {activeVideo ? (
+        <div
+          className="video-modal"
+          onClick={() => setActiveVideo(null)}
+        >
+          <div
+            className="video-modal-content"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeVideo.title}
+            onClick={(evento) => evento.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="video-modal-close"
+              onClick={() => setActiveVideo(null)}
+              aria-label="Fechar vídeo"
+              autoFocus
+            >
+              ×
+            </button>
+            <iframe
+              src={`${activeVideo.src}?autoplay=1&rel=0&modestbranding=1`}
+              title={activeVideo.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}

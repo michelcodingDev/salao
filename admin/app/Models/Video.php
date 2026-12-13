@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Traits\InvalidatesApiCache;
+use Illuminate\Database\Eloquent\Model;
+
+class Video extends Model
+{
+    use InvalidatesApiCache;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<int, string>
+     */
+    protected $fillable = [
+        'title',
+        'subtitle',
+        'src',
+        'type',
+        'cover',
+        'sort_order',
+        'is_active',
+    ];
+
+    /**
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'sort_order' => 'integer',
+        'is_active' => 'boolean',
+    ];
+
+    protected function invalidateCache(): void
+    {
+        Cache::forget('api.videos');
+    }
+}

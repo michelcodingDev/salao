@@ -1,0 +1,48 @@
+# Node / build
+node_modules/
+dist/
+.vite/
+
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+admin/.env
+admin/.env.*
+!admin/.env.example
+
+# Laravel / admin
+admin/vendor/
+admin/database/*.sqlite
+admin/database/*.sqlite-journal
+admin/storage/*.key
+admin/storage/logs/
+admin/storage/framework/cache/
+admin/storage/framework/sessions/
+admin/storage/framework/views/
+admin/bootstrap/cache/*.php
+admin/.phpunit.result.cache
+admin/.phpunit.cache/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.tmp
+
+# Arquivos locais de rascunho (não versionados)
+/admim.png
+/cardapio.png
+/check_videos.php
+/composer-setup.php
+/imprimir.png
+/logo.JPEG
+/opencode.json
+/palco.png
+/printcardapio.png
+/remover.png
+
+# Scripts de depuração do admin
+/admin/check_db.php
+/admin/test_*.php

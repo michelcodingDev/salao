@@ -1,0 +1,99 @@
+import { formatPrice } from "../data/packages";
+import { useSite } from "../lib/SiteContext";
+import GuestsPicker from "./GuestsPicker";
+
+const CHECK_SVG = (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+);
+
+function PlansSkeleton() {
+  return (
+    <section className="section" id="planos">
+      <div className="container">
+        <div className="section-head skeleton">
+          <p className="eyebrow skeleton-text short"></p>
+          <h2 className="skeleton-text"></h2>
+          <p className="lead skeleton-text"></p>
+        </div>
+
+        <div className="skeleton-text short" style={{ maxWidth: "300px", marginBottom: "1.5rem" }} />
+
+        <div className="plans-grid skeleton">
+          {[...Array(3)].map((_, i) => (
+            <article key={i} className="plan-card skeleton">
+              <div className="package-badge skeleton-text short"></div>
+              <h3 className="skeleton-text"></h3>
+              <p className="skeleton-text short"></p>
+              <ul className="package-features skeleton">
+                {[...Array(4)].map((_, j) => (
+                  <li key={j} className="skeleton-text"></li>
+                ))}
+              </ul>
+              <div className="package-price skeleton">
+                <strong className="skeleton-text short"></strong>
+                <span className="skeleton-text short"></span>
+              </div>
+              <a className="btn btn-gold skeleton" href="#" style={{ pointerEvents: "none" }}>Escolher</a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function Plans({ guests, onGuestsChange }) {
+  const { packages: PACKAGES, contact, status } = useSite();
+
+  if (status === "loading") {
+    return <PlansSkeleton />;
+  }
+
+  const whatsappFor = (pkg) =>
+    `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(
+      `${contact.whatsappMessage} Pacote: ${pkg.name} — ${guests} convidado${guests > 1 ? "s" : ""}.`
+    )}`;
+
+  return (
+    <section className="section" id="planos">
+      <div className="container">
+        <div className="section-head">
+          <p className="eyebrow">Cardápios</p>
+          <h2>Nossos Pacotes</h2>
+          <p className="lead">Três formatos para festas de 30 a 60 convidados.</p>
+        </div>
+
+        <GuestsPicker guests={guests} onChange={onGuestsChange} />
+
+        <div className="plans-grid">
+          {PACKAGES.map((pkg) => (
+            <article
+              key={pkg.id}
+              className="plan-card"
+              style={{ "--accent": pkg.accent, background: pkg.bg, borderTop: `6px solid ${pkg.accent}` }}
+            >
+              {pkg.featured ? <span className="package-badge" style={{ background: pkg.accent }}>Mais escolhido</span> : null}
+              <h3 style={{ color: pkg.accent }}>{pkg.name}</h3>
+              <p>{pkg.tagline}</p>
+              <ul className="package-features">
+                {pkg.features.map((feature) => (
+                  <li key={feature}>
+                    <span className="check" style={{ background: pkg.accent }} aria-hidden="true"></span>
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+              <div className="package-price">
+                <strong style={{ color: pkg.accent }}>{formatPrice(pkg.prices[guests])}</strong>
+                <span>para {guests} convidado{guests > 1 ? "s" : ""} · valor do pacote</span>
+              </div>
+              <a className="btn btn-gold" href={whatsappFor(pkg)} target="_blank" rel="noopener noreferrer" style={{ background: pkg.accent, boxShadow: `0 6px 0 ${pkg.accent}99` }}>Escolher {pkg.name}</a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
