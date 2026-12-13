@@ -54,6 +54,7 @@
 40. ✅ Aprimorar o SEO do site para produção (domínio real, Open Graph, sitemap, robots, credenciais do admin fora do README) — Tarefa 89
 41. ✅ Colocar a logo Penseclick no rodapé, na linha final (footer-fine), com o texto "Desenvolvido por ..." — Tarefa 90
 42. ✅ Alinhar verticalmente o texto "Desenvolvido por" ao centro da logo Penseclick (sem diminuir a logo) — Tarefa 91
+43. ✅ Usar a forma ASCII (punycode) do domínio nas URLs absolutas de SEO — Tarefa 92
 
 ## Histórico de Tarefas
 
@@ -627,6 +628,15 @@
   - `src/index.css`: `.footer-fine-credit-text { position: relative; top: 5px; }` (deslocamento vertical do texto); logo ampliada para `height: 2rem` com `align-self: center`.
 - **Resultado:** logo Penseclick maior (2rem) e texto "Desenvolvido por" deslocado 5px para baixo, alinhado ao centro visual do wordmark (o PNG é um lockup 3132×756 com a lâmpada no topo e o wordmark na metade inferior).
 - **Validação:** `npm run build` OK (49 módulos · CSS 58,74 kB · JS 267,20 kB).
+
+### Tarefa 92 — URLs de SEO com o domínio em ASCII (punycode)
+- **Status:** ✅ Concluída
+- **Descrição:** O domínio `espaçovilarenata.com.br` contém `ç`; URLs absolutas de SEO (canonical, Open Graph, Twitter card, sitemap e robots) devem usar a forma ASCII/punycode `xn--espaovilarenata-hmb.com.br`, que representa o mesmo domínio e é o formato esperado por crawlers e pelo protocolo de sitemap.
+- **Implementado:**
+  - `index.html`: `canonical`, `og:url`, `og:image` e `twitter:image` → `https://xn--espaovilarenata-hmb.com.br/...`.
+  - `public/sitemap.xml` (`<loc>`) e `public/robots.txt` (linha `Sitemap:`) → forma ASCII.
+  - `README.md`: seção SEO passa a registrar as duas formas (legível e punycode).
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,74 kB · JS 267,20 kB); `dist/index.html`, `dist/sitemap.xml` e `dist/robots.txt` com as URLs ASCII.
 
 ---
 

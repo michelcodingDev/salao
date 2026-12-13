@@ -92,7 +92,7 @@ Para trocar uma foto, substitua o arquivo mantendo o mesmo nome e a referência 
 
 ## SEO
 - `index.html` inclui meta tags (description, keywords, author, robots, theme-color), canonical, Open Graph (type/site_name/title/description/url/image/image:alt/locale) e Twitter card (summary_large_image).
-- Domínio real: `https://espaçovilarenata.com.br/` (canonical, `og:url`, `public/sitemap.xml`, `public/robots.txt`).
+- Domínio real: `https://espaçovilarenata.com.br/` — nas URLs absolutas de SEO (canonical, `og:url`, `og:image`, `twitter:image`, `public/sitemap.xml`, `public/robots.txt`) é usada a forma ASCII/punycode `https://xn--espaovilarenata-hmb.com.br/` (mesmo domínio, formato exigido por crawlers e pelo protocolo de sitemap).
 - `og:image` e `twitter:image` apontam para a imagem local `images/hero.jpg` (via URL absoluta).
 - Criados `public/sitemap.xml` e `public/robots.txt`.
 - Credenciais do admin (e-mail/senha) estão em `.env.example` (não no README).
