@@ -39,7 +39,7 @@
 25. ✅ Diagnosticar e corrigir conteúdo que não aparecia (todas as requisições `rejected`) — Tarefa 74
 26. ✅ Mostrar um estado de carregamento enquanto a API não responde — Tarefa 75
 27. ✅ Refinar o loading: skeleton com forma da página, feedback discreto e transição suave — Tarefa 76
-28. ⬜ Adotar Git Flow para todos os commits e versionar o estado atual — Tarefa 77
+28. ✅ Adotar Git Flow para todos os commits e versionar o estado atual — Tarefa 77 (bootstrap em `develop` + branch `main` de produção)
 29. ✅ Melhorar o visual do rodapé do site com as cores do CARDÁPIOS.pdf — Tarefa 78
 30. ✅ Verificar `logo.jpeg`, tornar o fundo transparente, adicionar ao site e ajustar as cores para combinar com a logo — Tarefa 79
 31. ✅ Substituir o verde da seção "Pronto para a festa" por um fundo com todas as cores da logo — Tarefa 80
@@ -488,6 +488,16 @@
 - **Descrição:** Melhorar o visual do rodapé do site com as cores do `CARDÁPIOS.pdf`.
 - **Implementado:** rodapé redesenhado — faixa de confete (strip) usando as cores do cardápio (verde, rosa, roxo, ciano, laranja, amarelo), três colunas (marca/logo, links de navegação, contato/whatsapp) e botão WhatsApp. Logo (WebP, fundo transparente) integrada no rodapé com `alt="Espaço Vila Renata"`.
 - **Validação:** `npm run build` OK; screenshots em 1440px e 390px com rodapé e logo visíveis.
+
+### Tarefa 77 — Git Flow e versionamento do estado atual
+- **Status:** ✅ Concluída
+- **Descrição:** Adotar Git Flow para todos os commits e versionar o estado atual do projeto (o repositório não tinha nenhum commit e todo o conteúdo estava untracked).
+- **Implementado:**
+  - Bootstrap em `feature/bootstrap-inicial` → merge fast-forward em `develop` (commit `3411a2b` — `chore: commit inicial do projeto`, 386 arquivos); branch `main` criada como linha de produção a partir do mesmo commit.
+  - `.gitignore` ampliado: lixo da raiz (`admim.png`, `cardapio.png`, `check_videos.php`, `composer-setup.php`, `imprimir.png`, `logo.JPEG`, `opencode.json`, `palco.png`, `printcardapio.png`, `remover.png`), scripts de depuração do admin (`admin/check_db.php`, `admin/test_*.php`) e liberação de `admin/.env.example` (antes coberto por `admin/.env.*`).
+  - Nenhum segredo versionado: apenas `.env.example` (templates), sem `.env`, logs, chaves ou SQLite.
+  - Fluxo adotado daqui em diante: `feature/<slug>` criada a partir de `develop` → merge em `develop` → `release/*` → merge em `main` + tag.
+- **Validação:** `git status` limpo; `git log --oneline` com o commit inicial; `npm run build` OK (49 módulos · CSS 58,74 kB · JS 267,20 kB).
 
 ### Tarefa 76 — Loading refinado
 - **Status:** ✅ Concluída
