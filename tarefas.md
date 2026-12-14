@@ -62,6 +62,7 @@
 48. ✅ Melhorar as cores das seções — Tarefa 97 (sistema calmo e ritmado sobre --paper)
 49. ✅ Cores das seções visíveis demais para serem sutis — Tarefa 98 (faixas pastel por seção; T97 ficou imperceptível)
 50. ✅ Cada dobra com cor diferente — Tarefa 99 (Planos e FAQ ganham cor própria)
+51. ✅ Distinguir Galeria de Gastronomia — Tarefa 100 (Momentos rosa → ciano)
 
 ## Histórico de Tarefas
 
@@ -692,6 +693,12 @@
 - **Descrição:** Cliente: "cada dobra com cor diferente" — nenhuma seção deve repetir o papel de fundo (Planos e FAQ estavam em `--paper`).
 - **Implementado:** `Plans.jsx`/`Faq.jsx` ganharam as classes `section-planos`/`section-faq` (nas versões skeleton e final); `src/index.css` — Planos em amarelo pastel `color-mix(--yellow 22%, --white)` e FAQ em verde pastel claro `color-mix(--green 10%, --white)` (a regra `.section-faq::before`, antes morta, passa a valer). Sequência final de dobras: Hero (foto) → Vídeos ciano → Espaço verde → Gastronomia laranja → Momentos rosa → Planos amarelo → Depoimentos lilás → FAQ verde-claro → Closing multicolorido → Rodapé roxo escuro. Nenhuma cor nova fora dos tokens; textos `--ink`/`--ink-soft` seguem AA sobre os fundos claros.
 - **Validação:** `npm run build` OK (49 módulos · CSS 58,55 kB · JS 267,26 kB); as duas cores novas presentes no CSS do `dist/`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
+
+### Tarefa 100 — Distinguir Galeria (Momentos) de Gastronomia
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "dobra da galeria e gastronomia são as mesmas" — as duas seções adjacentes liam como a mesma cor quente (Gastronomia laranja 14% × Momentos rosa 16%).
+- **Implementado:** `src/index.css` (`.section-momentos`) — base rosa `color-mix(--pink 16%, --white)` → ciano `color-mix(--cyan 18%, --white)`; a mancha superior direita, que era ciano e sumiria sobre a nova base, virou `--purple` 10%. Gastronomia mantida em laranja 14% (cor quente combina com comida). Sequência ao redor: Espaço verde → Gastronomia laranja → Momentos ciano → Planos amarelo — nenhuma dobra vizinha parecida.
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,55 kB · JS 267,26 kB); preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
 
 ---
 
