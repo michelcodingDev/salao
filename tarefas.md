@@ -66,6 +66,7 @@
 52. ✅ Melhorar as cores da seção Perguntas frequentes — Tarefa 101
 53. ✅ Melhorar as cores da seção Vídeos — Tarefa 102
 54. ✅ Deixar a logo da Penseclick maior — Tarefa 103
+55. ✅ Clique na logo Penseclick abre WhatsApp (51) 98100-3900 — Tarefa 104
 
 ## Histórico de Tarefas
 
@@ -722,6 +723,12 @@
 - **Descrição:** Cliente: "deixe a logo da penseclick maior".
 - **Implementado:** `src/index.css` — `.footer-fine-logo` de `height: 2rem` para `3rem` (+50%); `.footer-fine-credit-text` de `top: 5px` para `8px` na mesma proporção, mantendo o texto "Desenvolvido por" alinhado ao centro visual do wordmark (a lâmpada do lockup fica acima dele).
 - **Validação:** `npm run build` OK (49 módulos · CSS 59,03 kB · JS 267,26 kB); `height:3rem` presente no CSS do `dist/`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
+
+### Tarefa 104 — Clique na logo Penseclick abre conversa no (51) 98100-3900
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "quando clicar na logo penseclick abra uma conversa no número 51 98100-3900".
+- **Implementado:** `src/components/Footer.jsx` — a logo Penseclick (antes só `<img>`) virou link `<a class="footer-fine-link">` para `https://wa.me/5551981003900` (55 + DDD 51 + 981003900) com mensagem pré-preenchida ("Vim pelo site do Espaço Vila Renata…"), `target="_blank"` + `rel="noopener noreferrer"` e `aria-label="Falar com a Penseclick no WhatsApp"` (imagem com `alt=""` dentro do link). `src/index.css` — `.footer-fine-link` inline-flex com hover de opacidade e transição desligada em `prefers-reduced-motion`; foco visível global já cobre o link.
+- **Validação:** `npm run build` OK (49 módulos · CSS 59,18 kB · JS 267,55 kB); número presente no bundle JS do `dist/`; preview na 3000 HTTP 200. ⚠️ Testar o clique com Ctrl+F5 em http://localhost:3000.
 
 ---
 

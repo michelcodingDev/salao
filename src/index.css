@@ -2777,6 +2777,17 @@ svg {
   align-self: center;
 }
 
+.footer-fine-link {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  transition: opacity 160ms ease;
+}
+
+.footer-fine-link:hover {
+  opacity: 0.82;
+}
+
 @media (min-width: 720px) {
   .footer-top {
     grid-template-columns: 1.4fr 1fr 1fr;
@@ -2794,7 +2805,8 @@ svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .footer-contato {
+  .footer-contato,
+  .footer-fine-link {
     transition: none;
   }
 

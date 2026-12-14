@@ -70,11 +70,19 @@ export default function Footer() {
           <span>© 2026 Salão de Festas.</span>
           <span className="footer-fine-credit">
             <span className="footer-fine-credit-text">Desenvolvido por</span>
-            <img
-              className="footer-fine-logo"
-              src="./images/penseclick-fundo-claro.png"
-              alt="Penseclick"
-            />
+            <a
+              className="footer-fine-link"
+              href="https://wa.me/5551981003900?text=Ol%C3%A1!%20Vim%20pelo%20site%20do%20Espa%C3%A7o%20Vila%20Renata%20e%20gostaria%20de%20conversar%20com%20a%20Penseclick."
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Falar com a Penseclick no WhatsApp"
+            >
+              <img
+                className="footer-fine-logo"
+                src="./images/penseclick-fundo-claro.png"
+                alt=""
+              />
+            </a>
           </span>
         </div>
       </div>
