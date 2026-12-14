@@ -653,7 +653,7 @@
 - **Status:** ⏸️ Bloqueada (etapa local concluída; deploy público pendente de infraestrutura)
 - **Descrição:** Solicitação do cliente: "coloque meu site no ar".
 - **Diagnóstico:** nenhum servidor estava ouvindo nas portas 3000/5173/8000; o repositório não tem remote Git nem configuração de deploy (Vercel/Netlify/Docker/CI) e o domínio em punycode (`xn--espaovilarenata-hmb.com.br`) não resolve no DNS — não há destino de produção nem credenciais configurados.
-- **Implementado:** branch `feature/colocar-site-no-ar`; `npm run build` OK (49 módulos · CSS 58,74 kB · JS 267,20 kB); preview de produção (`vite preview`) em `0.0.0.0:3000` validado por HTTP 200 (título "Espaço Vila Renata — Salão de festas"). A API Laravel em `127.0.0.1:8000` não respondeu: `php artisan serve` não subiu e `php artisan --version` travou >30s (mesmo sintoma da Tarefa 68) — sem a API, o site renderiza pelo fallback (T69/T72), mas o conteúdo do painel não carrega.
+- **Implementado:** branch `feature/colocar-site-no-ar`; `npm run build` OK (49 módulos · CSS 58,74 kB · JS 267,20 kB); preview de produção (`vite preview`) em `0.0.0.0:3000` validado por HTTP 200 (título "Espaço Vila Renata — Salão de festas"). A API Laravel (`php artisan serve`) em `127.0.0.1:8000` também responde HTTP 200 em `/api/v1/site` — a partida é só lenta neste ambiente (30s na 1ª requisição fria, ~3s com cache; `php artisan --version` levou >30s, mesmo sintoma da Tarefa 68) e via proxy do preview na 3000 responde 200 (~3s).
 - **Bloqueio:** para publicar em produção é preciso definir o provedor de hospedagem, fornecer credenciais/DNS apontado para o domínio — sem isso o deploy público não pode ser executado (item 12 da fila segue ⏸️).
 
 ---
