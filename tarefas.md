@@ -75,6 +75,7 @@
 61. ✅ Corrigir página rolando ao clicar no vídeo — Tarefa 110 (trava html+body e foco sem scroll no modal)
 62. ✅ Modal do vídeo não abre após a T110 — Tarefa 111 (foco protegido, sem touch-action none, card inteiro clicável)
 63. ✅ Modal do vídeo renderiza fora da tela (containing block do .site-content) — Tarefa 112
+64. ✅ Colocar o dev local no ar (Vite 5173 + Laravel 8000), sem push/deploy — Tarefa 113
 
 ## Histórico de Tarefas
 
@@ -791,6 +792,13 @@
 - **Causa raiz:** `.site-content { animation: site-content-in 320ms ease both }` — o preenchimento `both` retém `transform: translateY(0)` do último keyframe para sempre; transform (≠ none) em ancestral cria **containing block** para descendentes `position: fixed`, então o `inset: 0` do `.video-modal` passou a valer sobre o `<main>` inteiro em vez da viewport. Bug latente desde a animação de entrada da T76.
 - **Implementado:** `src/index.css` — `.site-content` com `animation: site-content-in 320ms ease backwards` (a animação de entrada continua; só não retém o transform depois que termina), com comentário explicando o porquê.
 - **Validação:** `npm run build` OK (49 módulos · CSS 61,55 kB · JS 267,82 kB); **teste com clique real via Chrome headless/CDP**: modal em `0,0 / 1440×900`, conteúdo centrado em `(320, 245)`, `scrollY` inalterado ao abrir, foco no botão fechar, screenshot confirmando o modal visível sobre a seção. ⚠️ Conferir com Ctrl+F5 no navegador do cliente.
+
+### Tarefa 113 — Dev local no ar (Vite 5173 + Laravel 8000)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "coloque o dev no ar" — esclarecido em sessão: **só dev local ligado** (sem push para o GitHub, sem deploy público).
+- **Diagnóstico:** portas 5173/3000/8000 sem listener; `npm` via PowerShell bloqueado pela Execution Policy (`npm.ps1` não assinado) — contornado com `npm.cmd`.
+- **Implementado:** branch `feature/colocar-dev-no-ar` a partir de `develop`; Vite (`npm.cmd run dev`) na 5173; Laravel inicialmente via `php artisan serve`, que **nesta sessão não-interativa fica pendurado sem spawnar o `php -S`** (processo vivo, porta muda, sem output — sintoma de TTY/InputStream) e deixou listeners órfãos conflitantes na 8000. Solução: matar os processos travados/órfãos e subir o servidor embutido diretamente, como o `ServeCommand` faz — `php -S 127.0.0.1:8000 -t . <vendor>/resources/server.php` com cwd em `admin/public` (o `server.php` usa `getcwd()` como raiz pública; rodar de `admin/` devolve warning de PHP com HTTP 200 — falso positivo pego na validação de conteúdo).
+- **Validação:** `npm run build` OK (49 módulos · CSS 61,55 kB · JS 267,82 kB); `GET http://localhost:5173` → 200 (título "Espaço Vila Renata — Salão de festas"); `GET /api/v1/site` → 200 `application/json` (13.384 bytes, atrações/pacotes reais); `GET /api/v1/packages?guests=30` → 200 JSON; `GET /dashboard` → 200 HTML (42.371 bytes). Um único listener na 8000 após a limpeza.
 
 ---
 
