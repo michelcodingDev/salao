@@ -159,7 +159,7 @@ svg {
 }
 
 .section-faq {
-  background: color-mix(in srgb, var(--green) 10%, var(--white));
+  background: color-mix(in srgb, var(--orange) 18%, var(--white));
 }
 
 .section-plans::before {
@@ -201,7 +201,7 @@ svg {
 
 .section-faq::before {
   background:
-    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--green) 8%, transparent) 0%, transparent 40%);
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--orange) 10%, transparent) 0%, transparent 40%);
 }
 
 /* Decorative circles */
@@ -2519,12 +2519,21 @@ svg {
 /* ============ FAQ ============ */
 .faq-list {
   margin-top: 2.5rem;
-  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 1rem;
   max-width: 70ch;
 }
 
 .faq-list details {
-  border-bottom: 1px solid var(--line);
+  background: var(--white);
+  border: 2px solid color-mix(in srgb, var(--orange) 40%, var(--white));
+  border-radius: var(--radius);
+  padding-inline: 1.25rem;
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--orange) 55%, var(--ink));
+}
+
+.faq-list details[open] {
+  border-color: color-mix(in srgb, var(--orange) 62%, var(--ink));
 }
 
 .faq-list summary {
@@ -2532,6 +2541,12 @@ svg {
   padding: 1.15rem 0;
   font-weight: 800;
   list-style: none;
+  transition: color 160ms ease;
+}
+
+.faq-list summary:hover,
+.faq-list summary:focus-visible {
+  color: color-mix(in srgb, var(--orange) 55%, var(--ink));
 }
 
 .faq-list summary::-webkit-details-marker { display: none; }
