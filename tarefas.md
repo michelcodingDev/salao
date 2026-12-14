@@ -74,6 +74,7 @@
 60. ✅ Deixar a seção Vídeos mais bonita — Tarefa 109 (cards capa cheia, sombra adesivo, play sem pulso infinito)
 61. ✅ Corrigir página rolando ao clicar no vídeo — Tarefa 110 (trava html+body e foco sem scroll no modal)
 62. ✅ Modal do vídeo não abre após a T110 — Tarefa 111 (foco protegido, sem touch-action none, card inteiro clicável)
+63. ✅ Modal do vídeo renderiza fora da tela (containing block do .site-content) — Tarefa 112
 
 ## Histórico de Tarefas
 
@@ -782,6 +783,14 @@
 - **Diagnóstico:** sem browser neste ambiente para reproduzir; hipóteses sobre o código da T110: (1) `focus({ preventScroll: true })` pode lançar erro em navegadores sem suporte à opção — e, como era chamado **antes** do `return` do cleanup no efeito, a exceção derrubava a árvore e impedia qualquer abertura; (2) `touch-action: none` no backdrop podia interferir no reconhecimento do toque/clique; (3) a área clicável era só a capa — clique no título/texto do card nunca abriu.
 - **Implementado:** `src/components/Videos.jsx` — foco no botão fechar protegido com `try/catch` (fallback para `focus()` simples); card inteiro clicável (`onClick` no `<article>` além do botão da capa, idempotente). `src/index.css` — removido `touch-action: none` do `.video-modal` (mantido `overscroll-behavior: contain` e a trava `html`+`body` da T110) e `cursor: pointer` no `.video-card`.
 - **Validação:** `npm run build` OK (49 módulos · CSS 61,54 kB · JS 267,82 kB); `preventScroll` presente e `touch-action:none` ausente no `dist/`; preview na 3000 HTTP 200. ⚠️ Requer teste manual do cliente (desktop e mobile, capa e título) — sem browser no ambiente não foi possível reproduzir o clique.
+
+### Tarefa 112 — Modal do vídeo estava fora da tela (causa raiz)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "ao clicar no video ainda não abre o modal" (persistia após T110/T111).
+- **Reprodução:** Chrome headless real via CDP (clique de mouse nas coordenadas do botão): o modal **abria no DOM, mas renderizava com 7.299px de altura a 2.808px do topo** — invisível. Era esse deslocamento que o `autoFocus` antigo perseguia rolando a página (sintoma da T110).
+- **Causa raiz:** `.site-content { animation: site-content-in 320ms ease both }` — o preenchimento `both` retém `transform: translateY(0)` do último keyframe para sempre; transform (≠ none) em ancestral cria **containing block** para descendentes `position: fixed`, então o `inset: 0` do `.video-modal` passou a valer sobre o `<main>` inteiro em vez da viewport. Bug latente desde a animação de entrada da T76.
+- **Implementado:** `src/index.css` — `.site-content` com `animation: site-content-in 320ms ease backwards` (a animação de entrada continua; só não retém o transform depois que termina), com comentário explicando o porquê.
+- **Validação:** `npm run build` OK (49 módulos · CSS 61,55 kB · JS 267,82 kB); **teste com clique real via Chrome headless/CDP**: modal em `0,0 / 1440×900`, conteúdo centrado em `(320, 245)`, `scrollY` inalterado ao abrir, foco no botão fechar, screenshot confirmando o modal visível sobre a seção. ⚠️ Conferir com Ctrl+F5 no navegador do cliente.
 
 ---
 

@@ -3592,7 +3592,10 @@ svg {
 }
 
 .site-content {
-  animation: site-content-in 320ms ease both;
+  /* backwards (não both): reter o transform do último keyframe faria do
+     <main> o containing block de descendentes fixed (ex.: modal de vídeo),
+     que nasceriam centralizados na página inteira, fora da viewport */
+  animation: site-content-in 320ms ease backwards;
 }
 
 @media (min-width: 720px) {
