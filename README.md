@@ -82,6 +82,9 @@ src/
   parquinho/escalada e lanternas. O painel decorativo à esquerda fica sob o texto e o
   degradê escuro do hero; o foco da foto é o salão e o brinquedo à direita. (Trocada na
   Tarefa 106; a anterior era a Pexels 16935993, do mesmo salão do slider do Espaço.)
+  Desde a Tarefa 114, porém, o fundo do hero é o **vídeo real** `public/videos/hero.mp4`
+  (19,5s, retrato 576×1024, loop mudo) com overlay transparente em camadas sobre ele;
+  esta foto permanece como fallback (poster em `prefers-reduced-motion`/sem JS) e no `og:image`.
 - `public/images/espaco/` — 6 fotos do slider do Espaço (1200px, do Pexels), uma por
   atração: `salao`, `piscina`, `cama-elastica`, `inflaveis`, `toboga` e `futebol-sabao`.
   A foto `futebol-sabao.jpg` é de Ninaras (Wikimedia Commons, CC BY 4.0) e o crédito é
