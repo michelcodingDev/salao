@@ -65,6 +65,7 @@
 51. ✅ Distinguir Galeria de Gastronomia — Tarefa 100 (Momentos rosa → ciano)
 52. ✅ Melhorar as cores da seção Perguntas frequentes — Tarefa 101
 53. ✅ Melhorar as cores da seção Vídeos — Tarefa 102
+54. ✅ Deixar a logo da Penseclick maior — Tarefa 103
 
 ## Histórico de Tarefas
 
@@ -715,6 +716,12 @@
 - **Diagnóstico:** cards com borda rosa 45% sobre fundo ciano (clash pastel), sombra cinza genérica, etiqueta da foto em branco 90% e fundo ciano 18% idêntico ao da Galeria (Momentos, T100).
 - **Implementado:** `src/index.css` (bloco Vídeos) — fundo para azul-ciano mais profundo `color-mix(--cyan-dark 22%, --white)` (distinto do ciano 18% da Galeria); eyebrow para `color-mix(--purple-dark 75%, --ink)` = 5,45:1 sobre o novo fundo (AA; o `--purple-dark` puro cairia para ~4:1); borda dos cards para `--cyan-dark` 40% e sombras tingidas de `--cyan-dark` (55% normal, 70% no hover), na mesma família do fundo; etiqueta da capa para fundo `--ink` com texto `--paper`. Botão de play rosa mantido como único acento quente (tinta sobre rosa = 6,56:1).
 - **Validação:** `npm run build` OK (49 módulos · CSS 59,03 kB · JS 267,26 kB); novas cores presentes no `dist/`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
+
+### Tarefa 103 — Logo Penseclick maior no rodapé
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "deixe a logo da penseclick maior".
+- **Implementado:** `src/index.css` — `.footer-fine-logo` de `height: 2rem` para `3rem` (+50%); `.footer-fine-credit-text` de `top: 5px` para `8px` na mesma proporção, mantendo o texto "Desenvolvido por" alinhado ao centro visual do wordmark (a lâmpada do lockup fica acima dele).
+- **Validação:** `npm run build` OK (49 módulos · CSS 59,03 kB · JS 267,26 kB); `height:3rem` presente no CSS do `dist/`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
 
 ---
 
