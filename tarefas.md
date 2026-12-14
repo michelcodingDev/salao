@@ -57,6 +57,7 @@
 43. ✅ Usar a forma ASCII (punycode) do domínio nas URLs absolutas de SEO — Tarefa 92
 44. ✅ Usar a logo Espaço Vila Renata como favicon do site — Tarefa 93
 45. ⏸️ Colocar o site no ar — Tarefa 94 (preview local no ar; deploy público bloqueado: sem host/remote/DNS configurados)
+46. ✅ Mudar o verde do rodapé para algo que combine — Tarefa 95
 
 ## Histórico de Tarefas
 
@@ -655,6 +656,12 @@
 - **Diagnóstico:** nenhum servidor estava ouvindo nas portas 3000/5173/8000; o repositório não tem remote Git nem configuração de deploy (Vercel/Netlify/Docker/CI) e o domínio em punycode (`xn--espaovilarenata-hmb.com.br`) não resolve no DNS — não há destino de produção nem credenciais configurados.
 - **Implementado:** branch `feature/colocar-site-no-ar`; `npm run build` OK (49 módulos · CSS 58,74 kB · JS 267,20 kB); preview de produção (`vite preview`) em `0.0.0.0:3000` validado por HTTP 200 (título "Espaço Vila Renata — Salão de festas"). A API Laravel (`php artisan serve`) em `127.0.0.1:8000` também responde HTTP 200 em `/api/v1/site` — a partida é só lenta neste ambiente (30s na 1ª requisição fria, ~3s com cache; `php artisan --version` levou >30s, mesmo sintoma da Tarefa 68) e via proxy do preview na 3000 responde 200 (~3s).
 - **Bloqueio:** para publicar em produção é preciso definir o provedor de hospedagem, fornecer credenciais/DNS apontado para o domínio — sem isso o deploy público não pode ser executado (item 12 da fila segue ⏸️).
+
+### Tarefa 95 — Mudar o verde do rodapé para algo que combine
+- **Status:** ✅ Concluída
+- **Descrição:** Trocar o verde escuro do rodapé (`.site-footer` em `--ink` `#0b2e33`) por uma cor que combine com o restante da página.
+- **Implementado:** `src/index.css` (bloco do rodapé) — fundo `--ink` → `--paper` (claro, mesma família do fundo multicolor claro da seção Closing logo acima; a faixa `.footer-confete` continua separando as seções); texto para `--ink-soft` (7,62:1 sobre o papel); títulos das colunas e hover/foco dos links para `--purple-dark` (4,60:1), substituindo `--catalog-cyan`/`--catalog-pink` (legibilidade baixa sobre fundo claro); botão de WhatsApp de `--catalog-green` para `--ink` com texto `--paper` (13,13:1, verde mantido só na sombra); `.footer-fine` com borda em `color-mix(--ink 16%)`. Nenhuma cor nova fora dos tokens; a logo Penseclick "fundo-claro" passa a ficar sobre fundo claro.
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,77 kB · JS 267,20 kB); `.site-footer{background:var(--paper)}` presente no CSS do `dist/`; preview na 3000 continua HTTP 200. ⚠️ Screenshots não capturados (sem browser no ambiente) — conferir visualmente em 1440px/390px.
 
 ---
 
