@@ -139,7 +139,7 @@ svg {
 }
 
 .section-espaco {
-  background: color-mix(in srgb, var(--mint) 65%, var(--paper));
+  background: color-mix(in srgb, var(--green) 16%, var(--white));
 }
 
 .section-espaco::before {
@@ -1147,6 +1147,7 @@ svg {
 /* ============ Cardápio interativo — "Um buffet que faz a festa." ============ */
 .section-gastronomia {
   overflow: clip;
+  background: color-mix(in srgb, var(--orange) 14%, var(--white));
 }
 
 .cardapio-grid {
@@ -1801,7 +1802,7 @@ svg {
     radial-gradient(38% 42% at 8% 12%, color-mix(in srgb, var(--pink) 12%, transparent), transparent 70%),
     radial-gradient(34% 40% at 88% 8%, color-mix(in srgb, var(--cyan) 10%, transparent), transparent 70%),
     radial-gradient(42% 46% at 12% 88%, color-mix(in srgb, var(--yellow) 10%, transparent), transparent 70%),
-    var(--paper);
+    color-mix(in srgb, var(--pink) 16%, var(--white));
 }
 
 .section-momentos::before {
@@ -2179,8 +2180,8 @@ svg {
   overflow: clip;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--mint) 70%, var(--paper)),
-    var(--paper)
+    color-mix(in srgb, var(--purple) 18%, var(--white)),
+    color-mix(in srgb, var(--purple) 10%, var(--white))
   );
 }
 
@@ -2958,7 +2959,7 @@ svg {
 /* ============ Vídeos ============ */
 .section-videos {
   padding-block: clamp(3rem, 6vw, 5rem);
-  background: var(--paper);
+  background: color-mix(in srgb, var(--cyan) 18%, var(--white));
 }
 
 .section-videos .section-head {
