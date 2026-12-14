@@ -3118,7 +3118,10 @@ svg {
 /* ============ Vídeos ============ */
 .section-videos {
   padding-block: clamp(3rem, 6vw, 5rem);
-  background: color-mix(in srgb, var(--cyan-dark) 22%, var(--white));
+  background:
+    radial-gradient(32% 42% at 92% 6%, color-mix(in srgb, var(--pink) 14%, transparent), transparent 70%),
+    radial-gradient(30% 40% at 6% 96%, color-mix(in srgb, var(--yellow) 12%, transparent), transparent 70%),
+    color-mix(in srgb, var(--cyan-dark) 22%, var(--white));
 }
 
 .section-videos .section-head {
@@ -3145,12 +3148,11 @@ svg {
 .video-card {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
-  padding: 0.55rem 0.55rem 1.15rem;
+  overflow: hidden;
   border-radius: var(--radius);
-  border: 2px solid color-mix(in srgb, var(--cyan-dark) 40%, transparent);
+  border: 2px solid color-mix(in srgb, var(--cyan-dark) 55%, transparent);
   background: var(--white);
-  box-shadow: 0 10px 24px -20px color-mix(in srgb, var(--cyan-dark) 55%, transparent);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--cyan-dark) 65%, var(--ink));
   transition:
     transform 260ms ease,
     box-shadow 260ms ease;
@@ -3158,7 +3160,7 @@ svg {
 
 .video-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 24px 44px -28px color-mix(in srgb, var(--cyan-dark) 70%, transparent);
+  box-shadow: 0 11px 0 color-mix(in srgb, var(--cyan-dark) 65%, var(--ink));
 }
 
 .video-placeholder {
@@ -3169,7 +3171,7 @@ svg {
   padding: 0;
   border: 0;
   background: color-mix(in srgb, var(--cyan) 30%, var(--ink));
-  border-radius: calc(var(--radius) - 8px);
+  border-radius: 0;
   overflow: hidden;
   cursor: pointer;
 }
@@ -3203,26 +3205,21 @@ svg {
   border-radius: 50%;
   background: var(--pink);
   color: var(--ink);
-  box-shadow: 0 6px 18px -8px rgba(11, 46, 51, 0.7);
-  animation: pulse 2.5s infinite ease-in-out;
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--white) 35%, transparent),
+    0 6px 18px -8px rgba(11, 46, 51, 0.7);
+  transition: transform 200ms ease;
+}
+
+.video-card:hover .play-icon,
+.video-placeholder:focus-visible .play-icon {
+  transform: scale(1.12);
 }
 
 .play-icon svg {
   width: 1.4rem;
   height: 1.4rem;
   margin-left: 2px;
-}
-
-@keyframes pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.12);
-    opacity: 0.85;
-  }
 }
 
 .video-tag {
@@ -3241,7 +3238,7 @@ svg {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  padding-inline: 0.35rem;
+  padding: 1rem 1.15rem 1.25rem;
 }
 
 .video-info h3 {
@@ -3262,10 +3259,12 @@ svg {
 
 @media (prefers-reduced-motion: reduce) {
   .play-icon {
-    animation: none;
+    transition: none;
   }
 
-  .video-card:hover .video-cover {
+  .video-card:hover .video-cover,
+  .video-card:hover .play-icon,
+  .video-placeholder:focus-visible .play-icon {
     transform: none;
   }
 }
