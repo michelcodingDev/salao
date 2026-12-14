@@ -3149,6 +3149,7 @@ svg {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  cursor: pointer;
   border-radius: var(--radius);
   border: 2px solid color-mix(in srgb, var(--cyan-dark) 55%, transparent);
   background: var(--white);
@@ -3281,7 +3282,6 @@ svg {
   padding: 2rem;
   animation: fadeIn 260ms ease;
   overscroll-behavior: contain;
-  touch-action: none;
 }
 
 @keyframes fadeIn {

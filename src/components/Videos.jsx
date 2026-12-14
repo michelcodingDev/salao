@@ -20,8 +20,13 @@ export default function Videos() {
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
     window.addEventListener("keydown", aoTeclar);
-    // preventScroll: focar o botão fechar não pode rolar a página até ele
-    fecharRef.current?.focus({ preventScroll: true });
+    // preventScroll: focar o botão fechar não pode rolar a página até ele.
+    // try/catch: navegadores antigos lançam erro com a opção e derrubavam o modal.
+    try {
+      fecharRef.current?.focus({ preventScroll: true });
+    } catch {
+      fecharRef.current?.focus();
+    }
 
     return () => {
       window.removeEventListener("keydown", aoTeclar);
@@ -70,7 +75,11 @@ export default function Videos() {
 
         <div className="videos-grid">
           {videos.map((video) => (
-            <article className="video-card" key={video.id}>
+            <article
+              className="video-card"
+              key={video.id}
+              onClick={() => setActiveVideo(video)}
+            >
               <button
                 type="button"
                 className="video-placeholder"

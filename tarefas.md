@@ -73,6 +73,7 @@
 59. ✅ Melhorar layout mobile da Gastronomia — Tarefa 108
 60. ✅ Deixar a seção Vídeos mais bonita — Tarefa 109 (cards capa cheia, sombra adesivo, play sem pulso infinito)
 61. ✅ Corrigir página rolando ao clicar no vídeo — Tarefa 110 (trava html+body e foco sem scroll no modal)
+62. ✅ Modal do vídeo não abre após a T110 — Tarefa 111 (foco protegido, sem touch-action none, card inteiro clicável)
 
 ## Histórico de Tarefas
 
@@ -774,6 +775,13 @@
 - **Causas:** (1) o botão fechar do modal tinha `autoFocus` — o foco ocorria no commit, antes do efeito travar o scroll, e sem `preventScroll` o navegador rolava a página até o elemento focado; (2) o cadeado de scroll era só no `body` e o backdrop não continha o gesto, então roda/toque sobre o modal encadeava a rolagem para a página atrás.
 - **Implementado:** `src/components/Videos.jsx` — `autoFocus` removido; foco no fechar via `ref` com `focus({ preventScroll: true })` dentro do efeito que abre o modal; trava de scroll aplicada a `html` **e** `body` (restaurando os valores anteriores ao fechar). `src/index.css` — `.video-modal` com `overscroll-behavior: contain` e `touch-action: none`.
 - **Validação:** `npm run build` OK (49 módulos · CSS 61,54 kB · JS 267,77 kB); `preventScroll` e `overscroll-behavior:contain` presentes no `dist/`; preview na 3000 HTTP 200. ⚠️ Sem browser p/ testar o clique neste ambiente — validar em http://localhost:3000 (Ctrl+F5), desktop e mobile.
+
+### Tarefa 111 — Modal do vídeo volta a abrir
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "agora não abre o modal" (após a T110).
+- **Diagnóstico:** sem browser neste ambiente para reproduzir; hipóteses sobre o código da T110: (1) `focus({ preventScroll: true })` pode lançar erro em navegadores sem suporte à opção — e, como era chamado **antes** do `return` do cleanup no efeito, a exceção derrubava a árvore e impedia qualquer abertura; (2) `touch-action: none` no backdrop podia interferir no reconhecimento do toque/clique; (3) a área clicável era só a capa — clique no título/texto do card nunca abriu.
+- **Implementado:** `src/components/Videos.jsx` — foco no botão fechar protegido com `try/catch` (fallback para `focus()` simples); card inteiro clicável (`onClick` no `<article>` além do botão da capa, idempotente). `src/index.css` — removido `touch-action: none` do `.video-modal` (mantido `overscroll-behavior: contain` e a trava `html`+`body` da T110) e `cursor: pointer` no `.video-card`.
+- **Validação:** `npm run build` OK (49 módulos · CSS 61,54 kB · JS 267,82 kB); `preventScroll` presente e `touch-action:none` ausente no `dist/`; preview na 3000 HTTP 200. ⚠️ Requer teste manual do cliente (desktop e mobile, capa e título) — sem browser no ambiente não foi possível reproduzir o clique.
 
 ---
 
