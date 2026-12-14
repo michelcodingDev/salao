@@ -55,6 +55,7 @@
 41. ✅ Colocar a logo Penseclick no rodapé, na linha final (footer-fine), com o texto "Desenvolvido por ..." — Tarefa 90
 42. ✅ Alinhar verticalmente o texto "Desenvolvido por" ao centro da logo Penseclick (sem diminuir a logo) — Tarefa 91
 43. ✅ Usar a forma ASCII (punycode) do domínio nas URLs absolutas de SEO — Tarefa 92
+44. ✅ Usar a logo Espaço Vila Renata como favicon do site — Tarefa 93
 
 ## Histórico de Tarefas
 
@@ -637,6 +638,15 @@
   - `public/sitemap.xml` (`<loc>`) e `public/robots.txt` (linha `Sitemap:`) → forma ASCII.
   - `README.md`: seção SEO passa a registrar as duas formas (legível e punycode).
 - **Validação:** `npm run build` OK (49 módulos · CSS 58,74 kB · JS 267,20 kB); `dist/index.html`, `dist/sitemap.xml` e `dist/robots.txt` com as URLs ASCII.
+
+### Tarefa 93 — Favicon com a logo Espaço Vila Renata
+- **Status:** ✅ Concluída
+- **Descrição:** Substituir o favicon genérico (SVG inline de um rosto laranja) pela logo real "Espaço Vila Renata".
+- **Implementado:**
+  - `scripts/gerar-favicon.py`: script (Pillow) que recorta a logo `public/images/logo-vila-renata.webp` no seu conteúdo real (alpha bbox) e a compõe sobre o fundo da paleta `#0B2E33` em quadrados de 16/32/48/180/192/512 px — a logo é um lockup largo (1195×630) e ficaria ilegível se fosse apenas redimensionada dentro de um quadrado transparente.
+  - Gerados `public/favicon.ico` (multi-tamanho), `public/favicon-32.png`, `public/favicon-192.png`, `public/favicon-512.png` e `public/apple-touch-icon.png` (opaco, para iOS).
+  - `index.html`: links de ícone substituídos por `./favicon.ico` (`sizes="any"`), PNG 32/192 e `apple-touch-icon` 180 (caminhos relativos, compatíveis com `base: "./"`).
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,74 kB · JS 267,20 kB); `dist/` com os 5 ícones; dev server responde `200` (`image/x-icon`, 6.058 bytes) em `/favicon.ico` e `200` (`image/png`) em `/favicon-32.png`.
 
 ---
 
