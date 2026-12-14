@@ -60,6 +60,7 @@
 46. ✅ Mudar o verde do rodapé para algo que combine — Tarefa 95
 47. ✅ Refazer a cor do rodapé: cliente não gostou do claro — Tarefa 96 (fundo roxo escuro)
 48. ✅ Melhorar as cores das seções — Tarefa 97 (sistema calmo e ritmado sobre --paper)
+49. ✅ Cores das seções visíveis demais para serem sutis — Tarefa 98 (faixas pastel por seção; T97 ficou imperceptível)
 
 ## Histórico de Tarefas
 
@@ -678,6 +679,12 @@
 - **Sistema adotado:** `--paper` como base única; no máximo manchas suaves padronizadas por seção (≈10–12%); única variação de fundo é um toque de `--mint` em Espaço e Depoimentos (alternância sutil); Closing multicolorido padronizado em 12% como clímax festivo antes do rodapé roxo (T96, aprovado).
 - **Implementado:** `src/index.css` — `.section-videos`: degradê → `var(--paper)`; `.section-espaco`: `color-mix(--mint 65%, --paper)`; `.section-momentos`: 5 manchas (14–26%) → 3 manchas (rosa 12%, ciano 10%, amarelo 10%); `.section-depoimentos`: degradê verde/ciano → `color-mix(--mint 70%, --paper)` → `--paper`, manchas da aurora reduzidas (45–60% → 16–22%, opacidade 0,55 → 0,32), animação `depoimentos-aurora` removida (regra + `@keyframes`); `.closing`: seis manchas padronizadas em 12%. Espaço/Gastronomia (`::before` a 10–12%) já seguiam o padrão e foram mantidos. Contraste preservado: todos os fundos claros mantêm texto `--ink`/`--ink-soft` (AA).
 - **Validação:** `npm run build` OK (49 módulos · CSS 58,23 kB · JS 267,20 kB); zero referências a `aurora` no CSS; novas regras presentes no `dist/`; preview na 3000 HTTP 200. ⚠️ Screenshots não capturados (sem browser no ambiente) — conferir em http://localhost:3000 com Ctrl+F5.
+
+### Tarefa 98 — Faixas pastel visíveis nas seções (revisão da Tarefa 97)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "não mudou nada" — as trocas da T97 (menta `#e9f5df` vs papel `#eef7e5`, degradês a 10–12%) ficaram imperceptíveis na tela.
+- **Implementado:** `src/index.css` — faixas pastel sólidos derivados dos tokens, um por seção: Vídeos `color-mix(--cyan 18%, --white)`, Espaço `color-mix(--green 16%, --white)` (substitui o menta 65%), Gastronomia `color-mix(--orange 14%, --white)` (nova), Momentos base `color-mix(--pink 16%, --white)` sob as manchas suaves da T97, Depoimentos degradê lilás `color-mix(--purple 18% → 10%, --white)`. Ritmo: ciano → verde → laranja → rosa → papel (Planos) → lilás → papel (FAQ) → Closing multicolorido → rodapé roxo escuro (T96). Todos os fundos claros contrastam com o texto `--ink` (AA folgado).
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,40 kB · JS 267,20 kB); as 5 novas cores presentes no CSS do `dist/`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000 — se ainda parecer igual, é cache do navegador, não o CSS.
 
 ---
 
