@@ -2982,7 +2982,7 @@ svg {
 /* ============ Vídeos ============ */
 .section-videos {
   padding-block: clamp(3rem, 6vw, 5rem);
-  background: color-mix(in srgb, var(--cyan) 18%, var(--white));
+  background: color-mix(in srgb, var(--cyan-dark) 22%, var(--white));
 }
 
 .section-videos .section-head {
@@ -2991,7 +2991,7 @@ svg {
 }
 
 .section-videos .eyebrow {
-  color: var(--purple-dark);
+  color: color-mix(in srgb, var(--purple-dark) 75%, var(--ink));
 }
 
 .videos-grid {
@@ -3012,9 +3012,9 @@ svg {
   gap: 0.9rem;
   padding: 0.55rem 0.55rem 1.15rem;
   border-radius: var(--radius);
-  border: 2px solid color-mix(in srgb, var(--pink) 45%, transparent);
+  border: 2px solid color-mix(in srgb, var(--cyan-dark) 40%, transparent);
   background: var(--white);
-  box-shadow: 0 10px 24px -20px rgba(11, 46, 51, 0.5);
+  box-shadow: 0 10px 24px -20px color-mix(in srgb, var(--cyan-dark) 55%, transparent);
   transition:
     transform 260ms ease,
     box-shadow 260ms ease;
@@ -3022,7 +3022,7 @@ svg {
 
 .video-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 24px 44px -28px rgba(11, 46, 51, 0.5);
+  box-shadow: 0 24px 44px -28px color-mix(in srgb, var(--cyan-dark) 70%, transparent);
 }
 
 .video-placeholder {
@@ -3095,8 +3095,8 @@ svg {
   bottom: 0.75rem;
   padding: 0.3rem 0.65rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--white) 90%, transparent);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
   font-size: 0.72rem;
   font-weight: 800;
 }
