@@ -71,6 +71,7 @@
 57. ✅ Trocar a imagem do hero por foto de banco gratuito que combine — Tarefa 106
 58. ✅ Mudar a cor do header — Tarefa 107 (roxo escuro, moldura com o rodapé)
 59. ✅ Melhorar layout mobile da Gastronomia — Tarefa 108
+60. ✅ Deixar a seção Vídeos mais bonita — Tarefa 109 (cards capa cheia, sombra adesivo, play sem pulso infinito)
 
 ## Histórico de Tarefas
 
@@ -759,6 +760,12 @@
 - **Descrição:** Cliente: "em Gastronomia fica legal no PC mas no mobile temos que melhorar o layout se você tiver alguma ideia caso fique ruim a gente desfaz".
 - **Ideia aplicada (só CSS, um bloco `@media (max-width: 719px)` — desfazer = apagar o bloco):** ordem mobile reordenada via `display: contents` + `order` (eyebrow → palco → lead → carrossel → **painel de detalhes** → links finais), de modo que quem escolhe o item vê descrição/abas logo em seguida, sem rolar pelos atalhos duplicados; chips de categoria e setas do carrossel ocultos no mobile (o carrossel já navega por toque/swipe e os itens são botões); trilho com início à esquerda e máscara de desvanecimento na direita como dica de arrasto; palco mais compacto (círculo `clamp(7.5rem, 40vw, 9.5rem)`, título menor); ações do painel viram botões rotulados em duas colunas ("WhatsApp" / "Ver pacotes" via `::after`, nomes acessíveis já existiam nos `aria-label`). Desktop (≥720px) intocado.
 - **Validação:** `npm run build` OK (49 módulos · CSS 61,24 kB · JS 267,57 kB); bloco mobile presente no `dist/`; preview na 3000 HTTP 200. ⚠️ Sem screenshot neste ambiente — validar em 390px com Ctrl+F5 em http://localhost:3000; se não gostar, reverter é apagar o bloco da T108.
+
+### Tarefa 109 — Seção Vídeos mais bonita
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "em videos tem como deixar mais bonito?"
+- **Implementado:** `src/index.css` (bloco Vídeos) — cards sem moldura: capa ocupa a largura total do card (`overflow: hidden`, `border-radius: 0` no placeholder) e o texto vai para área interna com respiro (`padding: 1rem 1.15rem 1.25rem`); sombra difusa trocada pela sombra dura padrão do site (`0 6px 0` em `--cyan-dark`+`--ink`, cresce no hover junto com o levantamento); botão de play ganhou anel branco translúcido e **não pulsa mais sem parar** — agora escala 1.12 no hover/foco do card (`@keyframes pulse` removido); fundo da seção ganhou dois brilhos suaves (rosa 14%, amarelo 12%) sobre o azul-ciano da T102. Transições/transformações desligadas em `prefers-reduced-motion`.
+- **Validação:** `npm run build` OK (49 módulos · CSS 61,50 kB · JS 267,57 kB); card com capa cheia presente no CSS do `dist/` e zero ocorrências de `pulse`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
 
 ---
 
