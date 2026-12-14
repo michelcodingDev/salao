@@ -64,7 +64,7 @@
 50. ✅ Cada dobra com cor diferente — Tarefa 99 (Planos e FAQ ganham cor própria)
 51. ✅ Distinguir Galeria de Gastronomia — Tarefa 100 (Momentos rosa → ciano)
 52. ✅ Melhorar as cores da seção Perguntas frequentes — Tarefa 101
-53. ⬜ Melhorar as cores da seção Vídeos — Tarefa 102
+53. ✅ Melhorar as cores da seção Vídeos — Tarefa 102
 
 ## Histórico de Tarefas
 
@@ -708,6 +708,13 @@
 - **Diagnóstico:** fundo verde 10% quase branco e perguntas separadas apenas por bordas `--line` muito claras — seção lavada, sem superfície nem cor interativa.
 - **Implementado:** `src/index.css` — fundo da FAQ para laranja pastel `color-mix(--orange 18%, --white)` (distinto do lilás de Depoimentos acima; mancha `::before` acompanha em `--orange` 10%); perguntas viraram cards brancos (`.faq-list` em grid com `gap: 1rem`, `details` com borda laranja 40%, raio do token e sombra dura laranja+tinta; `[open]` com borda mais escura); hover/foco do `summary` em `color-mix(--orange 55%, --ink)` = 4,96:1 sobre branco (AA). Skeleton mantido (regra própria de cards brancos prevalece).
 - **Validação:** `npm run build` OK (49 módulos · CSS 58,93 kB · JS 267,26 kB). ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
+
+### Tarefa 102 — Cores da seção Vídeos
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "melhorar as cores da seção Vídeos" (pedido seguinte ao da FAQ, executado em fila FIFO como Tarefa 102).
+- **Diagnóstico:** cards com borda rosa 45% sobre fundo ciano (clash pastel), sombra cinza genérica, etiqueta da foto em branco 90% e fundo ciano 18% idêntico ao da Galeria (Momentos, T100).
+- **Implementado:** `src/index.css` (bloco Vídeos) — fundo para azul-ciano mais profundo `color-mix(--cyan-dark 22%, --white)` (distinto do ciano 18% da Galeria); eyebrow para `color-mix(--purple-dark 75%, --ink)` = 5,45:1 sobre o novo fundo (AA; o `--purple-dark` puro cairia para ~4:1); borda dos cards para `--cyan-dark` 40% e sombras tingidas de `--cyan-dark` (55% normal, 70% no hover), na mesma família do fundo; etiqueta da capa para fundo `--ink` com texto `--paper`. Botão de play rosa mantido como único acento quente (tinta sobre rosa = 6,56:1).
+- **Validação:** `npm run build` OK (49 módulos · CSS 59,03 kB · JS 267,26 kB); novas cores presentes no `dist/`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
 
 ---
 
