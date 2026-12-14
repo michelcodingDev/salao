@@ -70,7 +70,7 @@
 56. ✅ Deixar o design da FAQ melhor — Tarefa 105 (duas colunas, indicador +/×, primeiro item aberto)
 57. ✅ Trocar a imagem do hero por foto de banco gratuito que combine — Tarefa 106
 58. ✅ Mudar a cor do header — Tarefa 107 (roxo escuro, moldura com o rodapé)
-59. 🔄 Melhorar layout mobile da Gastronomia — Tarefa 108
+59. ✅ Melhorar layout mobile da Gastronomia — Tarefa 108
 
 ## Histórico de Tarefas
 
@@ -753,6 +753,12 @@
 - **Descrição:** Cliente: "mude a cor do header".
 - **Implementado:** `src/index.css` (bloco Header) — fundo de `rgba(245,248,246,0.88)` claro para roxo escuro `color-mix(--purple-dark 75%, --ink)` (mesma derivação do rodapé aprovado na T96 — moldura escura no topo e na base); links da nav para `--paper` (6,13:1) com hover `--yellow` (5,07:1); borda ao rolar e divisória do menu mobile para branco 25%; removido o `drop-shadow` da logo (a palavra branca "Espaço" lê sobre fundo escuro) e o desfoque de fundo (invisível sobre cor sólida). CTA verde `.btn-gold` e botão de menu brancos mantidos como acentos. Menu mobile herda o fundo roxo.
 - **Validação:** `npm run build` OK (49 módulos · CSS 60,31 kB · JS 267,57 kB); regras novas no `dist/`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
+
+### Tarefa 108 — Layout mobile da Gastronomia (Cardápio)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "em Gastronomia fica legal no PC mas no mobile temos que melhorar o layout se você tiver alguma ideia caso fique ruim a gente desfaz".
+- **Ideia aplicada (só CSS, um bloco `@media (max-width: 719px)` — desfazer = apagar o bloco):** ordem mobile reordenada via `display: contents` + `order` (eyebrow → palco → lead → carrossel → **painel de detalhes** → links finais), de modo que quem escolhe o item vê descrição/abas logo em seguida, sem rolar pelos atalhos duplicados; chips de categoria e setas do carrossel ocultos no mobile (o carrossel já navega por toque/swipe e os itens são botões); trilho com início à esquerda e máscara de desvanecimento na direita como dica de arrasto; palco mais compacto (círculo `clamp(7.5rem, 40vw, 9.5rem)`, título menor); ações do painel viram botões rotulados em duas colunas ("WhatsApp" / "Ver pacotes" via `::after`, nomes acessíveis já existiam nos `aria-label`). Desktop (≥720px) intocado.
+- **Validação:** `npm run build` OK (49 módulos · CSS 61,24 kB · JS 267,57 kB); bloco mobile presente no `dist/`; preview na 3000 HTTP 200. ⚠️ Sem screenshot neste ambiente — validar em 390px com Ctrl+F5 em http://localhost:3000; se não gostar, reverter é apagar o bloco da T108.
 
 ---
 
