@@ -2,25 +2,30 @@ import { useEffect, useRef, useState } from "react";
 
 export default function Hero() {
   const videoRef = useRef(null);
-  const [videoEnabled, setVideoEnabled] = useState(true);
+  // Movimento reduzido: nem monta o vídeo — fica só a foto de fundo.
+  const [videoEnabled] = useState(
+    () =>
+      typeof window === "undefined" ||
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    // Movimento reduzido: mantém só a foto de fundo (camada .hero-media img).
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVideoEnabled(false);
-      return;
-    }
+    // Toca já (o atributo autoPlay nem sempre dispara sozinho) e pausa
+    // quando o hero sai da tela. NUNCA desmontar o vídeo por erro de play():
+    // na T114 um AbortError derrubava o elemento e sobrava só a imagem.
+    const tryPlay = () => {
+      if (video.paused) video.play().catch(() => {});
+    };
+    tryPlay();
+    video.addEventListener("canplay", tryPlay);
 
-    video.play().catch(() => setVideoEnabled(false));
-
-    // Pausa quando o hero sai da tela (economia de CPU/dados).
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          video.play().catch(() => {});
+          tryPlay();
         } else {
           video.pause();
         }
@@ -28,8 +33,11 @@ export default function Hero() {
       { threshold: 0 },
     );
     observer.observe(video);
-    return () => observer.disconnect();
-  }, [videoEnabled]);
+    return () => {
+      observer.disconnect();
+      video.removeEventListener("canplay", tryPlay);
+    };
+  }, []);
 
   return (
     <section className="hero" id="inicio">
@@ -44,7 +52,12 @@ export default function Hero() {
         />
         {videoEnabled && (
           <video
-            ref={videoRef}
+            // `muted` via JSX nem sempre aplica a propriedade no Chrome —
+            // sem ela o autoplay é bloqueado. Forçamos no ref callback.
+            ref={(el) => {
+              if (el) el.muted = true;
+              videoRef.current = el;
+            }}
             className="hero-video"
             src="./videos/hero.mp4"
             poster="./images/hero-poster.jpg"
