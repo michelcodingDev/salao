@@ -2633,8 +2633,8 @@ svg {
 .site-footer {
   position: relative;
   overflow: hidden;
-  background: var(--ink);
-  color: rgba(245, 248, 246, 0.78);
+  background: var(--paper);
+  color: var(--ink-soft);
   padding-block: 0 clamp(2rem, 5vw, 3rem);
 }
 
@@ -2689,12 +2689,12 @@ svg {
   margin-top: 1.5rem;
   padding: 0.75rem 1.25rem;
   border-radius: 999px;
-  background: var(--catalog-green);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
   font-size: 0.9rem;
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 5px 0 color-mix(in srgb, var(--catalog-green) 65%, var(--ink));
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--green-dark) 55%, var(--ink));
   transition: transform 160ms ease;
 }
 
@@ -2712,7 +2712,7 @@ svg {
   font-family: var(--display);
   font-size: 1rem;
   font-weight: 600;
-  color: var(--catalog-cyan);
+  color: var(--purple-dark);
 }
 
 .footer-list {
@@ -2729,15 +2729,15 @@ svg {
 
 .footer-list a:hover,
 .footer-list a:focus-visible {
-  color: var(--catalog-pink);
+  color: var(--purple-dark);
 }
 
 .footer-list-fatos {
-  color: rgba(245, 248, 246, 0.68);
+  color: var(--ink-soft);
 }
 
 .footer-fine {
-  border-top: 1px solid rgba(245, 248, 246, 0.16);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
   margin-top: clamp(2.5rem, 6vw, 4rem);
   padding-top: 1.25rem;
   font-size: 0.8rem;
