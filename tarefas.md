@@ -59,6 +59,7 @@
 45. ⏸️ Colocar o site no ar — Tarefa 94 (preview local no ar; deploy público bloqueado: sem host/remote/DNS configurados)
 46. ✅ Mudar o verde do rodapé para algo que combine — Tarefa 95
 47. ✅ Refazer a cor do rodapé: cliente não gostou do claro — Tarefa 96 (fundo roxo escuro)
+48. ✅ Melhorar as cores das seções — Tarefa 97 (sistema calmo e ritmado sobre --paper)
 
 ## Histórico de Tarefas
 
@@ -669,6 +670,14 @@
 - **Descrição:** Cliente não gostou do fundo claro (`--paper`) da Tarefa 95 e pediu outra direção de cor para o rodapé.
 - **Implementado:** `src/index.css` (bloco do rodapé) — fundo para roxo escuro derivado dos tokens: `color-mix(in srgb, var(--purple-dark) 75%, var(--ink))` (mais escuro que `--purple-dark` puro para garantir AA); texto `--white`; títulos das colunas e hover/foco dos links em `--yellow`; fatos em `--paper`; botão de WhatsApp em `--yellow` com texto `--ink` e sombra `--ink`; mancha `::before` verde trocada por ciano (`--catalog-cyan`), mantido o rosa; borda da linha final em `color-mix(--white 22%)`. Contrastes medidos sobre o roxo: branco 6,75:1, papel 6,13:1, amarelo 5,07:1 (AA) e tinta sobre o botão amarelo 10,85:1. Nenhuma cor nova fora dos tokens.
 - **Validação:** `npm run build` OK (49 módulos · CSS 58,76 kB · JS 267,20 kB); fundo roxo presente no CSS do `dist/`; preview na 3000 HTTP 200. ⚠️ Screenshots não capturados (sem browser no ambiente) — conferir em http://localhost:3000 (Ctrl+F5).
+
+### Tarefa 97 — Cores das seções: sistema calmo e ritmado
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "melhore as cores das seções, não estou gostando" (direção por conta do agente).
+- **Diagnóstico:** cada seção tinha um efeito próprio e incompatível — Vídeos com degradê ciano, Momentos com 5 manchas fortes (14–26%), Depoimentos com "aurora" animada (manchas a 45–60%), Closing com 6 manchas em intensidades distintas (12–18%) e Espaço/Planos/FAQ em papel puro. Resultado: patchwork sem ritmo.
+- **Sistema adotado:** `--paper` como base única; no máximo manchas suaves padronizadas por seção (≈10–12%); única variação de fundo é um toque de `--mint` em Espaço e Depoimentos (alternância sutil); Closing multicolorido padronizado em 12% como clímax festivo antes do rodapé roxo (T96, aprovado).
+- **Implementado:** `src/index.css` — `.section-videos`: degradê → `var(--paper)`; `.section-espaco`: `color-mix(--mint 65%, --paper)`; `.section-momentos`: 5 manchas (14–26%) → 3 manchas (rosa 12%, ciano 10%, amarelo 10%); `.section-depoimentos`: degradê verde/ciano → `color-mix(--mint 70%, --paper)` → `--paper`, manchas da aurora reduzidas (45–60% → 16–22%, opacidade 0,55 → 0,32), animação `depoimentos-aurora` removida (regra + `@keyframes`); `.closing`: seis manchas padronizadas em 12%. Espaço/Gastronomia (`::before` a 10–12%) já seguiam o padrão e foram mantidos. Contraste preservado: todos os fundos claros mantêm texto `--ink`/`--ink-soft` (AA).
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,23 kB · JS 267,20 kB); zero referências a `aurora` no CSS; novas regras presentes no `dist/`; preview na 3000 HTTP 200. ⚠️ Screenshots não capturados (sem browser no ambiente) — conferir em http://localhost:3000 com Ctrl+F5.
 
 ---
 
