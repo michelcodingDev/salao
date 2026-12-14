@@ -69,6 +69,8 @@
 55. ✅ Clique na logo Penseclick abre WhatsApp (51) 98100-3900 — Tarefa 104
 56. ✅ Deixar o design da FAQ melhor — Tarefa 105 (duas colunas, indicador +/×, primeiro item aberto)
 57. ✅ Trocar a imagem do hero por foto de banco gratuito que combine — Tarefa 106
+58. ✅ Mudar a cor do header — Tarefa 107 (roxo escuro, moldura com o rodapé)
+59. 🔄 Melhorar layout mobile da Gastronomia — Tarefa 108
 
 ## Histórico de Tarefas
 
@@ -745,6 +747,12 @@
 - **Escolhida:** **Pexels 12689074** (Vidal Balielo Jr., licença gratuita) — buffet infantil brasileiro real: mesas redondas, parquinho/escalada à direita, parede de escalada e lanternas de papel. O painel decorativo à esquerda fica sob o texto + degradê escuro do hero, e o foco vira o salão/brinquedo.
 - **Implementado:** `public/images/hero.jpg` substituída (1920×1280, 372 KB, via CDN do Pexels em `w=1920`); `Hero.jsx` com `width`/`height` atualizados para 1920×1280; `README.md` (seção Fotos) com a nova fonte/atribuição. Como o `og:image` aponta para `images/hero.jpg`, o compartilhamento social usa a foto nova automaticamente.
 - **Validação:** `npm run build` OK (49 módulos · CSS 60,25 kB · JS 267,57 kB); `GET /images/hero.jpg` no preview → 200 `image/jpeg` (372.282 bytes); preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000 (1440px e 390px).
+
+### Tarefa 107 — Cor do header: roxo escuro
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "mude a cor do header".
+- **Implementado:** `src/index.css` (bloco Header) — fundo de `rgba(245,248,246,0.88)` claro para roxo escuro `color-mix(--purple-dark 75%, --ink)` (mesma derivação do rodapé aprovado na T96 — moldura escura no topo e na base); links da nav para `--paper` (6,13:1) com hover `--yellow` (5,07:1); borda ao rolar e divisória do menu mobile para branco 25%; removido o `drop-shadow` da logo (a palavra branca "Espaço" lê sobre fundo escuro) e o desfoque de fundo (invisível sobre cor sólida). CTA verde `.btn-gold` e botão de menu brancos mantidos como acentos. Menu mobile herda o fundo roxo.
+- **Validação:** `npm run build` OK (49 módulos · CSS 60,31 kB · JS 267,57 kB); regras novas no `dist/`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
 
 ---
 
