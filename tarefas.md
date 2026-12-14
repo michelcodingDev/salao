@@ -56,6 +56,7 @@
 42. ✅ Alinhar verticalmente o texto "Desenvolvido por" ao centro da logo Penseclick (sem diminuir a logo) — Tarefa 91
 43. ✅ Usar a forma ASCII (punycode) do domínio nas URLs absolutas de SEO — Tarefa 92
 44. ✅ Usar a logo Espaço Vila Renata como favicon do site — Tarefa 93
+45. ⏸️ Colocar o site no ar — Tarefa 94 (preview local no ar; deploy público bloqueado: sem host/remote/DNS configurados)
 
 ## Histórico de Tarefas
 
@@ -647,6 +648,13 @@
   - Gerados `public/favicon.ico` (multi-tamanho), `public/favicon-32.png`, `public/favicon-192.png`, `public/favicon-512.png` e `public/apple-touch-icon.png` (opaco, para iOS).
   - `index.html`: links de ícone substituídos por `./favicon.ico` (`sizes="any"`), PNG 32/192 e `apple-touch-icon` 180 (caminhos relativos, compatíveis com `base: "./"`).
 - **Validação:** `npm run build` OK (49 módulos · CSS 58,74 kB · JS 267,20 kB); `dist/` com os 5 ícones; dev server responde `200` (`image/x-icon`, 6.058 bytes) em `/favicon.ico` e `200` (`image/png`) em `/favicon-32.png`.
+
+### Tarefa 94 — Colocar o site no ar
+- **Status:** ⏸️ Bloqueada (etapa local concluída; deploy público pendente de infraestrutura)
+- **Descrição:** Solicitação do cliente: "coloque meu site no ar".
+- **Diagnóstico:** nenhum servidor estava ouvindo nas portas 3000/5173/8000; o repositório não tem remote Git nem configuração de deploy (Vercel/Netlify/Docker/CI) e o domínio em punycode (`xn--espaovilarenata-hmb.com.br`) não resolve no DNS — não há destino de produção nem credenciais configurados.
+- **Implementado:** branch `feature/colocar-site-no-ar`; `npm run build` OK (49 módulos · CSS 58,74 kB · JS 267,20 kB); preview de produção (`vite preview`) em `0.0.0.0:3000` validado por HTTP 200 (título "Espaço Vila Renata — Salão de festas"). A API Laravel em `127.0.0.1:8000` não respondeu: `php artisan serve` não subiu e `php artisan --version` travou >30s (mesmo sintoma da Tarefa 68) — sem a API, o site renderiza pelo fallback (T69/T72), mas o conteúdo do painel não carrega.
+- **Bloqueio:** para publicar em produção é preciso definir o provedor de hospedagem, fornecer credenciais/DNS apontado para o domínio — sem isso o deploy público não pode ser executado (item 12 da fila segue ⏸️).
 
 ---
 
