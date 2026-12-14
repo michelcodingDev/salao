@@ -67,6 +67,7 @@
 53. ✅ Melhorar as cores da seção Vídeos — Tarefa 102
 54. ✅ Deixar a logo da Penseclick maior — Tarefa 103
 55. ✅ Clique na logo Penseclick abre WhatsApp (51) 98100-3900 — Tarefa 104
+56. ✅ Deixar o design da FAQ melhor — Tarefa 105 (duas colunas, indicador +/×, primeiro item aberto)
 
 ## Histórico de Tarefas
 
@@ -729,6 +730,12 @@
 - **Descrição:** Cliente: "quando clicar na logo penseclick abra uma conversa no número 51 98100-3900".
 - **Implementado:** `src/components/Footer.jsx` — a logo Penseclick (antes só `<img>`) virou link `<a class="footer-fine-link">` para `https://wa.me/5551981003900` (55 + DDD 51 + 981003900) com mensagem pré-preenchida ("Vim pelo site do Espaço Vila Renata…"), `target="_blank"` + `rel="noopener noreferrer"` e `aria-label="Falar com a Penseclick no WhatsApp"` (imagem com `alt=""` dentro do link). `src/index.css` — `.footer-fine-link` inline-flex com hover de opacidade e transição desligada em `prefers-reduced-motion`; foco visível global já cobre o link.
 - **Validação:** `npm run build` OK (49 módulos · CSS 59,18 kB · JS 267,55 kB); número presente no bundle JS do `dist/`; preview na 3000 HTTP 200. ⚠️ Testar o clique com Ctrl+F5 em http://localhost:3000.
+
+### Tarefa 105 — Design da FAQ melhorado
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "deixe o design em faq melhor".
+- **Implementado:** `src/index.css` + `src/components/Faq.jsx` — no desktop (≥1024px) a seção vira duas colunas: título/subtítulo fixos à esquerda (`position: sticky; top: 7.5rem`, abaixo do header sticky) e lista de perguntas à direita ocupando a largura da coluna; no mobile mantém uma coluna. Cada pergunta ganhou indicador circular **+/×** (`summary::after`, fora do skeleton) que gira 45° ao abrir, com fundo laranja mais forte; card aberto ganha fundo `color-mix(--orange 8%, --white)` além da borda escurecida da T101; transições desligadas em `prefers-reduced-motion`. Primeiro item da lista abre por padrão (`open={index === 0}`) para revelar o formato de resposta de imediato.
+- **Validação:** `npm run build` OK (49 módulos · CSS 60,25 kB · JS 267,57 kB); grid de duas colunas e rotação 45° presentes no CSS do `dist/`, lógica do primeiro item aberto no JS; preview na 3000 HTTP 200. ⚠️ Screenshots não capturados (sem browser no ambiente) — conferir em http://localhost:3000 com Ctrl+F5, incluindo 390px.
 
 ---
 

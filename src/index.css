@@ -2530,10 +2530,12 @@ svg {
   border-radius: var(--radius);
   padding-inline: 1.25rem;
   box-shadow: 0 5px 0 color-mix(in srgb, var(--orange) 55%, var(--ink));
+  transition: background-color 160ms ease, border-color 160ms ease;
 }
 
 .faq-list details[open] {
   border-color: color-mix(in srgb, var(--orange) 62%, var(--ink));
+  background: color-mix(in srgb, var(--orange) 8%, var(--white));
 }
 
 .faq-list summary {
@@ -2541,7 +2543,33 @@ svg {
   padding: 1.15rem 0;
   font-weight: 800;
   list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   transition: color 160ms ease;
+}
+
+/* Indicador +/× (some no skeleton) */
+.faq-list:not(.skeleton) summary::after {
+  content: "+";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--orange) 16%, var(--white));
+  color: color-mix(in srgb, var(--orange) 55%, var(--ink));
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  transition: transform 200ms ease, background-color 200ms ease;
+}
+
+.faq-list:not(.skeleton) details[open] summary::after {
+  transform: rotate(45deg);
+  background: color-mix(in srgb, var(--orange) 32%, var(--white));
 }
 
 .faq-list summary:hover,
@@ -2554,6 +2582,34 @@ svg {
 .faq-list details p {
   padding-bottom: 1.25rem;
   color: var(--ink-soft);
+}
+
+/* Desktop: título fixo à esquerda, perguntas à direita */
+@media (min-width: 1024px) {
+  #faq .container {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  #faq .section-head {
+    position: sticky;
+    top: 7.5rem;
+  }
+
+  #faq .faq-list {
+    margin-top: 0;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-list details,
+  .faq-list summary,
+  .faq-list:not(.skeleton) summary::after {
+    transition: none;
+  }
 }
 
 /* ============ Closing ============ */

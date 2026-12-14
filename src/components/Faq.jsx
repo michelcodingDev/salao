@@ -40,8 +40,8 @@ export default function Faq() {
         </div>
 
         <div className="faq-list">
-          {FAQ.map((item) => (
-            <details key={item.question}>
+          {FAQ.map((item, index) => (
+            <details key={item.question} open={index === 0}>
               <summary>{item.question}</summary>
               <p>{item.answer}</p>
             </details>
