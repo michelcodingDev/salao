@@ -2768,11 +2768,11 @@ svg {
 
 .footer-fine-credit-text {
   position: relative;
-  top: 5px;
+  top: 8px;
 }
 
 .footer-fine-logo {
-  height: 2rem;
+  height: 3rem;
   width: auto;
   align-self: center;
 }
