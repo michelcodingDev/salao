@@ -345,9 +345,8 @@ svg {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(245, 248, 246, 0.88);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--purple-dark) 75%, var(--ink));
+  color: var(--white);
   border-bottom: 1px solid transparent;
   transition:
     border-color 200ms ease,
@@ -355,7 +354,7 @@ svg {
 }
 
 .site-header.scrolled {
-  border-bottom-color: var(--line);
+  border-bottom-color: color-mix(in srgb, var(--white) 25%, transparent);
 }
 
 .header-inner {
@@ -377,8 +376,7 @@ svg {
 .brand-logo {
   width: auto;
   height: clamp(3rem, 6vw, 4.25rem);
-  /* A palavra "Espaço" da logo é branca: a sombra mantém a leitura no header claro */
-  filter: drop-shadow(0 1px 1px rgba(11, 46, 51, 0.4));
+  /* A palavra "Espaço" da logo é branca: lê direto sobre o fundo roxo escuro */
 }
 
 .site-nav {
@@ -392,11 +390,11 @@ svg {
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 700;
-  color: var(--ink-soft);
+  color: var(--paper);
 }
 
 .site-nav a:not(.btn):hover {
-  color: var(--green-dark);
+  color: var(--yellow);
 }
 
 .header-cta {
@@ -433,14 +431,18 @@ svg {
   display: grid;
   gap: 0.25rem;
   padding-block: 0.75rem 1.25rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid color-mix(in srgb, var(--white) 25%, transparent);
 }
 
 .mobile-nav a {
   text-decoration: none;
   font-weight: 700;
-  color: var(--ink-soft);
+  color: var(--paper);
   padding: 0.6rem 0.25rem;
+}
+
+.mobile-nav a:not(.btn):hover {
+  color: var(--yellow);
 }
 
 .mobile-nav .btn {
