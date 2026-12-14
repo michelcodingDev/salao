@@ -68,6 +68,7 @@
 54. ✅ Deixar a logo da Penseclick maior — Tarefa 103
 55. ✅ Clique na logo Penseclick abre WhatsApp (51) 98100-3900 — Tarefa 104
 56. ✅ Deixar o design da FAQ melhor — Tarefa 105 (duas colunas, indicador +/×, primeiro item aberto)
+57. ✅ Trocar a imagem do hero por foto de banco gratuito que combine — Tarefa 106
 
 ## Histórico de Tarefas
 
@@ -736,6 +737,14 @@
 - **Descrição:** Cliente: "deixe o design em faq melhor".
 - **Implementado:** `src/index.css` + `src/components/Faq.jsx` — no desktop (≥1024px) a seção vira duas colunas: título/subtítulo fixos à esquerda (`position: sticky; top: 7.5rem`, abaixo do header sticky) e lista de perguntas à direita ocupando a largura da coluna; no mobile mantém uma coluna. Cada pergunta ganhou indicador circular **+/×** (`summary::after`, fora do skeleton) que gira 45° ao abrir, com fundo laranja mais forte; card aberto ganha fundo `color-mix(--orange 8%, --white)` além da borda escurecida da T101; transições desligadas em `prefers-reduced-motion`. Primeiro item da lista abre por padrão (`open={index === 0}`) para revelar o formato de resposta de imediato.
 - **Validação:** `npm run build` OK (49 módulos · CSS 60,25 kB · JS 267,57 kB); grid de duas colunas e rotação 45° presentes no CSS do `dist/`, lógica do primeiro item aberto no JS; preview na 3000 HTTP 200. ⚠️ Screenshots não capturados (sem browser no ambiente) — conferir em http://localhost:3000 com Ctrl+F5, incluindo 390px.
+
+### Tarefa 106 — Nova foto do hero (banco gratuito)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "trocar a imagem do hero procure alguma que combine em sites de imagens free".
+- **Processo:** candidatas do Pexels baixadas e **avaliadas visualmente** (8 no total). Rejeitadas: mesa infantil em casa (7328590, cara de residência), festa adulta com balões "FELIZ CUMPLE" (30682912, público errado), chão de balões pós-festa (5716283), decoração "Helena 1 ano" (7548036, personalizada), tema carrinhos "BEEP BEEP 2 anos" (32370567, temática específica), mesa de doces com bolo "5" (16220888, sem salão), salão de casamento roxo (14646741, adulto/formal) e família posando com bebês (35445910, rostos em destaque).
+- **Escolhida:** **Pexels 12689074** (Vidal Balielo Jr., licença gratuita) — buffet infantil brasileiro real: mesas redondas, parquinho/escalada à direita, parede de escalada e lanternas de papel. O painel decorativo à esquerda fica sob o texto + degradê escuro do hero, e o foco vira o salão/brinquedo.
+- **Implementado:** `public/images/hero.jpg` substituída (1920×1280, 372 KB, via CDN do Pexels em `w=1920`); `Hero.jsx` com `width`/`height` atualizados para 1920×1280; `README.md` (seção Fotos) com a nova fonte/atribuição. Como o `og:image` aponta para `images/hero.jpg`, o compartilhamento social usa a foto nova automaticamente.
+- **Validação:** `npm run build` OK (49 módulos · CSS 60,25 kB · JS 267,57 kB); `GET /images/hero.jpg` no preview → 200 `image/jpeg` (372.282 bytes); preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000 (1440px e 390px).
 
 ---
 

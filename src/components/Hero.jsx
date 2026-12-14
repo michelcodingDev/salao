@@ -5,8 +5,8 @@ export default function Hero() {
         <img
           src="./images/hero.jpg"
           alt=""
-          width="1600"
-          height="1067"
+          width="1920"
+          height="1280"
           fetchPriority="high"
           decoding="async"
         />
