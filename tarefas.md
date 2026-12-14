@@ -77,6 +77,7 @@
 63. ✅ Modal do vídeo renderiza fora da tela (containing block do .site-content) — Tarefa 112
 64. ✅ Colocar o dev local no ar (Vite 5173 + Laravel 8000), sem push/deploy — Tarefa 113
 65. ✅ Vídeo de fundo no hero (WhatsApp Video 2026-12-14) com overlay transparente, no lugar da foto — Tarefa 114 (executa a parte "hero em vídeo" da Tarefa 88)
+66. ✅ Corrigir vídeo do hero que não tocava (só aparecia a imagem) — Tarefa 115
 
 ## Histórico de Tarefas
 
@@ -807,6 +808,13 @@
 - **Arquivo:** 3,93 MB, 19,5s, retrato 576×1024 (rotação aplicada pelo browser), 30fps — câmera passeando pela festa (mesas de pipoca/fritas → bebê e crianças → piquenique com inflável). Sem ffmpeg no ambiente, o original foi copiado para `public/videos/hero.mp4` (a cópia solta na raiz foi removida; o original segue em Downloads) e o poster foi extraído do próprio vídeo (frame de 8s via Chrome headless → `public/images/hero-poster.jpg`, 576×1024, 108 KB).
 - **Implementado:** branch `feature/hero-video-fundo`. `Hero.jsx`: `<video>` mudo, em loop, `playsinline`, `autoPlay`, `disablePictureInPicture`, `poster` do frame real, sobre a foto atual (fallback sem JS/reduced-motion); `useEffect` desliga o vídeo em `prefers-reduced-motion` e o `IntersectionObserver` pausa quando o hero sai da tela. `index.css`: `.hero-video` em `cover` com `object-position: 50% 38%` no desktop (vídeo retrato recortado em hero paisagem — foco nas crianças/comida) e `50% 45%` no mobile; `.hero::before` virou overlay em camadas com tokens da paleta — fade para `--paper` na base (funde com a seção seguinte), brilho radial `--purple` translúcido no canto superior, profundidade na base, scrim `--ink` via `color-mix` para o texto e sombra superior; variante mobile com scrim vertical mais forte. Em `prefers-reduced-motion` o vídeo é ocultado também no CSS (sem JS, fica a foto).
 - **Validação:** `npm run build` OK (49 módulos · CSS 62,61 kB · JS 268,38 kB); `GET /videos/hero.mp4` → 200 `video/mp4` (4.118.562 bytes) e `/images/hero-poster.jpg` → 200 no dev server; screenshots revisados em 1440px (vídeo visível à direita, texto legível à esquerda, fade fundindo no "Vídeos") e 390px — no mobile o screenshot headless de janela desktop sugere overflow, mas a medição via CDP com emulação real (390×844, `mobile: true`) mostra `scrollWidth == innerWidth == 390` e zero elementos excedentes (artefato da captura, não do layout). A parte "vídeo cobrir o header" da Tarefa 88 **não** foi incluída — o header roxo escuro da T107 foi mantido sobre o vídeo.
+
+### Tarefa 115 — Vídeo do hero não tocava (só a imagem)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "na real é video e não imagem" — o hero mostrava imagem parada, não o vídeo.
+- **Diagnóstico (via CDP/Chromium headless):** na T114, `.hero-video` estava **ausente do DOM** (`matchMedia reduced-motion = false`): o `play()` do `useEffect` rejeitava e o `catch` desmontava o vídeo com `setVideoEnabled(false)`. Removido esse caminho, o elemento passou a montar, mas ficava `paused=true, readyState=0` — o `autoPlay` não disparava (prop `muted` do JSX nem sempre aplica a propriedade `muted` no Chrome, e sem ela o autoplay é bloqueado).
+- **Correção:** branch `feature/corrigir-video-hero`; `Hero.jsx`: `muted` forçado no ref callback (`el.muted = true`), `tryPlay()` no mount e no evento `canplay`, guarda `if (video.paused)` antes de cada `play()` e **nenhum erro de play desmonta o vídeo**; `IntersectionObserver` só pausa fora da tela.
+- **Validação:** `npm run build` OK (49 módulos · CSS 62,61 kB · JS 268,49 kB); CDP em 1440px **com e sem** `--autoplay-policy=no-user-gesture-required`: `paused=false`, `readyState=4`, `currentTime` avançando entre amostras (0,82s → 3,89s com flag; 0s → 2,15s sem flag) — vídeo efetivamente tocando, não o poster.
 
 ---
 
