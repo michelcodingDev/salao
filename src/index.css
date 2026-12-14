@@ -3280,6 +3280,8 @@ svg {
   justify-content: center;
   padding: 2rem;
   animation: fadeIn 260ms ease;
+  overscroll-behavior: contain;
+  touch-action: none;
 }
 
 @keyframes fadeIn {

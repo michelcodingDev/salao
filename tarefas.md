@@ -72,6 +72,7 @@
 58. ✅ Mudar a cor do header — Tarefa 107 (roxo escuro, moldura com o rodapé)
 59. ✅ Melhorar layout mobile da Gastronomia — Tarefa 108
 60. ✅ Deixar a seção Vídeos mais bonita — Tarefa 109 (cards capa cheia, sombra adesivo, play sem pulso infinito)
+61. ✅ Corrigir página rolando ao clicar no vídeo — Tarefa 110 (trava html+body e foco sem scroll no modal)
 
 ## Histórico de Tarefas
 
@@ -766,6 +767,13 @@
 - **Descrição:** Cliente: "em videos tem como deixar mais bonito?"
 - **Implementado:** `src/index.css` (bloco Vídeos) — cards sem moldura: capa ocupa a largura total do card (`overflow: hidden`, `border-radius: 0` no placeholder) e o texto vai para área interna com respiro (`padding: 1rem 1.15rem 1.25rem`); sombra difusa trocada pela sombra dura padrão do site (`0 6px 0` em `--cyan-dark`+`--ink`, cresce no hover junto com o levantamento); botão de play ganhou anel branco translúcido e **não pulsa mais sem parar** — agora escala 1.12 no hover/foco do card (`@keyframes pulse` removido); fundo da seção ganhou dois brilhos suaves (rosa 14%, amarelo 12%) sobre o azul-ciano da T102. Transições/transformações desligadas em `prefers-reduced-motion`.
 - **Validação:** `npm run build` OK (49 módulos · CSS 61,50 kB · JS 267,57 kB); card com capa cheia presente no CSS do `dist/` e zero ocorrências de `pulse`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
+
+### Tarefa 110 — Página não rola mais ao abrir o vídeo
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "quando clica pra ver o video está rolando a página".
+- **Causas:** (1) o botão fechar do modal tinha `autoFocus` — o foco ocorria no commit, antes do efeito travar o scroll, e sem `preventScroll` o navegador rolava a página até o elemento focado; (2) o cadeado de scroll era só no `body` e o backdrop não continha o gesto, então roda/toque sobre o modal encadeava a rolagem para a página atrás.
+- **Implementado:** `src/components/Videos.jsx` — `autoFocus` removido; foco no fechar via `ref` com `focus({ preventScroll: true })` dentro do efeito que abre o modal; trava de scroll aplicada a `html` **e** `body` (restaurando os valores anteriores ao fechar). `src/index.css` — `.video-modal` com `overscroll-behavior: contain` e `touch-action: none`.
+- **Validação:** `npm run build` OK (49 módulos · CSS 61,54 kB · JS 267,77 kB); `preventScroll` e `overscroll-behavior:contain` presentes no `dist/`; preview na 3000 HTTP 200. ⚠️ Sem browser p/ testar o clique neste ambiente — validar em http://localhost:3000 (Ctrl+F5), desktop e mobile.
 
 ---
 
