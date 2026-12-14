@@ -2633,8 +2633,8 @@ svg {
 .site-footer {
   position: relative;
   overflow: hidden;
-  background: var(--paper);
-  color: var(--ink-soft);
+  background: color-mix(in srgb, var(--purple-dark) 75%, var(--ink));
+  color: var(--white);
   padding-block: 0 clamp(2rem, 5vw, 3rem);
 }
 
@@ -2643,8 +2643,8 @@ svg {
   position: absolute;
   inset: 0.75rem 0 0;
   background:
-    radial-gradient(circle at 8% 10%, color-mix(in srgb, var(--catalog-green) 16%, transparent), transparent 32%),
-    radial-gradient(circle at 92% 80%, color-mix(in srgb, var(--catalog-pink) 12%, transparent), transparent 34%);
+    radial-gradient(circle at 8% 10%, color-mix(in srgb, var(--catalog-cyan) 14%, transparent), transparent 32%),
+    radial-gradient(circle at 92% 80%, color-mix(in srgb, var(--catalog-pink) 16%, transparent), transparent 34%);
   pointer-events: none;
 }
 
@@ -2689,12 +2689,12 @@ svg {
   margin-top: 1.5rem;
   padding: 0.75rem 1.25rem;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--yellow);
+  color: var(--ink);
   font-size: 0.9rem;
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 5px 0 color-mix(in srgb, var(--green-dark) 55%, var(--ink));
+  box-shadow: 0 5px 0 var(--ink);
   transition: transform 160ms ease;
 }
 
@@ -2712,7 +2712,7 @@ svg {
   font-family: var(--display);
   font-size: 1rem;
   font-weight: 600;
-  color: var(--purple-dark);
+  color: var(--yellow);
 }
 
 .footer-list {
@@ -2729,15 +2729,15 @@ svg {
 
 .footer-list a:hover,
 .footer-list a:focus-visible {
-  color: var(--purple-dark);
+  color: var(--yellow);
 }
 
 .footer-list-fatos {
-  color: var(--ink-soft);
+  color: var(--paper);
 }
 
 .footer-fine {
-  border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--white) 22%, transparent);
   margin-top: clamp(2.5rem, 6vw, 4rem);
   padding-top: 1.25rem;
   font-size: 0.8rem;

@@ -58,6 +58,7 @@
 44. ✅ Usar a logo Espaço Vila Renata como favicon do site — Tarefa 93
 45. ⏸️ Colocar o site no ar — Tarefa 94 (preview local no ar; deploy público bloqueado: sem host/remote/DNS configurados)
 46. ✅ Mudar o verde do rodapé para algo que combine — Tarefa 95
+47. ✅ Refazer a cor do rodapé: cliente não gostou do claro — Tarefa 96 (fundo roxo escuro)
 
 ## Histórico de Tarefas
 
@@ -662,6 +663,12 @@
 - **Descrição:** Trocar o verde escuro do rodapé (`.site-footer` em `--ink` `#0b2e33`) por uma cor que combine com o restante da página.
 - **Implementado:** `src/index.css` (bloco do rodapé) — fundo `--ink` → `--paper` (claro, mesma família do fundo multicolor claro da seção Closing logo acima; a faixa `.footer-confete` continua separando as seções); texto para `--ink-soft` (7,62:1 sobre o papel); títulos das colunas e hover/foco dos links para `--purple-dark` (4,60:1), substituindo `--catalog-cyan`/`--catalog-pink` (legibilidade baixa sobre fundo claro); botão de WhatsApp de `--catalog-green` para `--ink` com texto `--paper` (13,13:1, verde mantido só na sombra); `.footer-fine` com borda em `color-mix(--ink 16%)`. Nenhuma cor nova fora dos tokens; a logo Penseclick "fundo-claro" passa a ficar sobre fundo claro.
 - **Validação:** `npm run build` OK (49 módulos · CSS 58,77 kB · JS 267,20 kB); `.site-footer{background:var(--paper)}` presente no CSS do `dist/`; preview na 3000 continua HTTP 200. ⚠️ Screenshots não capturados (sem browser no ambiente) — conferir visualmente em 1440px/390px.
+
+### Tarefa 96 — Rodapé roxo escuro (revisão da Tarefa 95)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente não gostou do fundo claro (`--paper`) da Tarefa 95 e pediu outra direção de cor para o rodapé.
+- **Implementado:** `src/index.css` (bloco do rodapé) — fundo para roxo escuro derivado dos tokens: `color-mix(in srgb, var(--purple-dark) 75%, var(--ink))` (mais escuro que `--purple-dark` puro para garantir AA); texto `--white`; títulos das colunas e hover/foco dos links em `--yellow`; fatos em `--paper`; botão de WhatsApp em `--yellow` com texto `--ink` e sombra `--ink`; mancha `::before` verde trocada por ciano (`--catalog-cyan`), mantido o rosa; borda da linha final em `color-mix(--white 22%)`. Contrastes medidos sobre o roxo: branco 6,75:1, papel 6,13:1, amarelo 5,07:1 (AA) e tinta sobre o botão amarelo 10,85:1. Nenhuma cor nova fora dos tokens.
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,76 kB · JS 267,20 kB); fundo roxo presente no CSS do `dist/`; preview na 3000 HTTP 200. ⚠️ Screenshots não capturados (sem browser no ambiente) — conferir em http://localhost:3000 (Ctrl+F5).
 
 ---
 
