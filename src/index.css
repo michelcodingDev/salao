@@ -154,6 +154,14 @@ svg {
     radial-gradient(circle at 85% 70%, color-mix(in srgb, var(--green) 12%, transparent) 0%, transparent 30%);
 }
 
+.section-planos {
+  background: color-mix(in srgb, var(--yellow) 22%, var(--white));
+}
+
+.section-faq {
+  background: color-mix(in srgb, var(--green) 10%, var(--white));
+}
+
 .section-plans::before {
   background:
     radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--green) 10%, transparent) 0%, transparent 50%);
