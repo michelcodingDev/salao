@@ -61,6 +61,7 @@
 47. ✅ Refazer a cor do rodapé: cliente não gostou do claro — Tarefa 96 (fundo roxo escuro)
 48. ✅ Melhorar as cores das seções — Tarefa 97 (sistema calmo e ritmado sobre --paper)
 49. ✅ Cores das seções visíveis demais para serem sutis — Tarefa 98 (faixas pastel por seção; T97 ficou imperceptível)
+50. ✅ Cada dobra com cor diferente — Tarefa 99 (Planos e FAQ ganham cor própria)
 
 ## Histórico de Tarefas
 
@@ -685,6 +686,12 @@
 - **Descrição:** Cliente: "não mudou nada" — as trocas da T97 (menta `#e9f5df` vs papel `#eef7e5`, degradês a 10–12%) ficaram imperceptíveis na tela.
 - **Implementado:** `src/index.css` — faixas pastel sólidos derivados dos tokens, um por seção: Vídeos `color-mix(--cyan 18%, --white)`, Espaço `color-mix(--green 16%, --white)` (substitui o menta 65%), Gastronomia `color-mix(--orange 14%, --white)` (nova), Momentos base `color-mix(--pink 16%, --white)` sob as manchas suaves da T97, Depoimentos degradê lilás `color-mix(--purple 18% → 10%, --white)`. Ritmo: ciano → verde → laranja → rosa → papel (Planos) → lilás → papel (FAQ) → Closing multicolorido → rodapé roxo escuro (T96). Todos os fundos claros contrastam com o texto `--ink` (AA folgado).
 - **Validação:** `npm run build` OK (49 módulos · CSS 58,40 kB · JS 267,20 kB); as 5 novas cores presentes no CSS do `dist/`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000 — se ainda parecer igual, é cache do navegador, não o CSS.
+
+### Tarefa 99 — Cada dobra com cor diferente
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "cada dobra com cor diferente" — nenhuma seção deve repetir o papel de fundo (Planos e FAQ estavam em `--paper`).
+- **Implementado:** `Plans.jsx`/`Faq.jsx` ganharam as classes `section-planos`/`section-faq` (nas versões skeleton e final); `src/index.css` — Planos em amarelo pastel `color-mix(--yellow 22%, --white)` e FAQ em verde pastel claro `color-mix(--green 10%, --white)` (a regra `.section-faq::before`, antes morta, passa a valer). Sequência final de dobras: Hero (foto) → Vídeos ciano → Espaço verde → Gastronomia laranja → Momentos rosa → Planos amarelo → Depoimentos lilás → FAQ verde-claro → Closing multicolorido → Rodapé roxo escuro. Nenhuma cor nova fora dos tokens; textos `--ink`/`--ink-soft` seguem AA sobre os fundos claros.
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,55 kB · JS 267,26 kB); as duas cores novas presentes no CSS do `dist/`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
 
 ---
 

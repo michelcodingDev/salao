@@ -2,7 +2,7 @@ import { useSite } from "../lib/SiteContext";
 
 function FaqSkeleton() {
   return (
-    <section className="section" id="faq">
+    <section className="section section-faq" id="faq">
       <div className="container">
         <div className="section-head skeleton">
           <p className="eyebrow skeleton-text short"></p>
@@ -31,7 +31,7 @@ export default function Faq() {
   }
 
   return (
-    <section className="section" id="faq">
+    <section className="section section-faq" id="faq">
       <div className="container">
         <div className="section-head">
           <p className="eyebrow">FAQ</p>
