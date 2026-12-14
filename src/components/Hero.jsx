@@ -1,4 +1,36 @@
+import { useEffect, useRef, useState } from "react";
+
 export default function Hero() {
+  const videoRef = useRef(null);
+  const [videoEnabled, setVideoEnabled] = useState(true);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    // Movimento reduzido: mantém só a foto de fundo (camada .hero-media img).
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setVideoEnabled(false);
+      return;
+    }
+
+    video.play().catch(() => setVideoEnabled(false));
+
+    // Pausa quando o hero sai da tela (economia de CPU/dados).
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0 },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [videoEnabled]);
+
   return (
     <section className="hero" id="inicio">
       <div className="hero-media" aria-hidden="true">
@@ -10,6 +42,21 @@ export default function Hero() {
           fetchPriority="high"
           decoding="async"
         />
+        {videoEnabled && (
+          <video
+            ref={videoRef}
+            className="hero-video"
+            src="./videos/hero.mp4"
+            poster="./images/hero-poster.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            tabIndex={-1}
+          />
+        )}
       </div>
 
       <div className="container hero-grid">

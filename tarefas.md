@@ -50,7 +50,7 @@
 36. ✅ Fazer a seção Vídeos um carrossel no mobile e tablet (em vez de empilhar/2 colunas lado a lado) — Tarefa 85
 37. ✅ Centralizar o conteúdo do rodapé no mobile (stack/columns deixa de valer em telas pequenas) — Tarefa 86
 38. ✅ Fazer a seção Galeria (Momentos) um slide mostrando 3 imagens por slide no tablet e celular, mantendo o design — Tarefa 87
-39. ⬜ Fazer o hero uma vídeo e garantir que o vídeo cubra o header também — Tarefa 88
+39. ⬜ Fazer o hero uma vídeo e garantir que o vídeo cubra o header também — Tarefa 88 (vídeo no hero executado na T114; falta cobrir o header)
 40. ✅ Aprimorar o SEO do site para produção (domínio real, Open Graph, sitemap, robots, credenciais do admin fora do README) — Tarefa 89
 41. ✅ Colocar a logo Penseclick no rodapé, na linha final (footer-fine), com o texto "Desenvolvido por ..." — Tarefa 90
 42. ✅ Alinhar verticalmente o texto "Desenvolvido por" ao centro da logo Penseclick (sem diminuir a logo) — Tarefa 91
@@ -76,6 +76,7 @@
 62. ✅ Modal do vídeo não abre após a T110 — Tarefa 111 (foco protegido, sem touch-action none, card inteiro clicável)
 63. ✅ Modal do vídeo renderiza fora da tela (containing block do .site-content) — Tarefa 112
 64. ✅ Colocar o dev local no ar (Vite 5173 + Laravel 8000), sem push/deploy — Tarefa 113
+65. ✅ Vídeo de fundo no hero (WhatsApp Video 2026-12-14) com overlay transparente, no lugar da foto — Tarefa 114 (executa a parte "hero em vídeo" da Tarefa 88)
 
 ## Histórico de Tarefas
 
@@ -799,6 +800,13 @@
 - **Diagnóstico:** portas 5173/3000/8000 sem listener; `npm` via PowerShell bloqueado pela Execution Policy (`npm.ps1` não assinado) — contornado com `npm.cmd`.
 - **Implementado:** branch `feature/colocar-dev-no-ar` a partir de `develop`; Vite (`npm.cmd run dev`) na 5173; Laravel inicialmente via `php artisan serve`, que **nesta sessão não-interativa fica pendurado sem spawnar o `php -S`** (processo vivo, porta muda, sem output — sintoma de TTY/InputStream) e deixou listeners órfãos conflitantes na 8000. Solução: matar os processos travados/órfãos e subir o servidor embutido diretamente, como o `ServeCommand` faz — `php -S 127.0.0.1:8000 -t . <vendor>/resources/server.php` com cwd em `admin/public` (o `server.php` usa `getcwd()` como raiz pública; rodar de `admin/` devolve warning de PHP com HTTP 200 — falso positivo pego na validação de conteúdo).
 - **Validação:** `npm run build` OK (49 módulos · CSS 61,55 kB · JS 267,82 kB); `GET http://localhost:5173` → 200 (título "Espaço Vila Renata — Salão de festas"); `GET /api/v1/site` → 200 `application/json` (13.384 bytes, atrações/pacotes reais); `GET /api/v1/packages?guests=30` → 200 JSON; `GET /dashboard` → 200 HTML (42.371 bytes). Um único listener na 8000 após a limpeza.
+
+### Tarefa 114 — Vídeo de fundo no hero
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: colocar o `WhatsApp Video 2026-12-14 at 20.15.12.mp4` de fundo no hero, no lugar da foto — "um vídeo passando de fundo, bem bonito, com algum background transparente por cima".
+- **Arquivo:** 3,93 MB, 19,5s, retrato 576×1024 (rotação aplicada pelo browser), 30fps — câmera passeando pela festa (mesas de pipoca/fritas → bebê e crianças → piquenique com inflável). Sem ffmpeg no ambiente, o original foi copiado para `public/videos/hero.mp4` (a cópia solta na raiz foi removida; o original segue em Downloads) e o poster foi extraído do próprio vídeo (frame de 8s via Chrome headless → `public/images/hero-poster.jpg`, 576×1024, 108 KB).
+- **Implementado:** branch `feature/hero-video-fundo`. `Hero.jsx`: `<video>` mudo, em loop, `playsinline`, `autoPlay`, `disablePictureInPicture`, `poster` do frame real, sobre a foto atual (fallback sem JS/reduced-motion); `useEffect` desliga o vídeo em `prefers-reduced-motion` e o `IntersectionObserver` pausa quando o hero sai da tela. `index.css`: `.hero-video` em `cover` com `object-position: 50% 38%` no desktop (vídeo retrato recortado em hero paisagem — foco nas crianças/comida) e `50% 45%` no mobile; `.hero::before` virou overlay em camadas com tokens da paleta — fade para `--paper` na base (funde com a seção seguinte), brilho radial `--purple` translúcido no canto superior, profundidade na base, scrim `--ink` via `color-mix` para o texto e sombra superior; variante mobile com scrim vertical mais forte. Em `prefers-reduced-motion` o vídeo é ocultado também no CSS (sem JS, fica a foto).
+- **Validação:** `npm run build` OK (49 módulos · CSS 62,61 kB · JS 268,38 kB); `GET /videos/hero.mp4` → 200 `video/mp4` (4.118.562 bytes) e `/images/hero-poster.jpg` → 200 no dev server; screenshots revisados em 1440px (vídeo visível à direita, texto legível à esquerda, fade fundindo no "Vídeos") e 390px — no mobile o screenshot headless de janela desktop sugere overflow, mas a medição via CDP com emulação real (390×844, `mobile: true`) mostra `scrollWidth == innerWidth == 390` e zero elementos excedentes (artefato da captura, não do layout). A parte "vídeo cobrir o header" da Tarefa 88 **não** foi incluída — o header roxo escuro da T107 foi mantido sobre o vídeo.
 
 ---
 
