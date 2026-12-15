@@ -503,14 +503,15 @@ svg {
   inset: 0;
   z-index: -1;
   /* Overlay transparente sobre o vídeo, em camadas (tokens da paleta):
-     fade na base para a cor exata da seção Vídeos (transição invisível),
-     brilhos roxo/verde translúcidos nos cantos, profundidade na base e
-     scrim forte só onde mora o texto — o lado direito respira. */
+     degradê roxo profundo na base (a cor da moldura header/rodapé — sem o
+     véu branco que lavava o vídeo), brilhos roxo/verde translúcidos nos
+     cantos, profundidade na base e scrim forte só onde mora o texto. */
   background:
     linear-gradient(
       to top,
-      color-mix(in srgb, var(--cyan-dark) 22%, var(--white)) 0%,
-      transparent 15%
+      color-mix(in srgb, var(--purple-dark) 82%, transparent) 0%,
+      color-mix(in srgb, var(--purple) 34%, transparent) 24%,
+      transparent 46%
     ),
     radial-gradient(
       90% 75% at 86% 6%,
@@ -524,8 +525,8 @@ svg {
     ),
     linear-gradient(
       to top,
-      color-mix(in srgb, var(--ink) 42%, transparent) 0%,
-      transparent 36%
+      color-mix(in srgb, var(--ink) 26%, transparent) 0%,
+      transparent 30%
     ),
     linear-gradient(
       90deg,
@@ -664,8 +665,9 @@ svg {
     background:
       linear-gradient(
         to top,
-        color-mix(in srgb, var(--cyan-dark) 22%, var(--white)) 0%,
-        transparent 15%
+        color-mix(in srgb, var(--purple-dark) 82%, transparent) 0%,
+        color-mix(in srgb, var(--purple) 38%, transparent) 26%,
+        transparent 48%
       ),
       radial-gradient(
         120% 70% at 80% 0%,
