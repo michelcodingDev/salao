@@ -78,6 +78,7 @@
 64. ✅ Colocar o dev local no ar (Vite 5173 + Laravel 8000), sem push/deploy — Tarefa 113
 65. ✅ Vídeo de fundo no hero (WhatsApp Video 2026-12-14) com overlay transparente, no lugar da foto — Tarefa 114 (executa a parte "hero em vídeo" da Tarefa 88)
 66. ✅ Corrigir vídeo do hero que não tocava (só aparecia a imagem) — Tarefa 115
+67. ✅ Deixar o fundo do hero mais bonito + botão de som do vídeo (player liga/desliga áudio) — Tarefa 116
 
 ## Histórico de Tarefas
 
@@ -815,6 +816,14 @@
 - **Diagnóstico (via CDP/Chromium headless):** na T114, `.hero-video` estava **ausente do DOM** (`matchMedia reduced-motion = false`): o `play()` do `useEffect` rejeitava e o `catch` desmontava o vídeo com `setVideoEnabled(false)`. Removido esse caminho, o elemento passou a montar, mas ficava `paused=true, readyState=0` — o `autoPlay` não disparava (prop `muted` do JSX nem sempre aplica a propriedade `muted` no Chrome, e sem ela o autoplay é bloqueado).
 - **Correção:** branch `feature/corrigir-video-hero`; `Hero.jsx`: `muted` forçado no ref callback (`el.muted = true`), `tryPlay()` no mount e no evento `canplay`, guarda `if (video.paused)` antes de cada `play()` e **nenhum erro de play desmonta o vídeo**; `IntersectionObserver` só pausa fora da tela.
 - **Validação:** `npm run build` OK (49 módulos · CSS 62,61 kB · JS 268,49 kB); CDP em 1440px **com e sem** `--autoplay-policy=no-user-gesture-required`: `paused=false`, `readyState=4`, `currentTime` avançando entre amostras (0,82s → 3,89s com flag; 0s → 2,15s sem flag) — vídeo efetivamente tocando, não o poster.
+
+### Tarefa 116 — Fundo do hero mais bonito + botão de som do vídeo
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "mude o background, deixe mais bonito, e se puder colocar um player para aparecer o audio".
+- **Áudio:** confirmado no MP4 (trilha AAC `mp4a`/`soun` presente, via varredura de boxes pois não há ffprobe no ambiente) — o vídeo já tinha som, só tocava mudo pelo autoplay.
+- **Implementado:** branch `feature/hero-mais-bonito-som`. **Visual:** `.hero-video` com `filter: saturate(1.12) contrast(1.05)` (o vídeo do WhatsApp vem lavado); `.hero::before` refeito em camadas — fade da base para a cor exata da seção Vídeos (`color-mix(--cyan-dark 22%, --white)`, transição invisível, corrigindo o fade anterior para `--paper` que destoava), brilhos radiais roxo (26%) e verde (16%) translúcidos, profundidade na base, scrim para o texto mais forte à esquerda e mais leve à direita (vídeo respira); novo `.hero::after` com vinheta cinematográfica + faixa de luz diagonal suave; `.hero-grid` com `z-index: 2`.
+- **Player de áudio:** botão `.hero-sound` em pílula de vidro fosco (blur, borda/sombra translúcidas) no canto inferior direito do hero, ícone de alto-falante com/sem ondas + rótulo "Ativar som"/"Som ligado", `aria-pressed` e `aria-label` alternando. Clique: `video.muted=false, volume=0.9, play()`; segundo clique religa o mute. Ref estabilizado com `useCallback` para o callback não religar o mute a cada render do estado. Não renderiza em `prefers-reduced-motion` (mesmo regime do vídeo); tamanho menor no mobile.
+- **Validação:** `npm run build` OK (49 módulos · CSS 64,00 kB · JS 269,43 kB); CDP 1440px — antes: tocando mudo (`paused=false`), botão "Ativar som"/`aria-pressed=false`; após clique: `muted=false, volume=0.9`, "Som ligado"/`true`; segundo clique volta a `muted=true`. Screenshot via CDP (`Page.captureScreenshot`) em 1440px conferido: H1 branco `opacity=1` (a captura anterior via CLI pegou a animação de entrada `rise` no meio — artefato, confirmado por medição), fade da base fundindo sem costura na seção Vídeos e botão visível no canto — o frame diverso do anterior prova o vídeo em movimento.
 
 ---
 

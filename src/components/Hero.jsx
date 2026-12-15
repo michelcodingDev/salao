@@ -1,13 +1,31 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export default function Hero() {
   const videoRef = useRef(null);
+  const [soundOn, setSoundOn] = useState(false);
   // Movimento reduzido: nem monta o vídeo — fica só a foto de fundo.
   const [videoEnabled] = useState(
     () =>
       typeof window === "undefined" ||
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
+
+  // Ref estável: força `muted` só no mount (um callback inline rodaria a
+  // cada render e religaria o mute ao ativar o som).
+  const setVideoRef = useCallback((el) => {
+    if (el) el.muted = true;
+    videoRef.current = el;
+  }, []);
+
+  const toggleSound = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const next = !soundOn;
+    video.muted = !next;
+    video.volume = 0.9;
+    if (next) video.play().catch(() => {});
+    setSoundOn(next);
+  };
 
   useEffect(() => {
     const video = videoRef.current;
@@ -54,10 +72,7 @@ export default function Hero() {
           <video
             // `muted` via JSX nem sempre aplica a propriedade no Chrome —
             // sem ela o autoplay é bloqueado. Forçamos no ref callback.
-            ref={(el) => {
-              if (el) el.muted = true;
-              videoRef.current = el;
-            }}
+            ref={setVideoRef}
             className="hero-video"
             src="./videos/hero.mp4"
             poster="./images/hero-poster.jpg"
@@ -93,6 +108,46 @@ export default function Hero() {
           </div>
         </div>
       </div>
+
+      {videoEnabled && (
+        <button
+          type="button"
+          className="hero-sound"
+          onClick={toggleSound}
+          aria-pressed={soundOn}
+          aria-label={soundOn ? "Desativar som do vídeo" : "Ativar som do vídeo"}
+        >
+          {soundOn ? (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none" />
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+            </svg>
+          ) : (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none" />
+              <path d="m16 9 5 6M21 9l-5 6" />
+            </svg>
+          )}
+          {soundOn ? "Som ligado" : "Ativar som"}
+        </button>
+      )}
     </section>
   );
 }
