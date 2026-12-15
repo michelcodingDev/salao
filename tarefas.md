@@ -80,6 +80,7 @@
 66. ✅ Corrigir vídeo do hero que não tocava (só aparecia a imagem) — Tarefa 115
 67. ✅ Deixar o fundo do hero mais bonito + botão de som do vídeo (player liga/desliga áudio) — Tarefa 116
 68. ✅ Trocar o fade branco transparente da base do hero por degradê roxo da paleta — Tarefa 117
+69. ✅ Deixar o vídeo do hero aparecendo mais (overlay mais leve, vídeo mais vivo) — Tarefa 118
 
 ## Histórico de Tarefas
 
@@ -831,6 +832,12 @@
 - **Descrição:** Cliente: "mude aquele background transparente branco, coloque um melhor com cor melhor" — o véu branco translúcido no rodapé do hero (introduzido na T116 para fundir com a seção Vídeos) lavava a parte baixa do vídeo.
 - **Implementado:** branch `feature/hero-fade-roxo`; apenas `src/index.css`: a primeira camada do `.hero::before` (desktop e mobile) deixou de ser `color-mix(--cyan-dark 22%, --white)` e virou degradê `to top` de `--purple-dark` 82% → `--purple` 34% → transparente (46%), com a camada de profundidade `--ink` reduzida (42%→26%) para não duplicar o escurecimento. O roxo é o da moldura header/rodapé (T107), então o hero passa a ter respiro roxo em cima e embaixo. A transição para a seção Vídeos virou borda de seção nítida (roxo → azul-claro), em vez de fusão invisível.
 - **Validação:** `npm run build` OK (49 módulos · CSS 64,11 kB · JS 269,43 kB); screenshot CDP 1440px conferido — sem véu branco, degradê roxo subindo da base, texto/botões legíveis, H1 `opacity=1`; vídeo segue tocando (`paused=false` no script de captura).
+
+### Tarefa 118 — Vídeo do hero aparecendo mais
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "deixe o video aparecendo mais" — as camadas de overlay da T116/T117 estavam abafando o vídeo.
+- **Implementado:** branch `feature/hero-video-mais-visivel`; apenas `src/index.css`. `.hero::before` (desktop): scrim 90deg de 92/74/38/30% para 84/56/20/8%, sombra do topo 42%→20%, profundidade `--ink` 26%→10%, brilhos roxo 26%→12% e verde 16%→7%, e o degradê roxo da base aliviado (82%→52% de `--purple-dark`, transparente a 34% em vez de 46%). `.hero::after`: vinheta 34%→16% e faixa de luz 9%→5%. Vídeo: `filter` com `brightness(1.07)` somado a saturação 1.18/contraste 1.06. Mobile: scrim vertical 82/64/84% → 74/52/76% e mesmo alívio no roxo. Para compensar o texto sobre vídeo mais visível, sombras do H1 e do lead ganharam camada curta mais forte.
+- **Validação:** `npm run build` OK (49 módulos · CSS 64,18 kB · JS 269,43 kB); screenshot CDP 1440px conferido lado a lado com o da T117 — crianças grandes e nítidas no centro/direita, bebê visível embaixo, roxo só como toque na base, H1/lead/botões legíveis (H1 `opacity=1` medido), vídeo tocando.
 
 ---
 
