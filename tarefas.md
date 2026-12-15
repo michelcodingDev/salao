@@ -79,6 +79,7 @@
 65. ✅ Vídeo de fundo no hero (WhatsApp Video 2026-12-14) com overlay transparente, no lugar da foto — Tarefa 114 (executa a parte "hero em vídeo" da Tarefa 88)
 66. ✅ Corrigir vídeo do hero que não tocava (só aparecia a imagem) — Tarefa 115
 67. ✅ Deixar o fundo do hero mais bonito + botão de som do vídeo (player liga/desliga áudio) — Tarefa 116
+68. ✅ Trocar o fade branco transparente da base do hero por degradê roxo da paleta — Tarefa 117
 
 ## Histórico de Tarefas
 
@@ -824,6 +825,12 @@
 - **Implementado:** branch `feature/hero-mais-bonito-som`. **Visual:** `.hero-video` com `filter: saturate(1.12) contrast(1.05)` (o vídeo do WhatsApp vem lavado); `.hero::before` refeito em camadas — fade da base para a cor exata da seção Vídeos (`color-mix(--cyan-dark 22%, --white)`, transição invisível, corrigindo o fade anterior para `--paper` que destoava), brilhos radiais roxo (26%) e verde (16%) translúcidos, profundidade na base, scrim para o texto mais forte à esquerda e mais leve à direita (vídeo respira); novo `.hero::after` com vinheta cinematográfica + faixa de luz diagonal suave; `.hero-grid` com `z-index: 2`.
 - **Player de áudio:** botão `.hero-sound` em pílula de vidro fosco (blur, borda/sombra translúcidas) no canto inferior direito do hero, ícone de alto-falante com/sem ondas + rótulo "Ativar som"/"Som ligado", `aria-pressed` e `aria-label` alternando. Clique: `video.muted=false, volume=0.9, play()`; segundo clique religa o mute. Ref estabilizado com `useCallback` para o callback não religar o mute a cada render do estado. Não renderiza em `prefers-reduced-motion` (mesmo regime do vídeo); tamanho menor no mobile.
 - **Validação:** `npm run build` OK (49 módulos · CSS 64,00 kB · JS 269,43 kB); CDP 1440px — antes: tocando mudo (`paused=false`), botão "Ativar som"/`aria-pressed=false`; após clique: `muted=false, volume=0.9`, "Som ligado"/`true`; segundo clique volta a `muted=true`. Screenshot via CDP (`Page.captureScreenshot`) em 1440px conferido: H1 branco `opacity=1` (a captura anterior via CLI pegou a animação de entrada `rise` no meio — artefato, confirmado por medição), fade da base fundindo sem costura na seção Vídeos e botão visível no canto — o frame diverso do anterior prova o vídeo em movimento.
+
+### Tarefa 117 — Fade branco do hero trocado por degradê roxo
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "mude aquele background transparente branco, coloque um melhor com cor melhor" — o véu branco translúcido no rodapé do hero (introduzido na T116 para fundir com a seção Vídeos) lavava a parte baixa do vídeo.
+- **Implementado:** branch `feature/hero-fade-roxo`; apenas `src/index.css`: a primeira camada do `.hero::before` (desktop e mobile) deixou de ser `color-mix(--cyan-dark 22%, --white)` e virou degradê `to top` de `--purple-dark` 82% → `--purple` 34% → transparente (46%), com a camada de profundidade `--ink` reduzida (42%→26%) para não duplicar o escurecimento. O roxo é o da moldura header/rodapé (T107), então o hero passa a ter respiro roxo em cima e embaixo. A transição para a seção Vídeos virou borda de seção nítida (roxo → azul-claro), em vez de fusão invisível.
+- **Validação:** `npm run build` OK (49 módulos · CSS 64,11 kB · JS 269,43 kB); screenshot CDP 1440px conferido — sem véu branco, degradê roxo subindo da base, texto/botões legíveis, H1 `opacity=1`; vídeo segue tocando (`paused=false` no script de captura).
 
 ---
 
