@@ -105,7 +105,7 @@ Para trocar uma foto, substitua o arquivo mantendo o mesmo nome e a referência 
 ## Admin — Painel administrativo (Laravel + TyroLabs)
 
 - **URL do painel:** `http://localhost:8000/dashboard`
-- **Laravel em produção:** `https://espacovilarenata.42web.io/dashboard` (InfinityFree — API pública em `/api/v1/*` do mesmo domínio; o front em produção consome essa API via `VITE_API_URL` no build)
+- **Laravel em produção:** `https://adminvilarenata.42web.io/dashboard` (InfinityFree — API pública em `/api/v1/*`). O front de produção precisa ficar **no mesmo subdomínio** do Laravel (ex.: `/site/`): o anti-bot do InfinityFree responde às chamadas cross-origin com a página de desafio JS (sem headers CORS) e o fetch é bloqueado pelo navegador — verificado via CDP em 18/12/2026.
 - **E-mail de acesso:** `editor@salao.com`
 - **Senha de acesso:** `admin123456` (ambiente local de desenvolvimento — trocar por uma senha forte em produção; as credenciais também estão em `.env.example`)
 - O painel (TyroLabs) expõe os CRUDs de conteúdo (attractions, menu_items, gallery_photos,
