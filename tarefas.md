@@ -81,6 +81,7 @@
 67. ✅ Deixar o fundo do hero mais bonito + botão de som do vídeo (player liga/desliga áudio) — Tarefa 116
 68. ✅ Trocar o fade branco transparente da base do hero por degradê roxo da paleta — Tarefa 117
 69. ✅ Deixar o vídeo do hero aparecendo mais (overlay mais leve, vídeo mais vivo) — Tarefa 118
+70. ✅ Verificar o `README.md` e fazer push do projeto (`develop` → `origin`) — Tarefa 119
 
 ## Histórico de Tarefas
 
@@ -838,6 +839,13 @@
 - **Descrição:** Cliente: "deixe o video aparecendo mais" — as camadas de overlay da T116/T117 estavam abafando o vídeo.
 - **Implementado:** branch `feature/hero-video-mais-visivel`; apenas `src/index.css`. `.hero::before` (desktop): scrim 90deg de 92/74/38/30% para 84/56/20/8%, sombra do topo 42%→20%, profundidade `--ink` 26%→10%, brilhos roxo 26%→12% e verde 16%→7%, e o degradê roxo da base aliviado (82%→52% de `--purple-dark`, transparente a 34% em vez de 46%). `.hero::after`: vinheta 34%→16% e faixa de luz 9%→5%. Vídeo: `filter` com `brightness(1.07)` somado a saturação 1.18/contraste 1.06. Mobile: scrim vertical 82/64/84% → 74/52/76% e mesmo alívio no roxo. Para compensar o texto sobre vídeo mais visível, sombras do H1 e do lead ganharam camada curta mais forte.
 - **Validação:** `npm run build` OK (49 módulos · CSS 64,18 kB · JS 269,43 kB); screenshot CDP 1440px conferido lado a lado com o da T117 — crianças grandes e nítidas no centro/direita, bebê visível embaixo, roxo só como toque na base, H1/lead/botões legíveis (H1 `opacity=1` medido), vídeo tocando.
+
+### Tarefa 119 — Verificar README e fazer push do projeto
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "verifique o read depois faça um push do projeto" (seguido de "readme.md") — reler o `README.md` (e o `tarefas.md`, conforme o protocolo) e publicar os commits locais no GitHub.
+- **Diagnóstico:** `README.md` e `tarefas.md` relidos na íntegra; branch `develop` limpa e 12 commits à frente de `origin/develop` (T113–T118: dev local, vídeo do hero, correções, som e overlays), remote `origin` = `github.com/michelcodingDev/salao`; `main` sincronizada com `origin/main` (sem promoção para produção nesta tarefa). Divergências de texto do README (números de build, pendências já resolvidas nas T57/T58) seguem registradas na Tarefa 84, pendente na fila — não foram corrigidas aqui para manter o push enxuto.
+- **Implementado:** branch `feature/push-projeto` a partir de `develop`; registro desta tarefa; merge fast-forward em `develop` e `git push origin develop` (13 commits publicados no total: os 12 já existentes + o registro da T119).
+- **Validação:** `npm run build` OK (49 módulos · CSS 64,18 kB · JS 269,43 kB); `git status` limpo antes do commit, apenas `tarefas.md` alterado.
 
 ---
 
