@@ -83,6 +83,7 @@
 69. ✅ Deixar o vídeo do hero aparecendo mais (overlay mais leve, vídeo mais vivo) — Tarefa 118
 70. ✅ Verificar o `README.md` e fazer push do projeto (`develop` → `origin`) — Tarefa 119
 71. ✅ Corrigir o erro do MCP `laravel-boost` ("failed: Request timed out") — Tarefa 120
+72. ⏸️ Colocar o site em produção — etapa 1: Laravel (`admin/`) no ar primeiro — Tarefa 121 (preparo concluído; publicação aguarda host/DNS do cliente)
 
 ## Histórico de Tarefas
 
@@ -854,6 +855,13 @@
 - **Diagnóstico:** `opencode mcp list` → `✗ laravel-boost failed: Request timed out`. As configs (`opencode.json` da raiz e `admin/opencode.json`) estavam no formato V1 (`mcp.laravel-boost` direto, sem `cwd`, sem timeout, sem `protocol`), enquanto o OpenCode V2 usa `mcp.servers` — e o probe do protocolo 2026-07-28 + startup padrão de 30s estoura com o boot frio do PHP neste PC (`php artisan --version` levou 122s a frio × 2,2s quente). A config comprovadamente funcional do projeto `chat` usa V2 + `protocol: "legacy"` + timeouts de 120s + caminho absoluto/`cwd` + `--no-interaction`.
 - **Implementado:** branch `feature/corrigir-mcp-laravel-boost`; `admin/opencode.json` (versionado, `cwd: "."`) e `opencode.json` da raiz (local/gitignored, caminho absoluto + `cwd` em `admin/`) migrados para o formato V2 espelhando a config do projeto `chat` (`mcp.servers`, `protocol: "legacy"`, startup/catalog 120000 ms, execution 600000 ms, `--no-interaction`); merge fast-forward em `develop` e push.
 - **Validação:** `opencode mcp list` saiu de `failed` para `pending` e o log registrou `mcp connected server=laravel-boost tools=9` (15:32:49); chamada real `database-connections` respondeu (default `mysql`); catálogo da sessão passou a listar as 9 ferramentas do Boost. `npm run build` OK (49 módulos · CSS 64,18 kB · JS 269,43 kB). Se o `/mcps` ainda mostrar erro na tela, reconectar o servidor por lá ou reabrir a sessão — o servidor já sobe conectado.
+
+### Tarefa 121 — Colocar o site em produção (etapa 1: Laravel no ar)
+- **Status:** ⏸️ Bloqueada (preparo local concluído; publicação aguarda host + DNS do cliente)
+- **Descrição:** Cliente: "preciso colocar o site pra produção", esclarecido em seguida: "irei colocar o laravel no ar primeiro" — a API/painel Laravel (`admin/`) entra no ar antes; o front (`dist/`) é plugado depois. Pedido seguinte do cliente: exportar o banco com os dados para a raiz do projeto `admin`.
+- **Diagnóstico:** domínio `xn--espaovilarenata-hmb.com.br` sem DNS (nenhum A/CNAME, porta 443 sem resposta — mesmo bloqueio da T94); nenhum artefato de deploy no repo (sem Dockerfile/vhost/CI); front consome a API via `VITE_API_URL` (build-time) ou `/api/v1` relativo no mesmo domínio (`src/lib/api.js`), então funciona tanto com o Laravel no mesmo domínio (proxy `/api`) quanto em subdomínio. Banco local: MySQL `salão` (Laragon, root sem senha), 32 tabelas.
+- **Implementado:** branch `feature/colocar-site-em-producao`; `admin/.env.production.example` (valores de produção, placeholders) + exceções/ignores no `.gitignore`; **exportação do banco com dados** para `admin/database-export.sql` (118.469 bytes, 32 tabelas, 107 registros — attractions 6, packages 3, package_features 14, gallery_photos 9, menu_items 5, videos 3, testimonials 6, faqs 6, users 1). O `mysqldump` truncou o nome `salão` no encoding do console (erro 1049) mesmo via PHP, então o dump foi gerado via PDO (`SHOW CREATE TABLE` + `INSERT`s, utf8mb4, binários em hex); script temporário removido após o uso. O dump é local/gitignored (contém usuários/sessões — nunca commitar); merge fast-forward em `develop` e push só do preparo versionado.
+- **Validação:** restauração do dump num banco temporário (`CREATE DATABASE` + import via cliente mysql) → exit 0 e contagens conferidas (packages=3, attractions=6, gallery=9, users=1, videos=3); banco de teste apagado em seguida. `npm run build` OK (49 módulos · CSS 64,18 kB · JS 269,43 kB). **Para publicar:** criar o banco no host, importar `admin/database-export.sql`, copiar `.env.production.example` → `.env` (preencher banco/APP_KEY), `composer install --no-dev`, `php artisan migrate --force` (não é preciso se importar o dump completo), `key:generate`, `storage:link`, `optimize` — e apontar o DNS do domínio para o host.
 
 ---
 

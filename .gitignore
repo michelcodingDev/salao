@@ -13,8 +13,10 @@ dist/
 admin/.env
 admin/.env.*
 !admin/.env.example
+!admin/.env.production.example
 
 # Laravel / admin
+/admin/database-export.sql
 admin/vendor/
 admin/database/*.sqlite
 admin/database/*.sqlite-journal
