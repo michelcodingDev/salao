@@ -10,7 +10,7 @@ const CHECK_SVG = (
 
 function PlansSkeleton() {
   return (
-    <section className="section" id="planos">
+    <section className="section section-planos" id="planos">
       <div className="container">
         <div className="section-head skeleton">
           <p className="eyebrow skeleton-text short"></p>
@@ -57,7 +57,7 @@ export default function Plans({ guests, onGuestsChange }) {
     )}`;
 
   return (
-    <section className="section" id="planos">
+    <section className="section section-planos" id="planos">
       <div className="container">
         <div className="section-head">
           <p className="eyebrow">Cardápios</p>

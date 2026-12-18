@@ -138,6 +138,10 @@ svg {
     radial-gradient(circle at 90% 80%, color-mix(in srgb, var(--purple) 12%, transparent) 0%, transparent 40%);
 }
 
+.section-espaco {
+  background: color-mix(in srgb, var(--green) 16%, var(--white));
+}
+
 .section-espaco::before {
   background:
     radial-gradient(circle at 5% 50%, color-mix(in srgb, var(--cyan) 12%, transparent) 0%, transparent 35%),
@@ -148,6 +152,14 @@ svg {
   background:
     radial-gradient(circle at 15% 30%, color-mix(in srgb, var(--orange) 10%, transparent) 0%, transparent 30%),
     radial-gradient(circle at 85% 70%, color-mix(in srgb, var(--green) 12%, transparent) 0%, transparent 30%);
+}
+
+.section-planos {
+  background: color-mix(in srgb, var(--yellow) 22%, var(--white));
+}
+
+.section-faq {
+  background: color-mix(in srgb, var(--orange) 18%, var(--white));
 }
 
 .section-plans::before {
@@ -163,26 +175,12 @@ svg {
 .section-depoimentos::before {
   inset: -15%;
   background:
-    radial-gradient(closest-side, color-mix(in srgb, var(--green) 60%, transparent), transparent 72%) 12% 18% / 42% 42% no-repeat,
-    radial-gradient(closest-side, color-mix(in srgb, var(--cyan) 58%, transparent), transparent 72%) 88% 22% / 40% 40% no-repeat,
-    radial-gradient(closest-side, color-mix(in srgb, var(--pink) 48%, transparent), transparent 72%) 78% 88% / 44% 44% no-repeat,
-    radial-gradient(closest-side, color-mix(in srgb, var(--purple) 45%, transparent), transparent 72%) 16% 82% / 42% 42% no-repeat;
+    radial-gradient(closest-side, color-mix(in srgb, var(--green) 22%, transparent), transparent 72%) 12% 18% / 42% 42% no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--cyan) 20%, transparent), transparent 72%) 88% 22% / 40% 40% no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--pink) 18%, transparent), transparent 72%) 78% 88% / 44% 44% no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--purple) 16%, transparent), transparent 72%) 16% 82% / 42% 42% no-repeat;
   filter: blur(38px);
-  opacity: 0.55;
-  animation: depoimentos-aurora 20s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-@keyframes depoimentos-aurora {
-  0% {
-    transform: translate3d(-2%, -1%, 0) rotate(-2deg) scale(1);
-  }
-  50% {
-    transform: translate3d(2%, 2%, 0) rotate(2deg) scale(1.08);
-  }
-  100% {
-    transform: translate3d(-1%, 1%, 0) rotate(-1deg) scale(1.03);
-  }
+  opacity: 0.32;
 }
 
 .section-depoimentos::after {
@@ -203,7 +201,7 @@ svg {
 
 .section-faq::before {
   background:
-    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--green) 8%, transparent) 0%, transparent 40%);
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--orange) 10%, transparent) 0%, transparent 40%);
 }
 
 /* Decorative circles */
@@ -347,9 +345,8 @@ svg {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(245, 248, 246, 0.88);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--purple-dark) 75%, var(--ink));
+  color: var(--white);
   border-bottom: 1px solid transparent;
   transition:
     border-color 200ms ease,
@@ -357,7 +354,7 @@ svg {
 }
 
 .site-header.scrolled {
-  border-bottom-color: var(--line);
+  border-bottom-color: color-mix(in srgb, var(--white) 25%, transparent);
 }
 
 .header-inner {
@@ -379,8 +376,7 @@ svg {
 .brand-logo {
   width: auto;
   height: clamp(3rem, 6vw, 4.25rem);
-  /* A palavra "Espaço" da logo é branca: a sombra mantém a leitura no header claro */
-  filter: drop-shadow(0 1px 1px rgba(11, 46, 51, 0.4));
+  /* A palavra "Espaço" da logo é branca: lê direto sobre o fundo roxo escuro */
 }
 
 .site-nav {
@@ -394,11 +390,11 @@ svg {
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 700;
-  color: var(--ink-soft);
+  color: var(--paper);
 }
 
 .site-nav a:not(.btn):hover {
-  color: var(--green-dark);
+  color: var(--yellow);
 }
 
 .header-cta {
@@ -435,14 +431,18 @@ svg {
   display: grid;
   gap: 0.25rem;
   padding-block: 0.75rem 1.25rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid color-mix(in srgb, var(--white) 25%, transparent);
 }
 
 .mobile-nav a {
   text-decoration: none;
   font-weight: 700;
-  color: var(--ink-soft);
+  color: var(--paper);
   padding: 0.6rem 0.25rem;
+}
+
+.mobile-nav a:not(.btn):hover {
+  color: var(--yellow);
 }
 
 .mobile-nav .btn {
@@ -468,7 +468,8 @@ svg {
   background: var(--ink);
 }
 
-.hero-media img {
+.hero-media img,
+.hero-video {
   display: block;
   width: 100%;
   height: 100%;
@@ -476,23 +477,99 @@ svg {
   object-position: center;
 }
 
+.hero-video {
+  position: absolute;
+  inset: 0;
+  /* Vídeo retrato (576×1024) em hero paisagem: a faixa das crianças/comida
+     fica no terço superior — desloca o recorte para mantê-la visível. */
+  object-position: 50% 38%;
+  /* Grade leve de festa: o vídeo do WhatsApp vem lavado; satura, firma
+     e clareia para aparecer bem sob o overlay mais leve (Tarefa 118). */
+  filter: saturate(1.18) contrast(1.06) brightness(1.07);
+  animation: hero-video-in 900ms ease both;
+}
+
+@keyframes hero-video-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .hero::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(
-    90deg,
-    rgba(11, 46, 51, 0.92) 0%,
-    rgba(11, 46, 51, 0.66) 46%,
-    rgba(11, 46, 51, 0.22) 80%,
-    rgba(11, 46, 51, 0.42) 100%
-  );
+  /* Overlay transparente sobre o vídeo, em camadas (tokens da paleta):
+     degradê roxo profundo na base (a cor da moldura header/rodapé — sem o
+     véu branco que lavava o vídeo), brilhos roxo/verde translúcidos nos
+     cantos, profundidade na base e scrim forte só onde mora o texto. */
+  /* Tarefa 118: camadas bem mais leves — o vídeo é a estrela; o scrim
+     concentra só atrás do texto (esquerda) e o roxo da base virou um toque. */
+  background:
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--purple-dark) 52%, transparent) 0%,
+      color-mix(in srgb, var(--purple) 18%, transparent) 18%,
+      transparent 34%
+    ),
+    radial-gradient(
+      90% 75% at 86% 6%,
+      color-mix(in srgb, var(--purple) 12%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      70% 60% at 8% 100%,
+      color-mix(in srgb, var(--green) 7%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--ink) 10%, transparent) 0%,
+      transparent 24%
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ink) 84%, transparent) 0%,
+      color-mix(in srgb, var(--ink) 56%, transparent) 40%,
+      color-mix(in srgb, var(--ink) 20%, transparent) 68%,
+      color-mix(in srgb, var(--ink) 8%, transparent) 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ink) 20%, transparent) 0%,
+      transparent 22%
+    );
+  pointer-events: none;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* Vinheta cinematográfica + faixa de luz diagonal bem suaves (T118). */
+  background:
+    linear-gradient(
+      115deg,
+      transparent 32%,
+      color-mix(in srgb, var(--white) 5%, transparent) 48%,
+      transparent 64%
+    ),
+    radial-gradient(
+      120% 105% at 50% 42%,
+      transparent 58%,
+      color-mix(in srgb, var(--ink) 16%, transparent) 100%
+    );
   pointer-events: none;
 }
 
 .hero-grid {
   position: relative;
+  z-index: 2;
   display: grid;
   align-items: center;
 }
@@ -500,7 +577,9 @@ svg {
 .hero h1 {
   font-size: clamp(2.75rem, 6.4vw, 4.6rem);
   max-width: 12ch;
-  text-shadow: 0 3px 26px rgba(11, 46, 51, 0.4);
+  text-shadow:
+    0 3px 26px rgba(11, 46, 51, 0.5),
+    0 1px 3px rgba(11, 46, 51, 0.45);
 }
 
 .hero h1 .accent {
@@ -517,8 +596,10 @@ svg {
 }
 
 .hero .lead {
-  color: rgba(255, 255, 255, 0.9);
-  text-shadow: 0 2px 14px rgba(11, 46, 51, 0.35);
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow:
+    0 2px 14px rgba(11, 46, 51, 0.5),
+    0 1px 3px rgba(11, 46, 51, 0.55);
 }
 
 .lead {
@@ -535,6 +616,52 @@ svg {
   margin-top: 2.25rem;
 }
 
+/* Player mínimo do áudio do vídeo: pílula de vidro no canto do hero. */
+.hero-sound {
+  position: absolute;
+  right: clamp(1rem, 4vw, 3rem);
+  bottom: clamp(1.25rem, 3.5vw, 2.5rem);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--white) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 48%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--ink) 55%, transparent);
+  color: var(--white);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease;
+}
+
+.hero-sound svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
+
+.hero-sound:hover {
+  background: color-mix(in srgb, var(--ink) 68%, transparent);
+}
+
+.hero-sound:active {
+  transform: translateY(1px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-sound:hover {
+    transform: translateY(-2px);
+  }
+}
+
 @media (max-width: 720px) {
   .hero {
     min-height: 0;
@@ -542,12 +669,36 @@ svg {
   }
 
   .hero::before {
-    background: linear-gradient(
-      180deg,
-      rgba(11, 46, 51, 0.78) 0%,
-      rgba(11, 46, 51, 0.62) 50%,
-      rgba(11, 46, 51, 0.8) 100%
-    );
+    background:
+      linear-gradient(
+        to top,
+        color-mix(in srgb, var(--purple-dark) 52%, transparent) 0%,
+        color-mix(in srgb, var(--purple) 20%, transparent) 20%,
+        transparent 38%
+      ),
+      radial-gradient(
+        120% 70% at 80% 0%,
+        color-mix(in srgb, var(--purple) 10%, transparent),
+        transparent 55%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--ink) 74%, transparent) 0%,
+        color-mix(in srgb, var(--ink) 52%, transparent) 48%,
+        color-mix(in srgb, var(--ink) 76%, transparent) 100%
+      );
+  }
+
+  .hero-video {
+    /* Hero alto no mobile: vídeo retrato quase inteiro, leve viés ao centro. */
+    object-position: 50% 45%;
+  }
+
+  .hero-sound {
+    right: 1rem;
+    bottom: 1rem;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.8rem;
   }
 }
 
@@ -1157,6 +1308,7 @@ svg {
 /* ============ Cardápio interativo — "Um buffet que faz a festa." ============ */
 .section-gastronomia {
   overflow: clip;
+  background: color-mix(in srgb, var(--orange) 14%, var(--white));
 }
 
 .cardapio-grid {
@@ -1774,6 +1926,72 @@ svg {
   }
 }
 
+/* Mobile: detalhes logo após o carrossel; sem duplicar navegação (T108) */
+@media (max-width: 719px) {
+  .cardapio-grid {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cardapio-principal {
+    display: contents;
+  }
+
+  .cardapio-principal > .eyebrow { order: 1; }
+  .cardapio-palco { order: 2; }
+  .cardapio-lead { order: 3; }
+  .cardapio-carrossel { order: 4; }
+  .cardapio-painel { order: 5; }
+  .cardapio-links {
+    order: 6;
+    justify-content: center;
+  }
+
+  .cardapio-categorias,
+  .cardapio-seta {
+    display: none;
+  }
+
+  .cardapio-circulo {
+    width: clamp(7.5rem, 40vw, 9.5rem);
+  }
+
+  .cardapio-titulo {
+    font-size: clamp(1.85rem, 8.5vw, 2.6rem);
+  }
+
+  .cardapio-trilho {
+    justify-content: flex-start;
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+
+  .cardapio-acoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .cardapio-acao {
+    width: auto;
+    height: 3rem;
+    border-radius: 999px;
+    display: inline-flex;
+    gap: 0.5rem;
+    padding-inline: 1rem;
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+
+  .cardapio-acao:first-child::after {
+    content: "WhatsApp";
+  }
+
+  .cardapio-acao:last-child::after {
+    content: "Ver pacotes";
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .cardapio-circulo:hover {
     transform: scale(1.05);
@@ -1808,12 +2026,10 @@ svg {
   position: relative;
   overflow: clip;
   background:
-    radial-gradient(38% 42% at 8% 12%, color-mix(in srgb, var(--pink) 26%, transparent), transparent 70%),
-    radial-gradient(34% 40% at 88% 8%, color-mix(in srgb, var(--cyan) 24%, transparent), transparent 70%),
-    radial-gradient(42% 46% at 12% 88%, color-mix(in srgb, var(--yellow) 22%, transparent), transparent 70%),
-    radial-gradient(40% 44% at 92% 82%, color-mix(in srgb, var(--purple) 22%, transparent), transparent 70%),
-    radial-gradient(30% 34% at 50% 50%, color-mix(in srgb, var(--green) 14%, transparent), transparent 72%),
-    var(--paper);
+    radial-gradient(38% 42% at 8% 12%, color-mix(in srgb, var(--pink) 12%, transparent), transparent 70%),
+    radial-gradient(34% 40% at 88% 8%, color-mix(in srgb, var(--purple) 10%, transparent), transparent 70%),
+    radial-gradient(42% 46% at 12% 88%, color-mix(in srgb, var(--yellow) 10%, transparent), transparent 70%),
+    color-mix(in srgb, var(--cyan) 18%, var(--white));
 }
 
 .section-momentos::before {
@@ -2191,8 +2407,8 @@ svg {
   overflow: clip;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--green) 15%, var(--white)),
-    color-mix(in srgb, var(--cyan) 10%, var(--white))
+    color-mix(in srgb, var(--purple) 18%, var(--white)),
+    color-mix(in srgb, var(--purple) 10%, var(--white))
   );
 }
 
@@ -2522,12 +2738,23 @@ svg {
 /* ============ FAQ ============ */
 .faq-list {
   margin-top: 2.5rem;
-  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 1rem;
   max-width: 70ch;
 }
 
 .faq-list details {
-  border-bottom: 1px solid var(--line);
+  background: var(--white);
+  border: 2px solid color-mix(in srgb, var(--orange) 40%, var(--white));
+  border-radius: var(--radius);
+  padding-inline: 1.25rem;
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--orange) 55%, var(--ink));
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.faq-list details[open] {
+  border-color: color-mix(in srgb, var(--orange) 62%, var(--ink));
+  background: color-mix(in srgb, var(--orange) 8%, var(--white));
 }
 
 .faq-list summary {
@@ -2535,6 +2762,38 @@ svg {
   padding: 1.15rem 0;
   font-weight: 800;
   list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  transition: color 160ms ease;
+}
+
+/* Indicador +/× (some no skeleton) */
+.faq-list:not(.skeleton) summary::after {
+  content: "+";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--orange) 16%, var(--white));
+  color: color-mix(in srgb, var(--orange) 55%, var(--ink));
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  transition: transform 200ms ease, background-color 200ms ease;
+}
+
+.faq-list:not(.skeleton) details[open] summary::after {
+  transform: rotate(45deg);
+  background: color-mix(in srgb, var(--orange) 32%, var(--white));
+}
+
+.faq-list summary:hover,
+.faq-list summary:focus-visible {
+  color: color-mix(in srgb, var(--orange) 55%, var(--ink));
 }
 
 .faq-list summary::-webkit-details-marker { display: none; }
@@ -2544,6 +2803,34 @@ svg {
   color: var(--ink-soft);
 }
 
+/* Desktop: título fixo à esquerda, perguntas à direita */
+@media (min-width: 1024px) {
+  #faq .container {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  #faq .section-head {
+    position: sticky;
+    top: 7.5rem;
+  }
+
+  #faq .faq-list {
+    margin-top: 0;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-list details,
+  .faq-list summary,
+  .faq-list:not(.skeleton) summary::after {
+    transition: none;
+  }
+}
+
 /* ============ Closing ============ */
 .closing {
   position: relative;
@@ -2551,11 +2838,11 @@ svg {
   /* As seis cores da logo em manchas suaves sobre o papel:
      festa sem perder a leitura do texto */
   background:
-    radial-gradient(40% 48% at 8% 8%, color-mix(in srgb, var(--pink) 16%, transparent), transparent 70%),
-    radial-gradient(38% 45% at 92% 4%, color-mix(in srgb, var(--cyan) 14%, transparent), transparent 70%),
-    radial-gradient(44% 50% at 6% 92%, color-mix(in srgb, var(--yellow) 16%, transparent), transparent 70%),
-    radial-gradient(40% 46% at 94% 90%, color-mix(in srgb, var(--purple) 18%, transparent), transparent 70%),
-    radial-gradient(34% 40% at 50% 48%, color-mix(in srgb, var(--green) 13%, transparent), transparent 72%),
+    radial-gradient(40% 48% at 8% 8%, color-mix(in srgb, var(--pink) 12%, transparent), transparent 70%),
+    radial-gradient(38% 45% at 92% 4%, color-mix(in srgb, var(--cyan) 12%, transparent), transparent 70%),
+    radial-gradient(44% 50% at 6% 92%, color-mix(in srgb, var(--yellow) 12%, transparent), transparent 70%),
+    radial-gradient(40% 46% at 94% 90%, color-mix(in srgb, var(--purple) 12%, transparent), transparent 70%),
+    radial-gradient(34% 40% at 50% 48%, color-mix(in srgb, var(--green) 12%, transparent), transparent 72%),
     radial-gradient(30% 36% at 50% 102%, color-mix(in srgb, var(--orange) 12%, transparent), transparent 70%),
     var(--paper);
 }
@@ -2633,8 +2920,8 @@ svg {
 .site-footer {
   position: relative;
   overflow: hidden;
-  background: var(--ink);
-  color: rgba(245, 248, 246, 0.78);
+  background: color-mix(in srgb, var(--purple-dark) 75%, var(--ink));
+  color: var(--white);
   padding-block: 0 clamp(2rem, 5vw, 3rem);
 }
 
@@ -2643,8 +2930,8 @@ svg {
   position: absolute;
   inset: 0.75rem 0 0;
   background:
-    radial-gradient(circle at 8% 10%, color-mix(in srgb, var(--catalog-green) 16%, transparent), transparent 32%),
-    radial-gradient(circle at 92% 80%, color-mix(in srgb, var(--catalog-pink) 12%, transparent), transparent 34%);
+    radial-gradient(circle at 8% 10%, color-mix(in srgb, var(--catalog-cyan) 14%, transparent), transparent 32%),
+    radial-gradient(circle at 92% 80%, color-mix(in srgb, var(--catalog-pink) 16%, transparent), transparent 34%);
   pointer-events: none;
 }
 
@@ -2689,12 +2976,12 @@ svg {
   margin-top: 1.5rem;
   padding: 0.75rem 1.25rem;
   border-radius: 999px;
-  background: var(--catalog-green);
+  background: var(--yellow);
   color: var(--ink);
   font-size: 0.9rem;
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 5px 0 color-mix(in srgb, var(--catalog-green) 65%, var(--ink));
+  box-shadow: 0 5px 0 var(--ink);
   transition: transform 160ms ease;
 }
 
@@ -2712,7 +2999,7 @@ svg {
   font-family: var(--display);
   font-size: 1rem;
   font-weight: 600;
-  color: var(--catalog-cyan);
+  color: var(--yellow);
 }
 
 .footer-list {
@@ -2729,15 +3016,15 @@ svg {
 
 .footer-list a:hover,
 .footer-list a:focus-visible {
-  color: var(--catalog-pink);
+  color: var(--yellow);
 }
 
 .footer-list-fatos {
-  color: rgba(245, 248, 246, 0.68);
+  color: var(--paper);
 }
 
 .footer-fine {
-  border-top: 1px solid rgba(245, 248, 246, 0.16);
+  border-top: 1px solid color-mix(in srgb, var(--white) 22%, transparent);
   margin-top: clamp(2.5rem, 6vw, 4rem);
   padding-top: 1.25rem;
   font-size: 0.8rem;
@@ -2756,13 +3043,24 @@ svg {
 
 .footer-fine-credit-text {
   position: relative;
-  top: 5px;
+  top: 8px;
 }
 
 .footer-fine-logo {
-  height: 2rem;
+  height: 3rem;
   width: auto;
   align-self: center;
+}
+
+.footer-fine-link {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  transition: opacity 160ms ease;
+}
+
+.footer-fine-link:hover {
+  opacity: 0.82;
 }
 
 @media (min-width: 720px) {
@@ -2782,7 +3080,8 @@ svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .footer-contato {
+  .footer-contato,
+  .footer-fine-link {
     transition: none;
   }
 
@@ -2829,6 +3128,11 @@ svg {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  /* Sem JS também: vídeo de fundo não toca — fica a foto (.hero-media img). */
+  .hero-video {
+    display: none;
   }
 }
 
@@ -2970,7 +3274,10 @@ svg {
 /* ============ Vídeos ============ */
 .section-videos {
   padding-block: clamp(3rem, 6vw, 5rem);
-  background: linear-gradient(180deg, var(--paper), color-mix(in srgb, var(--cyan) 12%, var(--paper)));
+  background:
+    radial-gradient(32% 42% at 92% 6%, color-mix(in srgb, var(--pink) 14%, transparent), transparent 70%),
+    radial-gradient(30% 40% at 6% 96%, color-mix(in srgb, var(--yellow) 12%, transparent), transparent 70%),
+    color-mix(in srgb, var(--cyan-dark) 22%, var(--white));
 }
 
 .section-videos .section-head {
@@ -2979,7 +3286,7 @@ svg {
 }
 
 .section-videos .eyebrow {
-  color: var(--purple-dark);
+  color: color-mix(in srgb, var(--purple-dark) 75%, var(--ink));
 }
 
 .videos-grid {
@@ -2997,12 +3304,12 @@ svg {
 .video-card {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
-  padding: 0.55rem 0.55rem 1.15rem;
+  overflow: hidden;
+  cursor: pointer;
   border-radius: var(--radius);
-  border: 2px solid color-mix(in srgb, var(--pink) 45%, transparent);
+  border: 2px solid color-mix(in srgb, var(--cyan-dark) 55%, transparent);
   background: var(--white);
-  box-shadow: 0 10px 24px -20px rgba(11, 46, 51, 0.5);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--cyan-dark) 65%, var(--ink));
   transition:
     transform 260ms ease,
     box-shadow 260ms ease;
@@ -3010,7 +3317,7 @@ svg {
 
 .video-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 24px 44px -28px rgba(11, 46, 51, 0.5);
+  box-shadow: 0 11px 0 color-mix(in srgb, var(--cyan-dark) 65%, var(--ink));
 }
 
 .video-placeholder {
@@ -3021,7 +3328,7 @@ svg {
   padding: 0;
   border: 0;
   background: color-mix(in srgb, var(--cyan) 30%, var(--ink));
-  border-radius: calc(var(--radius) - 8px);
+  border-radius: 0;
   overflow: hidden;
   cursor: pointer;
 }
@@ -3055,8 +3362,15 @@ svg {
   border-radius: 50%;
   background: var(--pink);
   color: var(--ink);
-  box-shadow: 0 6px 18px -8px rgba(11, 46, 51, 0.7);
-  animation: pulse 2.5s infinite ease-in-out;
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--white) 35%, transparent),
+    0 6px 18px -8px rgba(11, 46, 51, 0.7);
+  transition: transform 200ms ease;
+}
+
+.video-card:hover .play-icon,
+.video-placeholder:focus-visible .play-icon {
+  transform: scale(1.12);
 }
 
 .play-icon svg {
@@ -3065,26 +3379,14 @@ svg {
   margin-left: 2px;
 }
 
-@keyframes pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.12);
-    opacity: 0.85;
-  }
-}
-
 .video-tag {
   position: absolute;
   left: 0.75rem;
   bottom: 0.75rem;
   padding: 0.3rem 0.65rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--white) 90%, transparent);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
   font-size: 0.72rem;
   font-weight: 800;
 }
@@ -3093,7 +3395,7 @@ svg {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  padding-inline: 0.35rem;
+  padding: 1rem 1.15rem 1.25rem;
 }
 
 .video-info h3 {
@@ -3114,10 +3416,12 @@ svg {
 
 @media (prefers-reduced-motion: reduce) {
   .play-icon {
-    animation: none;
+    transition: none;
   }
 
-  .video-card:hover .video-cover {
+  .video-card:hover .video-cover,
+  .video-card:hover .play-icon,
+  .video-placeholder:focus-visible .play-icon {
     transform: none;
   }
 }
@@ -3133,6 +3437,7 @@ svg {
   justify-content: center;
   padding: 2rem;
   animation: fadeIn 260ms ease;
+  overscroll-behavior: contain;
 }
 
 @keyframes fadeIn {
@@ -3443,7 +3748,10 @@ svg {
 }
 
 .site-content {
-  animation: site-content-in 320ms ease both;
+  /* backwards (não both): reter o transform do último keyframe faria do
+     <main> o containing block de descendentes fixed (ex.: modal de vídeo),
+     que nasceriam centralizados na página inteira, fora da viewport */
+  animation: site-content-in 320ms ease backwards;
 }
 
 @media (min-width: 720px) {

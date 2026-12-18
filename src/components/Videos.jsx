@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSite } from "../lib/SiteContext";
 import SmartImage from "./SmartImage";
 
 export default function Videos() {
   const { videos, status } = useSite();
   const [activeVideo, setActiveVideo] = useState(null);
+  const fecharRef = useRef(null);
 
   useEffect(() => {
     if (!activeVideo) return;
@@ -12,13 +13,25 @@ export default function Videos() {
     const aoTeclar = (evento) => {
       if (evento.key === "Escape") setActiveVideo(null);
     };
-    const overflowAnterior = document.body.style.overflow;
+    // Trava a rolagem no html E no body: só o body não impede o gesto em
+    // todos os navegadores, e a página rolava atrás do modal ao abrir.
+    const overflowBody = document.body.style.overflow;
+    const overflowHtml = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     window.addEventListener("keydown", aoTeclar);
+    // preventScroll: focar o botão fechar não pode rolar a página até ele.
+    // try/catch: navegadores antigos lançam erro com a opção e derrubavam o modal.
+    try {
+      fecharRef.current?.focus({ preventScroll: true });
+    } catch {
+      fecharRef.current?.focus();
+    }
 
     return () => {
       window.removeEventListener("keydown", aoTeclar);
-      document.body.style.overflow = overflowAnterior;
+      document.body.style.overflow = overflowBody;
+      document.documentElement.style.overflow = overflowHtml;
     };
   }, [activeVideo]);
 
@@ -62,7 +75,11 @@ export default function Videos() {
 
         <div className="videos-grid">
           {videos.map((video) => (
-            <article className="video-card" key={video.id}>
+            <article
+              className="video-card"
+              key={video.id}
+              onClick={() => setActiveVideo(video)}
+            >
               <button
                 type="button"
                 className="video-placeholder"
@@ -110,9 +127,9 @@ export default function Videos() {
             <button
               type="button"
               className="video-modal-close"
+              ref={fecharRef}
               onClick={() => setActiveVideo(null)}
               aria-label="Fechar vídeo"
-              autoFocus
             >
               ×
             </button>

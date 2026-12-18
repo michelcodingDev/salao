@@ -2,7 +2,7 @@ import { useSite } from "../lib/SiteContext";
 
 function FaqSkeleton() {
   return (
-    <section className="section" id="faq">
+    <section className="section section-faq" id="faq">
       <div className="container">
         <div className="section-head skeleton">
           <p className="eyebrow skeleton-text short"></p>
@@ -31,7 +31,7 @@ export default function Faq() {
   }
 
   return (
-    <section className="section" id="faq">
+    <section className="section section-faq" id="faq">
       <div className="container">
         <div className="section-head">
           <p className="eyebrow">FAQ</p>
@@ -40,8 +40,8 @@ export default function Faq() {
         </div>
 
         <div className="faq-list">
-          {FAQ.map((item) => (
-            <details key={item.question}>
+          {FAQ.map((item, index) => (
+            <details key={item.question} open={index === 0}>
               <summary>{item.question}</summary>
               <p>{item.answer}</p>
             </details>

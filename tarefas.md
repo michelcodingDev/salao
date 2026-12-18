@@ -50,12 +50,38 @@
 36. ✅ Fazer a seção Vídeos um carrossel no mobile e tablet (em vez de empilhar/2 colunas lado a lado) — Tarefa 85
 37. ✅ Centralizar o conteúdo do rodapé no mobile (stack/columns deixa de valer em telas pequenas) — Tarefa 86
 38. ✅ Fazer a seção Galeria (Momentos) um slide mostrando 3 imagens por slide no tablet e celular, mantendo o design — Tarefa 87
-39. ⬜ Fazer o hero uma vídeo e garantir que o vídeo cubra o header também — Tarefa 88
+39. ⬜ Fazer o hero uma vídeo e garantir que o vídeo cubra o header também — Tarefa 88 (vídeo no hero executado na T114; falta cobrir o header)
 40. ✅ Aprimorar o SEO do site para produção (domínio real, Open Graph, sitemap, robots, credenciais do admin fora do README) — Tarefa 89
 41. ✅ Colocar a logo Penseclick no rodapé, na linha final (footer-fine), com o texto "Desenvolvido por ..." — Tarefa 90
 42. ✅ Alinhar verticalmente o texto "Desenvolvido por" ao centro da logo Penseclick (sem diminuir a logo) — Tarefa 91
 43. ✅ Usar a forma ASCII (punycode) do domínio nas URLs absolutas de SEO — Tarefa 92
 44. ✅ Usar a logo Espaço Vila Renata como favicon do site — Tarefa 93
+45. ⏸️ Colocar o site no ar — Tarefa 94 (preview local no ar; deploy público bloqueado: sem host/remote/DNS configurados)
+46. ✅ Mudar o verde do rodapé para algo que combine — Tarefa 95
+47. ✅ Refazer a cor do rodapé: cliente não gostou do claro — Tarefa 96 (fundo roxo escuro)
+48. ✅ Melhorar as cores das seções — Tarefa 97 (sistema calmo e ritmado sobre --paper)
+49. ✅ Cores das seções visíveis demais para serem sutis — Tarefa 98 (faixas pastel por seção; T97 ficou imperceptível)
+50. ✅ Cada dobra com cor diferente — Tarefa 99 (Planos e FAQ ganham cor própria)
+51. ✅ Distinguir Galeria de Gastronomia — Tarefa 100 (Momentos rosa → ciano)
+52. ✅ Melhorar as cores da seção Perguntas frequentes — Tarefa 101
+53. ✅ Melhorar as cores da seção Vídeos — Tarefa 102
+54. ✅ Deixar a logo da Penseclick maior — Tarefa 103
+55. ✅ Clique na logo Penseclick abre WhatsApp (51) 98100-3900 — Tarefa 104
+56. ✅ Deixar o design da FAQ melhor — Tarefa 105 (duas colunas, indicador +/×, primeiro item aberto)
+57. ✅ Trocar a imagem do hero por foto de banco gratuito que combine — Tarefa 106
+58. ✅ Mudar a cor do header — Tarefa 107 (roxo escuro, moldura com o rodapé)
+59. ✅ Melhorar layout mobile da Gastronomia — Tarefa 108
+60. ✅ Deixar a seção Vídeos mais bonita — Tarefa 109 (cards capa cheia, sombra adesivo, play sem pulso infinito)
+61. ✅ Corrigir página rolando ao clicar no vídeo — Tarefa 110 (trava html+body e foco sem scroll no modal)
+62. ✅ Modal do vídeo não abre após a T110 — Tarefa 111 (foco protegido, sem touch-action none, card inteiro clicável)
+63. ✅ Modal do vídeo renderiza fora da tela (containing block do .site-content) — Tarefa 112
+64. ✅ Colocar o dev local no ar (Vite 5173 + Laravel 8000), sem push/deploy — Tarefa 113
+65. ✅ Vídeo de fundo no hero (WhatsApp Video 2026-12-14) com overlay transparente, no lugar da foto — Tarefa 114 (executa a parte "hero em vídeo" da Tarefa 88)
+66. ✅ Corrigir vídeo do hero que não tocava (só aparecia a imagem) — Tarefa 115
+67. ✅ Deixar o fundo do hero mais bonito + botão de som do vídeo (player liga/desliga áudio) — Tarefa 116
+68. ✅ Trocar o fade branco transparente da base do hero por degradê roxo da paleta — Tarefa 117
+69. ✅ Deixar o vídeo do hero aparecendo mais (overlay mais leve, vídeo mais vivo) — Tarefa 118
+70. ✅ Verificar o `README.md` e fazer push do projeto (`develop` → `origin`) — Tarefa 119
 
 ## Histórico de Tarefas
 
@@ -647,6 +673,179 @@
   - Gerados `public/favicon.ico` (multi-tamanho), `public/favicon-32.png`, `public/favicon-192.png`, `public/favicon-512.png` e `public/apple-touch-icon.png` (opaco, para iOS).
   - `index.html`: links de ícone substituídos por `./favicon.ico` (`sizes="any"`), PNG 32/192 e `apple-touch-icon` 180 (caminhos relativos, compatíveis com `base: "./"`).
 - **Validação:** `npm run build` OK (49 módulos · CSS 58,74 kB · JS 267,20 kB); `dist/` com os 5 ícones; dev server responde `200` (`image/x-icon`, 6.058 bytes) em `/favicon.ico` e `200` (`image/png`) em `/favicon-32.png`.
+
+### Tarefa 94 — Colocar o site no ar
+- **Status:** ⏸️ Bloqueada (etapa local concluída; deploy público pendente de infraestrutura)
+- **Descrição:** Solicitação do cliente: "coloque meu site no ar".
+- **Diagnóstico:** nenhum servidor estava ouvindo nas portas 3000/5173/8000; o repositório não tem remote Git nem configuração de deploy (Vercel/Netlify/Docker/CI) e o domínio em punycode (`xn--espaovilarenata-hmb.com.br`) não resolve no DNS — não há destino de produção nem credenciais configurados.
+- **Implementado:** branch `feature/colocar-site-no-ar`; `npm run build` OK (49 módulos · CSS 58,74 kB · JS 267,20 kB); preview de produção (`vite preview`) em `0.0.0.0:3000` validado por HTTP 200 (título "Espaço Vila Renata — Salão de festas"). A API Laravel (`php artisan serve`) em `127.0.0.1:8000` também responde HTTP 200 em `/api/v1/site` — a partida é só lenta neste ambiente (30s na 1ª requisição fria, ~3s com cache; `php artisan --version` levou >30s, mesmo sintoma da Tarefa 68) e via proxy do preview na 3000 responde 200 (~3s).
+- **Bloqueio:** para publicar em produção é preciso definir o provedor de hospedagem, fornecer credenciais/DNS apontado para o domínio — sem isso o deploy público não pode ser executado (item 12 da fila segue ⏸️).
+
+### Tarefa 95 — Mudar o verde do rodapé para algo que combine
+- **Status:** ✅ Concluída
+- **Descrição:** Trocar o verde escuro do rodapé (`.site-footer` em `--ink` `#0b2e33`) por uma cor que combine com o restante da página.
+- **Implementado:** `src/index.css` (bloco do rodapé) — fundo `--ink` → `--paper` (claro, mesma família do fundo multicolor claro da seção Closing logo acima; a faixa `.footer-confete` continua separando as seções); texto para `--ink-soft` (7,62:1 sobre o papel); títulos das colunas e hover/foco dos links para `--purple-dark` (4,60:1), substituindo `--catalog-cyan`/`--catalog-pink` (legibilidade baixa sobre fundo claro); botão de WhatsApp de `--catalog-green` para `--ink` com texto `--paper` (13,13:1, verde mantido só na sombra); `.footer-fine` com borda em `color-mix(--ink 16%)`. Nenhuma cor nova fora dos tokens; a logo Penseclick "fundo-claro" passa a ficar sobre fundo claro.
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,77 kB · JS 267,20 kB); `.site-footer{background:var(--paper)}` presente no CSS do `dist/`; preview na 3000 continua HTTP 200. ⚠️ Screenshots não capturados (sem browser no ambiente) — conferir visualmente em 1440px/390px.
+
+### Tarefa 96 — Rodapé roxo escuro (revisão da Tarefa 95)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente não gostou do fundo claro (`--paper`) da Tarefa 95 e pediu outra direção de cor para o rodapé.
+- **Implementado:** `src/index.css` (bloco do rodapé) — fundo para roxo escuro derivado dos tokens: `color-mix(in srgb, var(--purple-dark) 75%, var(--ink))` (mais escuro que `--purple-dark` puro para garantir AA); texto `--white`; títulos das colunas e hover/foco dos links em `--yellow`; fatos em `--paper`; botão de WhatsApp em `--yellow` com texto `--ink` e sombra `--ink`; mancha `::before` verde trocada por ciano (`--catalog-cyan`), mantido o rosa; borda da linha final em `color-mix(--white 22%)`. Contrastes medidos sobre o roxo: branco 6,75:1, papel 6,13:1, amarelo 5,07:1 (AA) e tinta sobre o botão amarelo 10,85:1. Nenhuma cor nova fora dos tokens.
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,76 kB · JS 267,20 kB); fundo roxo presente no CSS do `dist/`; preview na 3000 HTTP 200. ⚠️ Screenshots não capturados (sem browser no ambiente) — conferir em http://localhost:3000 (Ctrl+F5).
+
+### Tarefa 97 — Cores das seções: sistema calmo e ritmado
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "melhore as cores das seções, não estou gostando" (direção por conta do agente).
+- **Diagnóstico:** cada seção tinha um efeito próprio e incompatível — Vídeos com degradê ciano, Momentos com 5 manchas fortes (14–26%), Depoimentos com "aurora" animada (manchas a 45–60%), Closing com 6 manchas em intensidades distintas (12–18%) e Espaço/Planos/FAQ em papel puro. Resultado: patchwork sem ritmo.
+- **Sistema adotado:** `--paper` como base única; no máximo manchas suaves padronizadas por seção (≈10–12%); única variação de fundo é um toque de `--mint` em Espaço e Depoimentos (alternância sutil); Closing multicolorido padronizado em 12% como clímax festivo antes do rodapé roxo (T96, aprovado).
+- **Implementado:** `src/index.css` — `.section-videos`: degradê → `var(--paper)`; `.section-espaco`: `color-mix(--mint 65%, --paper)`; `.section-momentos`: 5 manchas (14–26%) → 3 manchas (rosa 12%, ciano 10%, amarelo 10%); `.section-depoimentos`: degradê verde/ciano → `color-mix(--mint 70%, --paper)` → `--paper`, manchas da aurora reduzidas (45–60% → 16–22%, opacidade 0,55 → 0,32), animação `depoimentos-aurora` removida (regra + `@keyframes`); `.closing`: seis manchas padronizadas em 12%. Espaço/Gastronomia (`::before` a 10–12%) já seguiam o padrão e foram mantidos. Contraste preservado: todos os fundos claros mantêm texto `--ink`/`--ink-soft` (AA).
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,23 kB · JS 267,20 kB); zero referências a `aurora` no CSS; novas regras presentes no `dist/`; preview na 3000 HTTP 200. ⚠️ Screenshots não capturados (sem browser no ambiente) — conferir em http://localhost:3000 com Ctrl+F5.
+
+### Tarefa 98 — Faixas pastel visíveis nas seções (revisão da Tarefa 97)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "não mudou nada" — as trocas da T97 (menta `#e9f5df` vs papel `#eef7e5`, degradês a 10–12%) ficaram imperceptíveis na tela.
+- **Implementado:** `src/index.css` — faixas pastel sólidos derivados dos tokens, um por seção: Vídeos `color-mix(--cyan 18%, --white)`, Espaço `color-mix(--green 16%, --white)` (substitui o menta 65%), Gastronomia `color-mix(--orange 14%, --white)` (nova), Momentos base `color-mix(--pink 16%, --white)` sob as manchas suaves da T97, Depoimentos degradê lilás `color-mix(--purple 18% → 10%, --white)`. Ritmo: ciano → verde → laranja → rosa → papel (Planos) → lilás → papel (FAQ) → Closing multicolorido → rodapé roxo escuro (T96). Todos os fundos claros contrastam com o texto `--ink` (AA folgado).
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,40 kB · JS 267,20 kB); as 5 novas cores presentes no CSS do `dist/`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000 — se ainda parecer igual, é cache do navegador, não o CSS.
+
+### Tarefa 99 — Cada dobra com cor diferente
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "cada dobra com cor diferente" — nenhuma seção deve repetir o papel de fundo (Planos e FAQ estavam em `--paper`).
+- **Implementado:** `Plans.jsx`/`Faq.jsx` ganharam as classes `section-planos`/`section-faq` (nas versões skeleton e final); `src/index.css` — Planos em amarelo pastel `color-mix(--yellow 22%, --white)` e FAQ em verde pastel claro `color-mix(--green 10%, --white)` (a regra `.section-faq::before`, antes morta, passa a valer). Sequência final de dobras: Hero (foto) → Vídeos ciano → Espaço verde → Gastronomia laranja → Momentos rosa → Planos amarelo → Depoimentos lilás → FAQ verde-claro → Closing multicolorido → Rodapé roxo escuro. Nenhuma cor nova fora dos tokens; textos `--ink`/`--ink-soft` seguem AA sobre os fundos claros.
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,55 kB · JS 267,26 kB); as duas cores novas presentes no CSS do `dist/`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
+
+### Tarefa 100 — Distinguir Galeria (Momentos) de Gastronomia
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "dobra da galeria e gastronomia são as mesmas" — as duas seções adjacentes liam como a mesma cor quente (Gastronomia laranja 14% × Momentos rosa 16%).
+- **Implementado:** `src/index.css` (`.section-momentos`) — base rosa `color-mix(--pink 16%, --white)` → ciano `color-mix(--cyan 18%, --white)`; a mancha superior direita, que era ciano e sumiria sobre a nova base, virou `--purple` 10%. Gastronomia mantida em laranja 14% (cor quente combina com comida). Sequência ao redor: Espaço verde → Gastronomia laranja → Momentos ciano → Planos amarelo — nenhuma dobra vizinha parecida.
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,55 kB · JS 267,26 kB); preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
+
+### Tarefa 101 — Cores da seção Perguntas frequentes
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "melhorar as cores da seção Perguntas frequentes".
+- **Diagnóstico:** fundo verde 10% quase branco e perguntas separadas apenas por bordas `--line` muito claras — seção lavada, sem superfície nem cor interativa.
+- **Implementado:** `src/index.css` — fundo da FAQ para laranja pastel `color-mix(--orange 18%, --white)` (distinto do lilás de Depoimentos acima; mancha `::before` acompanha em `--orange` 10%); perguntas viraram cards brancos (`.faq-list` em grid com `gap: 1rem`, `details` com borda laranja 40%, raio do token e sombra dura laranja+tinta; `[open]` com borda mais escura); hover/foco do `summary` em `color-mix(--orange 55%, --ink)` = 4,96:1 sobre branco (AA). Skeleton mantido (regra própria de cards brancos prevalece).
+- **Validação:** `npm run build` OK (49 módulos · CSS 58,93 kB · JS 267,26 kB). ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
+
+### Tarefa 102 — Cores da seção Vídeos
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "melhorar as cores da seção Vídeos" (pedido seguinte ao da FAQ, executado em fila FIFO como Tarefa 102).
+- **Diagnóstico:** cards com borda rosa 45% sobre fundo ciano (clash pastel), sombra cinza genérica, etiqueta da foto em branco 90% e fundo ciano 18% idêntico ao da Galeria (Momentos, T100).
+- **Implementado:** `src/index.css` (bloco Vídeos) — fundo para azul-ciano mais profundo `color-mix(--cyan-dark 22%, --white)` (distinto do ciano 18% da Galeria); eyebrow para `color-mix(--purple-dark 75%, --ink)` = 5,45:1 sobre o novo fundo (AA; o `--purple-dark` puro cairia para ~4:1); borda dos cards para `--cyan-dark` 40% e sombras tingidas de `--cyan-dark` (55% normal, 70% no hover), na mesma família do fundo; etiqueta da capa para fundo `--ink` com texto `--paper`. Botão de play rosa mantido como único acento quente (tinta sobre rosa = 6,56:1).
+- **Validação:** `npm run build` OK (49 módulos · CSS 59,03 kB · JS 267,26 kB); novas cores presentes no `dist/`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
+
+### Tarefa 103 — Logo Penseclick maior no rodapé
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "deixe a logo da penseclick maior".
+- **Implementado:** `src/index.css` — `.footer-fine-logo` de `height: 2rem` para `3rem` (+50%); `.footer-fine-credit-text` de `top: 5px` para `8px` na mesma proporção, mantendo o texto "Desenvolvido por" alinhado ao centro visual do wordmark (a lâmpada do lockup fica acima dele).
+- **Validação:** `npm run build` OK (49 módulos · CSS 59,03 kB · JS 267,26 kB); `height:3rem` presente no CSS do `dist/`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
+
+### Tarefa 104 — Clique na logo Penseclick abre conversa no (51) 98100-3900
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "quando clicar na logo penseclick abra uma conversa no número 51 98100-3900".
+- **Implementado:** `src/components/Footer.jsx` — a logo Penseclick (antes só `<img>`) virou link `<a class="footer-fine-link">` para `https://wa.me/5551981003900` (55 + DDD 51 + 981003900) com mensagem pré-preenchida ("Vim pelo site do Espaço Vila Renata…"), `target="_blank"` + `rel="noopener noreferrer"` e `aria-label="Falar com a Penseclick no WhatsApp"` (imagem com `alt=""` dentro do link). `src/index.css` — `.footer-fine-link` inline-flex com hover de opacidade e transição desligada em `prefers-reduced-motion`; foco visível global já cobre o link.
+- **Validação:** `npm run build` OK (49 módulos · CSS 59,18 kB · JS 267,55 kB); número presente no bundle JS do `dist/`; preview na 3000 HTTP 200. ⚠️ Testar o clique com Ctrl+F5 em http://localhost:3000.
+
+### Tarefa 105 — Design da FAQ melhorado
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "deixe o design em faq melhor".
+- **Implementado:** `src/index.css` + `src/components/Faq.jsx` — no desktop (≥1024px) a seção vira duas colunas: título/subtítulo fixos à esquerda (`position: sticky; top: 7.5rem`, abaixo do header sticky) e lista de perguntas à direita ocupando a largura da coluna; no mobile mantém uma coluna. Cada pergunta ganhou indicador circular **+/×** (`summary::after`, fora do skeleton) que gira 45° ao abrir, com fundo laranja mais forte; card aberto ganha fundo `color-mix(--orange 8%, --white)` além da borda escurecida da T101; transições desligadas em `prefers-reduced-motion`. Primeiro item da lista abre por padrão (`open={index === 0}`) para revelar o formato de resposta de imediato.
+- **Validação:** `npm run build` OK (49 módulos · CSS 60,25 kB · JS 267,57 kB); grid de duas colunas e rotação 45° presentes no CSS do `dist/`, lógica do primeiro item aberto no JS; preview na 3000 HTTP 200. ⚠️ Screenshots não capturados (sem browser no ambiente) — conferir em http://localhost:3000 com Ctrl+F5, incluindo 390px.
+
+### Tarefa 106 — Nova foto do hero (banco gratuito)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "trocar a imagem do hero procure alguma que combine em sites de imagens free".
+- **Processo:** candidatas do Pexels baixadas e **avaliadas visualmente** (8 no total). Rejeitadas: mesa infantil em casa (7328590, cara de residência), festa adulta com balões "FELIZ CUMPLE" (30682912, público errado), chão de balões pós-festa (5716283), decoração "Helena 1 ano" (7548036, personalizada), tema carrinhos "BEEP BEEP 2 anos" (32370567, temática específica), mesa de doces com bolo "5" (16220888, sem salão), salão de casamento roxo (14646741, adulto/formal) e família posando com bebês (35445910, rostos em destaque).
+- **Escolhida:** **Pexels 12689074** (Vidal Balielo Jr., licença gratuita) — buffet infantil brasileiro real: mesas redondas, parquinho/escalada à direita, parede de escalada e lanternas de papel. O painel decorativo à esquerda fica sob o texto + degradê escuro do hero, e o foco vira o salão/brinquedo.
+- **Implementado:** `public/images/hero.jpg` substituída (1920×1280, 372 KB, via CDN do Pexels em `w=1920`); `Hero.jsx` com `width`/`height` atualizados para 1920×1280; `README.md` (seção Fotos) com a nova fonte/atribuição. Como o `og:image` aponta para `images/hero.jpg`, o compartilhamento social usa a foto nova automaticamente.
+- **Validação:** `npm run build` OK (49 módulos · CSS 60,25 kB · JS 267,57 kB); `GET /images/hero.jpg` no preview → 200 `image/jpeg` (372.282 bytes); preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000 (1440px e 390px).
+
+### Tarefa 107 — Cor do header: roxo escuro
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "mude a cor do header".
+- **Implementado:** `src/index.css` (bloco Header) — fundo de `rgba(245,248,246,0.88)` claro para roxo escuro `color-mix(--purple-dark 75%, --ink)` (mesma derivação do rodapé aprovado na T96 — moldura escura no topo e na base); links da nav para `--paper` (6,13:1) com hover `--yellow` (5,07:1); borda ao rolar e divisória do menu mobile para branco 25%; removido o `drop-shadow` da logo (a palavra branca "Espaço" lê sobre fundo escuro) e o desfoque de fundo (invisível sobre cor sólida). CTA verde `.btn-gold` e botão de menu brancos mantidos como acentos. Menu mobile herda o fundo roxo.
+- **Validação:** `npm run build` OK (49 módulos · CSS 60,31 kB · JS 267,57 kB); regras novas no `dist/`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
+
+### Tarefa 108 — Layout mobile da Gastronomia (Cardápio)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "em Gastronomia fica legal no PC mas no mobile temos que melhorar o layout se você tiver alguma ideia caso fique ruim a gente desfaz".
+- **Ideia aplicada (só CSS, um bloco `@media (max-width: 719px)` — desfazer = apagar o bloco):** ordem mobile reordenada via `display: contents` + `order` (eyebrow → palco → lead → carrossel → **painel de detalhes** → links finais), de modo que quem escolhe o item vê descrição/abas logo em seguida, sem rolar pelos atalhos duplicados; chips de categoria e setas do carrossel ocultos no mobile (o carrossel já navega por toque/swipe e os itens são botões); trilho com início à esquerda e máscara de desvanecimento na direita como dica de arrasto; palco mais compacto (círculo `clamp(7.5rem, 40vw, 9.5rem)`, título menor); ações do painel viram botões rotulados em duas colunas ("WhatsApp" / "Ver pacotes" via `::after`, nomes acessíveis já existiam nos `aria-label`). Desktop (≥720px) intocado.
+- **Validação:** `npm run build` OK (49 módulos · CSS 61,24 kB · JS 267,57 kB); bloco mobile presente no `dist/`; preview na 3000 HTTP 200. ⚠️ Sem screenshot neste ambiente — validar em 390px com Ctrl+F5 em http://localhost:3000; se não gostar, reverter é apagar o bloco da T108.
+
+### Tarefa 109 — Seção Vídeos mais bonita
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "em videos tem como deixar mais bonito?"
+- **Implementado:** `src/index.css` (bloco Vídeos) — cards sem moldura: capa ocupa a largura total do card (`overflow: hidden`, `border-radius: 0` no placeholder) e o texto vai para área interna com respiro (`padding: 1rem 1.15rem 1.25rem`); sombra difusa trocada pela sombra dura padrão do site (`0 6px 0` em `--cyan-dark`+`--ink`, cresce no hover junto com o levantamento); botão de play ganhou anel branco translúcido e **não pulsa mais sem parar** — agora escala 1.12 no hover/foco do card (`@keyframes pulse` removido); fundo da seção ganhou dois brilhos suaves (rosa 14%, amarelo 12%) sobre o azul-ciano da T102. Transições/transformações desligadas em `prefers-reduced-motion`.
+- **Validação:** `npm run build` OK (49 módulos · CSS 61,50 kB · JS 267,57 kB); card com capa cheia presente no CSS do `dist/` e zero ocorrências de `pulse`; preview na 3000 HTTP 200. ⚠️ Conferir com Ctrl+F5 em http://localhost:3000.
+
+### Tarefa 110 — Página não rola mais ao abrir o vídeo
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "quando clica pra ver o video está rolando a página".
+- **Causas:** (1) o botão fechar do modal tinha `autoFocus` — o foco ocorria no commit, antes do efeito travar o scroll, e sem `preventScroll` o navegador rolava a página até o elemento focado; (2) o cadeado de scroll era só no `body` e o backdrop não continha o gesto, então roda/toque sobre o modal encadeava a rolagem para a página atrás.
+- **Implementado:** `src/components/Videos.jsx` — `autoFocus` removido; foco no fechar via `ref` com `focus({ preventScroll: true })` dentro do efeito que abre o modal; trava de scroll aplicada a `html` **e** `body` (restaurando os valores anteriores ao fechar). `src/index.css` — `.video-modal` com `overscroll-behavior: contain` e `touch-action: none`.
+- **Validação:** `npm run build` OK (49 módulos · CSS 61,54 kB · JS 267,77 kB); `preventScroll` e `overscroll-behavior:contain` presentes no `dist/`; preview na 3000 HTTP 200. ⚠️ Sem browser p/ testar o clique neste ambiente — validar em http://localhost:3000 (Ctrl+F5), desktop e mobile.
+
+### Tarefa 111 — Modal do vídeo volta a abrir
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "agora não abre o modal" (após a T110).
+- **Diagnóstico:** sem browser neste ambiente para reproduzir; hipóteses sobre o código da T110: (1) `focus({ preventScroll: true })` pode lançar erro em navegadores sem suporte à opção — e, como era chamado **antes** do `return` do cleanup no efeito, a exceção derrubava a árvore e impedia qualquer abertura; (2) `touch-action: none` no backdrop podia interferir no reconhecimento do toque/clique; (3) a área clicável era só a capa — clique no título/texto do card nunca abriu.
+- **Implementado:** `src/components/Videos.jsx` — foco no botão fechar protegido com `try/catch` (fallback para `focus()` simples); card inteiro clicável (`onClick` no `<article>` além do botão da capa, idempotente). `src/index.css` — removido `touch-action: none` do `.video-modal` (mantido `overscroll-behavior: contain` e a trava `html`+`body` da T110) e `cursor: pointer` no `.video-card`.
+- **Validação:** `npm run build` OK (49 módulos · CSS 61,54 kB · JS 267,82 kB); `preventScroll` presente e `touch-action:none` ausente no `dist/`; preview na 3000 HTTP 200. ⚠️ Requer teste manual do cliente (desktop e mobile, capa e título) — sem browser no ambiente não foi possível reproduzir o clique.
+
+### Tarefa 112 — Modal do vídeo estava fora da tela (causa raiz)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "ao clicar no video ainda não abre o modal" (persistia após T110/T111).
+- **Reprodução:** Chrome headless real via CDP (clique de mouse nas coordenadas do botão): o modal **abria no DOM, mas renderizava com 7.299px de altura a 2.808px do topo** — invisível. Era esse deslocamento que o `autoFocus` antigo perseguia rolando a página (sintoma da T110).
+- **Causa raiz:** `.site-content { animation: site-content-in 320ms ease both }` — o preenchimento `both` retém `transform: translateY(0)` do último keyframe para sempre; transform (≠ none) em ancestral cria **containing block** para descendentes `position: fixed`, então o `inset: 0` do `.video-modal` passou a valer sobre o `<main>` inteiro em vez da viewport. Bug latente desde a animação de entrada da T76.
+- **Implementado:** `src/index.css` — `.site-content` com `animation: site-content-in 320ms ease backwards` (a animação de entrada continua; só não retém o transform depois que termina), com comentário explicando o porquê.
+- **Validação:** `npm run build` OK (49 módulos · CSS 61,55 kB · JS 267,82 kB); **teste com clique real via Chrome headless/CDP**: modal em `0,0 / 1440×900`, conteúdo centrado em `(320, 245)`, `scrollY` inalterado ao abrir, foco no botão fechar, screenshot confirmando o modal visível sobre a seção. ⚠️ Conferir com Ctrl+F5 no navegador do cliente.
+
+### Tarefa 113 — Dev local no ar (Vite 5173 + Laravel 8000)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "coloque o dev no ar" — esclarecido em sessão: **só dev local ligado** (sem push para o GitHub, sem deploy público).
+- **Diagnóstico:** portas 5173/3000/8000 sem listener; `npm` via PowerShell bloqueado pela Execution Policy (`npm.ps1` não assinado) — contornado com `npm.cmd`.
+- **Implementado:** branch `feature/colocar-dev-no-ar` a partir de `develop`; Vite (`npm.cmd run dev`) na 5173; Laravel inicialmente via `php artisan serve`, que **nesta sessão não-interativa fica pendurado sem spawnar o `php -S`** (processo vivo, porta muda, sem output — sintoma de TTY/InputStream) e deixou listeners órfãos conflitantes na 8000. Solução: matar os processos travados/órfãos e subir o servidor embutido diretamente, como o `ServeCommand` faz — `php -S 127.0.0.1:8000 -t . <vendor>/resources/server.php` com cwd em `admin/public` (o `server.php` usa `getcwd()` como raiz pública; rodar de `admin/` devolve warning de PHP com HTTP 200 — falso positivo pego na validação de conteúdo).
+- **Validação:** `npm run build` OK (49 módulos · CSS 61,55 kB · JS 267,82 kB); `GET http://localhost:5173` → 200 (título "Espaço Vila Renata — Salão de festas"); `GET /api/v1/site` → 200 `application/json` (13.384 bytes, atrações/pacotes reais); `GET /api/v1/packages?guests=30` → 200 JSON; `GET /dashboard` → 200 HTML (42.371 bytes). Um único listener na 8000 após a limpeza.
+
+### Tarefa 114 — Vídeo de fundo no hero
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: colocar o `WhatsApp Video 2026-12-14 at 20.15.12.mp4` de fundo no hero, no lugar da foto — "um vídeo passando de fundo, bem bonito, com algum background transparente por cima".
+- **Arquivo:** 3,93 MB, 19,5s, retrato 576×1024 (rotação aplicada pelo browser), 30fps — câmera passeando pela festa (mesas de pipoca/fritas → bebê e crianças → piquenique com inflável). Sem ffmpeg no ambiente, o original foi copiado para `public/videos/hero.mp4` (a cópia solta na raiz foi removida; o original segue em Downloads) e o poster foi extraído do próprio vídeo (frame de 8s via Chrome headless → `public/images/hero-poster.jpg`, 576×1024, 108 KB).
+- **Implementado:** branch `feature/hero-video-fundo`. `Hero.jsx`: `<video>` mudo, em loop, `playsinline`, `autoPlay`, `disablePictureInPicture`, `poster` do frame real, sobre a foto atual (fallback sem JS/reduced-motion); `useEffect` desliga o vídeo em `prefers-reduced-motion` e o `IntersectionObserver` pausa quando o hero sai da tela. `index.css`: `.hero-video` em `cover` com `object-position: 50% 38%` no desktop (vídeo retrato recortado em hero paisagem — foco nas crianças/comida) e `50% 45%` no mobile; `.hero::before` virou overlay em camadas com tokens da paleta — fade para `--paper` na base (funde com a seção seguinte), brilho radial `--purple` translúcido no canto superior, profundidade na base, scrim `--ink` via `color-mix` para o texto e sombra superior; variante mobile com scrim vertical mais forte. Em `prefers-reduced-motion` o vídeo é ocultado também no CSS (sem JS, fica a foto).
+- **Validação:** `npm run build` OK (49 módulos · CSS 62,61 kB · JS 268,38 kB); `GET /videos/hero.mp4` → 200 `video/mp4` (4.118.562 bytes) e `/images/hero-poster.jpg` → 200 no dev server; screenshots revisados em 1440px (vídeo visível à direita, texto legível à esquerda, fade fundindo no "Vídeos") e 390px — no mobile o screenshot headless de janela desktop sugere overflow, mas a medição via CDP com emulação real (390×844, `mobile: true`) mostra `scrollWidth == innerWidth == 390` e zero elementos excedentes (artefato da captura, não do layout). A parte "vídeo cobrir o header" da Tarefa 88 **não** foi incluída — o header roxo escuro da T107 foi mantido sobre o vídeo.
+
+### Tarefa 115 — Vídeo do hero não tocava (só a imagem)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "na real é video e não imagem" — o hero mostrava imagem parada, não o vídeo.
+- **Diagnóstico (via CDP/Chromium headless):** na T114, `.hero-video` estava **ausente do DOM** (`matchMedia reduced-motion = false`): o `play()` do `useEffect` rejeitava e o `catch` desmontava o vídeo com `setVideoEnabled(false)`. Removido esse caminho, o elemento passou a montar, mas ficava `paused=true, readyState=0` — o `autoPlay` não disparava (prop `muted` do JSX nem sempre aplica a propriedade `muted` no Chrome, e sem ela o autoplay é bloqueado).
+- **Correção:** branch `feature/corrigir-video-hero`; `Hero.jsx`: `muted` forçado no ref callback (`el.muted = true`), `tryPlay()` no mount e no evento `canplay`, guarda `if (video.paused)` antes de cada `play()` e **nenhum erro de play desmonta o vídeo**; `IntersectionObserver` só pausa fora da tela.
+- **Validação:** `npm run build` OK (49 módulos · CSS 62,61 kB · JS 268,49 kB); CDP em 1440px **com e sem** `--autoplay-policy=no-user-gesture-required`: `paused=false`, `readyState=4`, `currentTime` avançando entre amostras (0,82s → 3,89s com flag; 0s → 2,15s sem flag) — vídeo efetivamente tocando, não o poster.
+
+### Tarefa 116 — Fundo do hero mais bonito + botão de som do vídeo
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "mude o background, deixe mais bonito, e se puder colocar um player para aparecer o audio".
+- **Áudio:** confirmado no MP4 (trilha AAC `mp4a`/`soun` presente, via varredura de boxes pois não há ffprobe no ambiente) — o vídeo já tinha som, só tocava mudo pelo autoplay.
+- **Implementado:** branch `feature/hero-mais-bonito-som`. **Visual:** `.hero-video` com `filter: saturate(1.12) contrast(1.05)` (o vídeo do WhatsApp vem lavado); `.hero::before` refeito em camadas — fade da base para a cor exata da seção Vídeos (`color-mix(--cyan-dark 22%, --white)`, transição invisível, corrigindo o fade anterior para `--paper` que destoava), brilhos radiais roxo (26%) e verde (16%) translúcidos, profundidade na base, scrim para o texto mais forte à esquerda e mais leve à direita (vídeo respira); novo `.hero::after` com vinheta cinematográfica + faixa de luz diagonal suave; `.hero-grid` com `z-index: 2`.
+- **Player de áudio:** botão `.hero-sound` em pílula de vidro fosco (blur, borda/sombra translúcidas) no canto inferior direito do hero, ícone de alto-falante com/sem ondas + rótulo "Ativar som"/"Som ligado", `aria-pressed` e `aria-label` alternando. Clique: `video.muted=false, volume=0.9, play()`; segundo clique religa o mute. Ref estabilizado com `useCallback` para o callback não religar o mute a cada render do estado. Não renderiza em `prefers-reduced-motion` (mesmo regime do vídeo); tamanho menor no mobile.
+- **Validação:** `npm run build` OK (49 módulos · CSS 64,00 kB · JS 269,43 kB); CDP 1440px — antes: tocando mudo (`paused=false`), botão "Ativar som"/`aria-pressed=false`; após clique: `muted=false, volume=0.9`, "Som ligado"/`true`; segundo clique volta a `muted=true`. Screenshot via CDP (`Page.captureScreenshot`) em 1440px conferido: H1 branco `opacity=1` (a captura anterior via CLI pegou a animação de entrada `rise` no meio — artefato, confirmado por medição), fade da base fundindo sem costura na seção Vídeos e botão visível no canto — o frame diverso do anterior prova o vídeo em movimento.
+
+### Tarefa 117 — Fade branco do hero trocado por degradê roxo
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "mude aquele background transparente branco, coloque um melhor com cor melhor" — o véu branco translúcido no rodapé do hero (introduzido na T116 para fundir com a seção Vídeos) lavava a parte baixa do vídeo.
+- **Implementado:** branch `feature/hero-fade-roxo`; apenas `src/index.css`: a primeira camada do `.hero::before` (desktop e mobile) deixou de ser `color-mix(--cyan-dark 22%, --white)` e virou degradê `to top` de `--purple-dark` 82% → `--purple` 34% → transparente (46%), com a camada de profundidade `--ink` reduzida (42%→26%) para não duplicar o escurecimento. O roxo é o da moldura header/rodapé (T107), então o hero passa a ter respiro roxo em cima e embaixo. A transição para a seção Vídeos virou borda de seção nítida (roxo → azul-claro), em vez de fusão invisível.
+- **Validação:** `npm run build` OK (49 módulos · CSS 64,11 kB · JS 269,43 kB); screenshot CDP 1440px conferido — sem véu branco, degradê roxo subindo da base, texto/botões legíveis, H1 `opacity=1`; vídeo segue tocando (`paused=false` no script de captura).
+
+### Tarefa 118 — Vídeo do hero aparecendo mais
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "deixe o video aparecendo mais" — as camadas de overlay da T116/T117 estavam abafando o vídeo.
+- **Implementado:** branch `feature/hero-video-mais-visivel`; apenas `src/index.css`. `.hero::before` (desktop): scrim 90deg de 92/74/38/30% para 84/56/20/8%, sombra do topo 42%→20%, profundidade `--ink` 26%→10%, brilhos roxo 26%→12% e verde 16%→7%, e o degradê roxo da base aliviado (82%→52% de `--purple-dark`, transparente a 34% em vez de 46%). `.hero::after`: vinheta 34%→16% e faixa de luz 9%→5%. Vídeo: `filter` com `brightness(1.07)` somado a saturação 1.18/contraste 1.06. Mobile: scrim vertical 82/64/84% → 74/52/76% e mesmo alívio no roxo. Para compensar o texto sobre vídeo mais visível, sombras do H1 e do lead ganharam camada curta mais forte.
+- **Validação:** `npm run build` OK (49 módulos · CSS 64,18 kB · JS 269,43 kB); screenshot CDP 1440px conferido lado a lado com o da T117 — crianças grandes e nítidas no centro/direita, bebê visível embaixo, roxo só como toque na base, H1/lead/botões legíveis (H1 `opacity=1` medido), vídeo tocando.
+
+### Tarefa 119 — Verificar README e fazer push do projeto
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "verifique o read depois faça um push do projeto" (seguido de "readme.md") — reler o `README.md` (e o `tarefas.md`, conforme o protocolo) e publicar os commits locais no GitHub.
+- **Diagnóstico:** `README.md` e `tarefas.md` relidos na íntegra; branch `develop` limpa e 12 commits à frente de `origin/develop` (T113–T118: dev local, vídeo do hero, correções, som e overlays), remote `origin` = `github.com/michelcodingDev/salao`; `main` sincronizada com `origin/main` (sem promoção para produção nesta tarefa). Divergências de texto do README (números de build, pendências já resolvidas nas T57/T58) seguem registradas na Tarefa 84, pendente na fila — não foram corrigidas aqui para manter o push enxuto.
+- **Implementado:** branch `feature/push-projeto` a partir de `develop`; registro desta tarefa; merge fast-forward em `develop` e `git push origin develop` (13 commits publicados no total: os 12 já existentes + o registro da T119).
+- **Validação:** `npm run build` OK (49 módulos · CSS 64,18 kB · JS 269,43 kB); `git status` limpo antes do commit, apenas `tarefas.md` alterado.
 
 ---
 

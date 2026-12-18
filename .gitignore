@@ -1,3 +1,6 @@
+# Documentos-fonte locais (cardápio em PDF: não versionar, 27 MB)
+/*.pdf
+
 # Node / build
 node_modules/
 dist/
