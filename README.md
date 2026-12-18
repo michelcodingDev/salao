@@ -100,17 +100,51 @@ Para trocar uma foto, substitua o arquivo mantendo o mesmo nome e a referência 
 - Domínio real: `https://espaçovilarenata.com.br/` — nas URLs absolutas de SEO (canonical, `og:url`, `og:image`, `twitter:image`, `public/sitemap.xml`, `public/robots.txt`) é usada a forma ASCII/punycode `https://xn--espaovilarenata-hmb.com.br/` (mesmo domínio, formato exigido por crawlers e pelo protocolo de sitemap).
 - `og:image` e `twitter:image` apontam para a imagem local `images/hero.jpg` (via URL absoluta).
 - Criados `public/sitemap.xml` e `public/robots.txt`.
-- Credenciais do admin (e-mail/senha) estão em `.env.example` (não no README).
+- Credenciais do admin (e-mail/senha) estão em `.env.example` e na seção Admin abaixo.
 
 ## Admin — Painel administrativo (Laravel + TyroLabs)
 
 - **URL do painel:** `http://localhost:8000/dashboard`
-- **Laravel em produção:** `https://adminvilarenata.42web.io/dashboard` (InfinityFree — API pública em `/api/v1/*`). O front de produção precisa ficar **no mesmo subdomínio** do Laravel (ex.: `/site/`): o anti-bot do InfinityFree responde às chamadas cross-origin com a página de desafio JS (sem headers CORS) e o fetch é bloqueado pelo navegador — verificado via CDP em 18/12/2026.
+- **Laravel em produção:** `https://adminvilarenata.42web.io/dashboard` (InfinityFree — API pública em `/api/v1/*`). Detalhes de produção na seção abaixo.
 - **E-mail de acesso:** `editor@salao.com`
 - **Senha de acesso:** `admin123456` (ambiente local de desenvolvimento — trocar por uma senha forte em produção; as credenciais também estão em `.env.example`)
 - O painel (TyroLabs) expõe os CRUDs de conteúdo (attractions, menu_items, gallery_photos,
   packages, package_features, testimonials, faqs, site_settings) e configurações.
 - A API pública (`/api/v1/*`) é somente leitura; a escrita de conteúdo fica no painel.
+
+## Produção — InfinityFree (site + admin no mesmo domínio)
+
+- **Laravel publicado:** `https://adminvilarenata.42web.io/` — raiz do Laravel, API em `/api/v1/*` e painel em `/dashboard`
+  (verificado em 18/12/2026: API devolvendo o conteúdo real do banco e TyroLabs carregando).
+- **Estrutura definitiva (o host limita a criação de subdomínios):** site e admin **no mesmo domínio/pasta** —
+  front na raiz e Laravel em `/admin/`, para o fetch ser same-origin:
+
+  ```
+  htdocs/
+  ├── index.html, assets/, images/, videos/...   ← front (site.zip) na raiz
+  ├── admin/                                      ← public/ do Laravel adaptado
+  │     index.php (aponta para ../painel), .htaccess (RewriteBase /admin/)
+  └── painel/                                     ← núcleo do Laravel (sem public/)
+        .htaccess (deny-all — sem acesso web ao código/.env)
+  ```
+
+  - Front consome a API em `/admin/api/v1` (**relativo** — build com `VITE_API_URL=/admin/api/v1`);
+    painel em `https://espacovilarenata.42web.io/admin/dashboard`;
+    `APP_URL=https://espacovilarenata.42web.io/admin` no `.env` do servidor (modelo em `admin/.env.production.example`).
+  - Artefatos prontos em `deploy-infinityfree/` (`admin/` adaptado, `painel/.htaccess`) e passo a passo
+    completo em `deploy-infinityfree/INSTRUCOES.txt`. O subdomínio `adminvilarenata` pode ser abandonado
+    depois que essa estrutura estiver no ar.
+- **CORS (`admin/config/cors.php`):** origens permitidas `https://espacovilarenata.42web.io`,
+  `https://adminvilarenata.42web.io` e localhost `5173`/`4173` (paths `api/*`), validado localmente
+  (GET devolve o header específico; origem estranha não recebe; preflight 204).
+  **Cross-origin front→API não funciona no InfinityFree:** o anti-bot responde ao fetch de outra origem com a
+  página de desafio JS (sem `Access-Control-Allow-Origin`) antes de a requisição chegar ao PHP — verificado via
+  CDP em 18/12/2026. Por isso front e API ficam no mesmo domínio.
+- **Banco de dados:** dump local `admin/database-export.sql` (MySQL, 32 tabelas/107 registros, importação
+  testada) — arquivo **gitignored, nunca commitar** (contém usuário/sessões); importar no MySQL do host.
+  Login do painel: ver seção Admin acima (trocar a senha no primeiro acesso em produção).
+- **Pacotes locais (não versionados):** `site.zip` (front de produção) e `admin.zip` (upload do Laravel)
+  na raiz do projeto.
 
 ## Validação
 - ✅ `npm run build` — passa sem erros (49 módulos · CSS ~54 kB · JS ~265 kB)

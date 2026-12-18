@@ -1,0 +1,33 @@
+SITE + ADMIN NA MESMA PASTA (InfinityFree — um subdominio so)
+===============================================================
+
+Estrutura final no htdocs do dominio (ex.: espacovilarenata.42web.io):
+
+  htdocs/
+    index.html, assets/, images/, videos/, favicon...   <- SITE (front) na raiz
+    admin/                                               <- public/ do Laravel adaptado
+    painel/                                              <- nucleo do Laravel (sem acesso web)
+
+PASSO A PASSO (File Manager do InfinityFree, dominio espacovilarenata.42web.io):
+
+1. SITE NA RAIZ
+   - Envie o site.zip (raiz do projeto local) para o htdocs e extraia (sobrescreve o front antigo).
+   - Esse build busca a API em /admin/api/v1 (relativo) — mesmo dominio, sem erro de CORS.
+
+2. NUCLEO DO LARAVEL EM painel/
+   - Envie o admin.zip para o htdocs, extraia e renomeie a pasta extraida de "admin" para "painel".
+   - Apague a pasta painel/public (nao e usada nessa estrutura).
+   - Coloque o arquivo deploy-infinityfree/painel/.htaccess dentro de painel/ (bloqueia acesso web ao nucleo).
+   - No painel/.env, ajuste: APP_URL=https://espacovilarenata.42web.io/admin
+   - Apague os .php de painel/bootstrap/cache/ (config nova sera gerada).
+
+3. PUBLIC DO LARAVEL EM admin/
+   - Crie a pasta admin/ no htdocs e envie para ela os arquivos de deploy-infinityfree/admin/
+     (index.php ja aponta para ../painel, .htaccess ja tem RewriteBase /admin/).
+
+4. TESTE
+   - Site:  https://espacovilarenata.42web.io/
+   - Painel: https://espacovilarenata.42web.io/admin/dashboard
+   - Login: editor@salao.com / admin123456 (trocar a senha no primeiro acesso!)
+
+O subdominio adminvilarenata.42web.io pode ser abandonado depois que essa estrutura funcionar.
