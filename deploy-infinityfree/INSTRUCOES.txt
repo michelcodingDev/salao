@@ -31,3 +31,25 @@ PASSO A PASSO (File Manager do InfinityFree, dominio espacovilarenata.42web.io):
    - Login: editor@salao.com / admin123456 (trocar a senha no primeiro acesso!)
 
 O subdominio adminvilarenata.42web.io pode ser abandonado depois que essa estrutura funcionar.
+
+OPCAO RAIZ — ZIP UNICO (site + admin os dois na raiz)
+=======================================================
+
+Arquivo: site-admin-raiz.zip (raiz do projeto local)
+Conteudo: front (index.html/assets/images/videos) + nucleo do Laravel (app, config,
+vendor, routes...) + index.php e .htaccess fundidos de deploy-infinityfree/raiz/.
+O zip NAO contem .env (o do servidor e preservado) nem o dump do banco.
+
+Passos no File Manager (dominio espacovilarenata.42web.io):
+1. Apague os arquivos antigos da raiz do htdocs (front anterior) — cuidado p/ nao apagar
+   o .env do servidor, se ele estiver na raiz; se nao estiver, crie/substitua depois.
+2. Envie o site-admin-raiz.zip para a raiz do htdocs e extraia (tudo na raiz).
+3. Confira o .env na raiz: APP_URL=https://espacovilarenata.42web.io (SEM /admin nessa
+   estrutura) e as credenciais do banco do host.
+4. Apague os .php de bootstrap/cache/ na raiz (forca a config nova).
+5. Teste: https://espacovilarenata.42web.io/ (site) e
+   https://espacovilarenata.42web.io/dashboard (painel).
+
+Na raiz, o .htaccess servido faz: "/" -> front; arquivos reais -> servidos direto;
+todo o resto -> Laravel (index.php); nucleo (.env, app/, vendor/, storage/...) -> 403.
+Conflitos resolvidos a favor do front: robots.txt e favicon.ico.

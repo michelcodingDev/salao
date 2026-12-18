@@ -143,8 +143,11 @@ Para trocar uma foto, substitua o arquivo mantendo o mesmo nome e a referência 
 - **Banco de dados:** dump local `admin/database-export.sql` (MySQL, 32 tabelas/107 registros, importação
   testada) — arquivo **gitignored, nunca commitar** (contém usuário/sessões); importar no MySQL do host.
   Login do painel: ver seção Admin acima (trocar a senha no primeiro acesso em produção).
-- **Pacotes locais (não versionados):** `site.zip` (front de produção) e `admin.zip` (upload do Laravel)
-  na raiz do projeto.
+- **Pacotes locais (não versionados):** `site.zip` (front p/ estrutura `/admin/`), `admin.zip` (upload do Laravel)
+  e **`site-admin-raiz.zip`** — zip único com front + núcleo do Laravel + `index.php`/`.htaccess` fundidos de
+  `deploy-infinityfree/raiz/` para extrair **direto na raiz do htdocs** (front em `/`, painel em `/dashboard`,
+  API em `/api/v1` relativo). O zip **não** contém `.env` (o do servidor é preservado; `APP_URL` sem `/admin`
+  nessa estrutura) nem o dump do banco. Passo a passo na variante raiz em `deploy-infinityfree/INSTRUCOES.txt`.
 
 ## Validação
 - ✅ `npm run build` — passa sem erros (49 módulos · CSS ~54 kB · JS ~265 kB)

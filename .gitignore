@@ -48,6 +48,8 @@ Thumbs.db
 /printcardapio.png
 /remover.png
 /site.zip
+/site-raiz.zip
+/site-admin-raiz.zip
 
 # Scripts de depuração do admin
 /admin/check_db.php
