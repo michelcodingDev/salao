@@ -105,7 +105,8 @@ Para trocar uma foto, substitua o arquivo mantendo o mesmo nome e a referência 
 ## Admin — Painel administrativo (Laravel + TyroLabs)
 
 - **URL do painel:** `http://localhost:8000/dashboard`
-- Credenciais (e-mail/senha) do ambiente local estão em `.env.example`.
+- **E-mail de acesso:** `editor@salao.com`
+- **Senha de acesso:** `admin123456` (ambiente local de desenvolvimento — trocar por uma senha forte em produção; as credenciais também estão em `.env.example`)
 - O painel (TyroLabs) expõe os CRUDs de conteúdo (attractions, menu_items, gallery_photos,
   packages, package_features, testimonials, faqs, site_settings) e configurações.
 - A API pública (`/api/v1/*`) é somente leitura; a escrita de conteúdo fica no painel.
