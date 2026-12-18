@@ -82,6 +82,7 @@
 68. ✅ Trocar o fade branco transparente da base do hero por degradê roxo da paleta — Tarefa 117
 69. ✅ Deixar o vídeo do hero aparecendo mais (overlay mais leve, vídeo mais vivo) — Tarefa 118
 70. ✅ Verificar o `README.md` e fazer push do projeto (`develop` → `origin`) — Tarefa 119
+71. ✅ Corrigir o erro do MCP `laravel-boost` ("failed: Request timed out") — Tarefa 120
 
 ## Histórico de Tarefas
 
@@ -846,6 +847,13 @@
 - **Diagnóstico:** `README.md` e `tarefas.md` relidos na íntegra; branch `develop` limpa e 12 commits à frente de `origin/develop` (T113–T118: dev local, vídeo do hero, correções, som e overlays), remote `origin` = `github.com/michelcodingDev/salao`; `main` sincronizada com `origin/main` (sem promoção para produção nesta tarefa). Divergências de texto do README (números de build, pendências já resolvidas nas T57/T58) seguem registradas na Tarefa 84, pendente na fila — não foram corrigidas aqui para manter o push enxuto.
 - **Implementado:** branch `feature/push-projeto` a partir de `develop`; registro desta tarefa; merge fast-forward em `develop` e `git push origin develop` (13 commits publicados no total: os 12 já existentes + o registro da T119).
 - **Validação:** `npm run build` OK (49 módulos · CSS 64,18 kB · JS 269,43 kB); `git status` limpo antes do commit, apenas `tarefas.md` alterado.
+
+### Tarefa 120 — Corrigir o erro do MCP `laravel-boost`
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "'laravel-boost' está com 'error' aqui em MCP" — o servidor MCP do Laravel Boost aparece como falho no OpenCode.
+- **Diagnóstico:** `opencode mcp list` → `✗ laravel-boost failed: Request timed out`. As configs (`opencode.json` da raiz e `admin/opencode.json`) estavam no formato V1 (`mcp.laravel-boost` direto, sem `cwd`, sem timeout, sem `protocol`), enquanto o OpenCode V2 usa `mcp.servers` — e o probe do protocolo 2026-07-28 + startup padrão de 30s estoura com o boot frio do PHP neste PC (`php artisan --version` levou 122s a frio × 2,2s quente). A config comprovadamente funcional do projeto `chat` usa V2 + `protocol: "legacy"` + timeouts de 120s + caminho absoluto/`cwd` + `--no-interaction`.
+- **Implementado:** branch `feature/corrigir-mcp-laravel-boost`; `admin/opencode.json` (versionado, `cwd: "."`) e `opencode.json` da raiz (local/gitignored, caminho absoluto + `cwd` em `admin/`) migrados para o formato V2 espelhando a config do projeto `chat` (`mcp.servers`, `protocol: "legacy"`, startup/catalog 120000 ms, execution 600000 ms, `--no-interaction`); merge fast-forward em `develop` e push.
+- **Validação:** `opencode mcp list` saiu de `failed` para `pending` e o log registrou `mcp connected server=laravel-boost tools=9` (15:32:49); chamada real `database-connections` respondeu (default `mysql`); catálogo da sessão passou a listar as 9 ferramentas do Boost. `npm run build` OK (49 módulos · CSS 64,18 kB · JS 269,43 kB). Se o `/mcps` ainda mostrar erro na tela, reconectar o servidor por lá ou reabrir a sessão — o servidor já sobe conectado.
 
 ---
 
