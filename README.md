@@ -106,8 +106,9 @@ Para trocar uma foto, substitua o arquivo mantendo o mesmo nome e a referência 
 
 - **URL do painel:** `http://localhost:8000/dashboard`
 - **Laravel em produção:** `https://adminvilarenata.42web.io/dashboard` (InfinityFree — API pública em `/api/v1/*`). Detalhes de produção na seção abaixo.
-- **E-mail de acesso:** `editor@salao.com`
-- **Senha de acesso:** `admin123456` (ambiente local de desenvolvimento — trocar por uma senha forte em produção; as credenciais também estão em `.env.example`)
+- **E-mail de acesso:** `admin@salao.com` (papéis `admin` + `super-admin` — acesso total aos menus de conteúdo)
+- **Senha de acesso:** `Vila@2BDE597EEEAE26!` (trocar no primeiro acesso; as credenciais também estão em `.env.example`)
+- **Usuário editor legado:** `editor@salao.com` (papel `editor`, sem acesso aos menus de mídia/admin)
 - O painel (TyroLabs) expõe os CRUDs de conteúdo (attractions, menu_items, gallery_photos,
   packages, package_features, testimonials, faqs, site_settings) e configurações.
 - A API pública (`/api/v1/*`) é somente leitura; a escrita de conteúdo fica no painel.

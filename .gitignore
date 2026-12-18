@@ -17,6 +17,7 @@ admin/.env.*
 
 # Laravel / admin
 /admin/database-export.sql
+/admin/criar-usuario-admin.sql
 admin/vendor/
 admin/database/*.sqlite
 admin/database/*.sqlite-journal
