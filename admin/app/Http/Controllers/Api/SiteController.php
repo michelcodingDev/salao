@@ -75,7 +75,14 @@ class SiteController extends Controller
                     ->get()
                     ->map(fn ($item) => FaqResource::make($item)->resolve())
                     ->toArray(),
-                'site_settings' => SiteSetting::whereIn('key', ['whatsapp_number', 'whatsapp_message', 'email'])
+                'site_settings' => SiteSetting::whereIn('key', [
+                    'whatsapp_number',
+                    'whatsapp_message',
+                    'email',
+                    'hero_title',
+                    'hero_lead',
+                    'hero_video',
+                ])
                     ->orderBy('key')
                     ->get()
                     ->map(fn ($item) => SiteSettingResource::make($item)->resolve())

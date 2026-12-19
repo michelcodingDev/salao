@@ -6,6 +6,8 @@ use App\Models\SiteSetting;
 use App\Models\User;
 use HasinHayder\Tyro\Models\Role;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SiteSettingsPageTest extends TestCase
@@ -99,5 +101,110 @@ class SiteSettingsPageTest extends TestCase
         $this->actingAs($this->userWithRole('editor', 'editor-legacy@salao.com'))
             ->get('/dashboard/resources/site_settings')
             ->assertRedirect('/admin/site-settings');
+    }
+
+    public function test_page_shows_the_hero_video_dropzone(): void
+    {
+        $this->actingAs($this->userWithRole('editor', 'editor-dropzone@salao.com'))
+            ->get('/admin/site-settings')
+            ->assertOk()
+            ->assertSee('name="hero_video_file"', false)
+            ->assertSee('Arraste o vídeo ou clique para enviar')
+            ->assertSee('Sem vídeo enviado');
+    }
+
+    public function test_editor_can_upload_the_hero_video(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->userWithRole('editor', 'editor-upload@salao.com'))
+            ->put('/admin/site-settings', [
+                'hero_title' => 'Título com vídeo',
+                'hero_video_file' => UploadedFile::fake()->create('hero.mp4', 64, 'video/mp4'),
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $path = SiteSetting::where('key', 'hero_video')->value('value');
+
+        $this->assertNotNull($path);
+        $this->assertNotEmpty($path);
+        Storage::disk('public')->assertExists($path);
+        $this->assertStringContainsString('uploads/', (string) $path);
+    }
+
+    public function test_new_upload_replaces_the_previous_hero_video_file(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('uploads/antigo.mp4', 'conteúdo antigo');
+        SiteSetting::create(['key' => 'hero_video', 'value' => 'uploads/antigo.mp4']);
+
+        $this->actingAs($this->userWithRole('editor', 'editor-replace@salao.com'))
+            ->put('/admin/site-settings', [
+                'hero_video_file' => UploadedFile::fake()->create('novo.webm', 64, 'video/webm'),
+            ])
+            ->assertRedirect();
+
+        $newPath = (string) SiteSetting::where('key', 'hero_video')->value('value');
+
+        $this->assertNotSame('uploads/antigo.mp4', $newPath);
+        Storage::disk('public')->assertMissing('uploads/antigo.mp4');
+        Storage::disk('public')->assertExists($newPath);
+    }
+
+    public function test_remove_checkbox_deletes_the_hero_video(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('uploads/atual.mp4', 'conteúdo');
+        SiteSetting::create(['key' => 'hero_video', 'value' => 'uploads/atual.mp4']);
+
+        $this->actingAs($this->userWithRole('editor', 'editor-remove@salao.com'))
+            ->put('/admin/site-settings', ['hero_video_remove' => '1'])
+            ->assertRedirect();
+
+        $this->assertSame('', (string) SiteSetting::where('key', 'hero_video')->value('value'));
+        Storage::disk('public')->assertMissing('uploads/atual.mp4');
+    }
+
+    public function test_partial_update_does_not_wipe_other_settings(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('uploads/atual.mp4', 'conteúdo');
+        SiteSetting::create(['key' => 'hero_video', 'value' => 'uploads/atual.mp4']);
+        SiteSetting::create(['key' => 'hero_title', 'value' => 'Título existente']);
+
+        $this->actingAs($this->userWithRole('editor', 'editor-parcial@salao.com'))
+            ->put('/admin/site-settings', ['hero_video_remove' => '1'])
+            ->assertRedirect();
+
+        $this->assertSame('Título existente', SiteSetting::where('key', 'hero_title')->value('value'));
+        $this->assertSame('', (string) SiteSetting::where('key', 'hero_video')->value('value'));
+        Storage::disk('public')->assertMissing('uploads/atual.mp4');
+    }
+
+    public function test_hero_video_rejects_non_video_files(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->userWithRole('editor', 'editor-invalido@salao.com'))
+            ->put('/admin/site-settings', [
+                'hero_video_file' => UploadedFile::fake()->create('notas.txt', 4, 'text/plain'),
+            ])
+            ->assertSessionHasErrors('hero_video_file');
+
+        $this->assertNull(SiteSetting::where('key', 'hero_video')->first());
+    }
+
+    public function test_site_api_exposes_hero_settings_including_video(): void
+    {
+        SiteSetting::create(['key' => 'hero_title', 'value' => 'Título do banco']);
+        SiteSetting::create(['key' => 'hero_lead', 'value' => 'Lead do banco']);
+        SiteSetting::create(['key' => 'hero_video', 'value' => 'uploads/hero-banco.mp4']);
+
+        $this->getJson('/api/v1/site')
+            ->assertOk()
+            ->assertJsonFragment(['key' => 'hero_title', 'value' => 'Título do banco'])
+            ->assertJsonFragment(['key' => 'hero_lead', 'value' => 'Lead do banco'])
+            ->assertJsonFragment(['key' => 'hero_video', 'value' => 'uploads/hero-banco.mp4']);
     }
 }

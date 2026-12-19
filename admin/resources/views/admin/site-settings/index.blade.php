@@ -46,10 +46,65 @@
         color: var(--muted-foreground);
     }
 
+    /* Vídeo atual do hero: miniatura + ações */
+    .hero-video-current {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+        margin-bottom: 0.875rem;
+        padding: 0.625rem;
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        background: var(--muted);
+    }
+
+    .hero-video-current video {
+        width: 9.5rem;
+        flex-shrink: 0;
+        border-radius: 0.375rem;
+        background: var(--foreground);
+    }
+
+    .hero-video-current-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .hero-video-current-name {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--foreground);
+        overflow-wrap: anywhere;
+    }
+
+    .hero-video-current-note {
+        margin-top: 0.125rem;
+        font-size: 0.8125rem;
+        color: var(--muted-foreground);
+    }
+
+    .settings-remove-check {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+        font-size: 0.875rem;
+        color: var(--muted-foreground);
+    }
+
     @media (max-width: 640px) {
         .settings-savebar .btn {
             width: 100%;
             justify-content: center;
+        }
+
+        .hero-video-current {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .hero-video-current video {
+            width: 100%;
         }
     }
 </style>
@@ -61,7 +116,7 @@
     <p class="settings-description">Textos do topo da página inicial e formas de contato do site.</p>
 </div>
 
-<form id="site-settings-form" class="settings-page" action="{{ route('admin.site-settings.update') }}" method="POST">
+<form id="site-settings-form" class="settings-page" action="{{ route('admin.site-settings.update') }}" method="POST" enctype="multipart/form-data">
     @csrf
 
     {{-- Topo do site (Hero) --}}
@@ -101,6 +156,46 @@
                 >{{ old('hero_lead', $fields['hero_lead']) }}</textarea>
                 <p class="form-hint" id="hero_lead-hint">Vem logo abaixo do título, em texto menor.</p>
                 @error('hero_lead')
+                    <p class="form-error">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <span class="form-label" id="hero_video-label">Vídeo do hero</span>
+
+                @if($heroVideoUrl)
+                    <div class="hero-video-current">
+                        <video src="{{ $heroVideoUrl }}" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video>
+                        <div class="hero-video-current-info">
+                            <p class="hero-video-current-name">{{ basename($heroVideoPath) }}</p>
+                            <p class="hero-video-current-note">É este vídeo que toca no topo do site hoje.</p>
+                            <div class="settings-remove-check">
+                                <input type="checkbox" name="hero_video_remove" id="hero_video_remove" value="1">
+                                <label for="hero_video_remove">Remover vídeo (o hero volta ao vídeo padrão)</label>
+                            </div>
+                        </div>
+                    </div>
+                @else
+                    <p class="form-hint" style="margin-bottom: 0.625rem;">Sem vídeo enviado — o hero usa o vídeo padrão do site.</p>
+                @endif
+
+                <div class="upload-dropzone" data-upload-dropzone>
+                    <input
+                        type="file"
+                        name="hero_video_file"
+                        id="hero_video_file"
+                        class="upload-input @error('hero_video_file') is-invalid @enderror"
+                        accept="video/mp4,video/webm"
+                        aria-describedby="hero_video-hint"
+                    >
+                    <label for="hero_video_file" class="upload-dropzone-area">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0-4 4m4-4 4 4"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                        <span class="upload-title">Arraste o vídeo ou clique para enviar</span>
+                        <span class="upload-hint" data-upload-filename data-default="Nenhum arquivo escolhido">Nenhum arquivo escolhido</span>
+                    </label>
+                </div>
+                <p class="form-hint" id="hero_video-hint">MP4 ou WebM · até 100 MB · enviar um novo substitui o vídeo atual.</p>
+                @error('hero_video_file')
                     <p class="form-error">{{ $message }}</p>
                 @enderror
             </div>
@@ -192,6 +287,10 @@
             hasChanges = true;
         });
 
+        form.addEventListener('change', function () {
+            hasChanges = true;
+        });
+
         form.addEventListener('submit', function () {
             hasChanges = false;
             submitButton.disabled = true;
@@ -205,6 +304,73 @@
             event.preventDefault();
             event.returnValue = '';
         });
+
+        // Dropzone do vídeo do hero (mesmo padrão dos uploads T139):
+        // arrastar ou clicar, com validação de tipo no drop.
+        var dropzone = form.querySelector('[data-upload-dropzone]');
+
+        if (dropzone) {
+            var input = dropzone.querySelector('input[type="file"]');
+            var filename = dropzone.querySelector('[data-upload-filename]');
+
+            function accepts(file) {
+                var accept = (input.getAttribute('accept') || '')
+                    .split(',')
+                    .map(function (token) { return token.trim(); })
+                    .filter(Boolean);
+
+                if (!accept.length) {
+                    return true;
+                }
+
+                return accept.some(function (token) {
+                    return token.endsWith('/*')
+                        ? file.type.startsWith(token.slice(0, -1))
+                        : file.type === token;
+                });
+            }
+
+            function syncFilename() {
+                if (!filename) {
+                    return;
+                }
+                filename.textContent = input.files && input.files.length
+                    ? input.files[0].name
+                    : filename.dataset.default;
+            }
+
+            if (input) {
+                input.addEventListener('change', syncFilename);
+
+                ['dragenter', 'dragover'].forEach(function (eventName) {
+                    dropzone.addEventListener(eventName, function (event) {
+                        event.preventDefault();
+                        dropzone.classList.add('is-dragover');
+                    });
+                });
+
+                ['dragleave', 'drop'].forEach(function (eventName) {
+                    dropzone.addEventListener(eventName, function (event) {
+                        event.preventDefault();
+                        dropzone.classList.remove('is-dragover');
+                    });
+                });
+
+                dropzone.addEventListener('drop', function (event) {
+                    var files = Array.from(event.dataTransfer.files || []).filter(accepts);
+                    if (!files.length) {
+                        return;
+                    }
+                    var transfer = new DataTransfer();
+                    files.forEach(function (file) { transfer.items.add(file); });
+                    input.files = transfer.files;
+                    syncFilename();
+                    hasChanges = true;
+                });
+
+                syncFilename();
+            }
+        }
     });
 </script>
 @endpush

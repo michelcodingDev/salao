@@ -134,7 +134,7 @@ export default function SiteProvider({ children }) {
       setContact(
         Object.fromEntries(
           lista("site_settings")
-            .filter((s) => ["whatsapp_number", "whatsapp_message", "email", "hero_title", "hero_lead", "hero_video_type", "hero_video_src", "hero_video_cover"].includes(s.key))
+            .filter((s) => ["whatsapp_number", "whatsapp_message", "email", "hero_title", "hero_lead", "hero_video"].includes(s.key))
             .map((s) => [s.key, s.value])
         )
       );

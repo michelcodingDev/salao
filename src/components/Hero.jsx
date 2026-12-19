@@ -4,10 +4,10 @@ import { useSite } from "../lib/SiteContext";
 export default function Hero() {
   const { contact, status } = useSite();
   const heroTitle = contact.hero_title || "A festa perfeita";
-  // Configurações do vídeo do hero vindo das Configurações do Site (key/value)
-  const heroVideoType = contact.hero_video_type; // 'youtube' | 'vimeo' | 'self'
-  const heroVideoSrc = contact.hero_video_src; // URL do YouTube/Vimeo ou caminho do arquivo
-  const heroVideoCover = contact.hero_video_cover; // URL da capa/miniatura
+  // Vídeo do hero cadastrado no admin (Configurações do Site): a chave
+  // `hero_video` guarda o caminho no storage público (ex.: uploads/x.mp4).
+  // Sem envio, o hero mantém o vídeo padrão do site.
+  const heroVideoSrc = contact.hero_video ? `/storage/${contact.hero_video}` : null;
   const heroLead = contact.hero_lead || "Salão com jogos de mesas, buffet de frituras, hotdogs feitos na hora, serviço de garçom, piscina, cama elástica e pipoca com algodão doce. Tudo pronto para a sua festa de até 60 convidados.";
   const videoRef = useRef(null);
   const [soundOn, setSoundOn] = useState(false);
@@ -83,7 +83,7 @@ export default function Hero() {
             ref={setVideoRef}
             className="hero-video"
             src={heroVideoSrc || "./videos/hero.mp4"}
-            poster={heroVideoCover || "./images/hero-poster.jpg"}
+            poster="./images/hero-poster.jpg"
             autoPlay
             muted
             loop
