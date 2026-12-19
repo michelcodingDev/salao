@@ -35,6 +35,7 @@ class EditorContentMenusTest extends TestCase
         $response = $this->actingAs($this->editor)->get('/dashboard');
 
         $response->assertOk();
+        $response->assertSee('/images/logo-vila-renata.webp');
         $response->assertSee('Recursos');
 
         foreach (['Atrações', 'Cardápio', 'Galeria', 'Planos', 'Depoimentos', 'FAQs', 'Configurações do Site', 'Vídeos'] as $title) {

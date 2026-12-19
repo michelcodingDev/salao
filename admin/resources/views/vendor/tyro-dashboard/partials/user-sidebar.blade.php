@@ -3,7 +3,7 @@
         <a href="{{ route($dashboardRoute::name('index')) }}" class="sidebar-logo">
             @php
                 $sidebarLogo = config('tyro-dashboard.branding.sidebar_logo');
-                $sidebarLogoSrc = $sidebarLogo && !str_starts_with($sidebarLogo, 'http://') && !str_starts_with($sidebarLogo, 'https://')
+                $sidebarLogoSrc = $sidebarLogo && !str_starts_with($sidebarLogo, 'http://') && !str_starts_with($sidebarLogo, 'https://') && !str_starts_with($sidebarLogo, '/')
                     ? \Illuminate\Support\Facades\Storage::url($sidebarLogo)
                     : $sidebarLogo;
             @endphp

@@ -94,6 +94,8 @@
 80. ✅ Login com logo Espaço Vila Renata e cor de fundo combinando com a logo — Tarefa 129
 81. ✅ Opção de mostrar senha no login (toggle mostrar/ocultar) — Tarefa 130
 82. ✅ Traduzir mensagens de erro de autenticação para PT-BR ("These credentials do not match our records." etc.) — Tarefa 131
+83. ✅ Logo Espaço Vila Renata no painel admin (sidebar) — Tarefa 132
+84. ⬜ Redirect pós-login para `/dashboard` (hoje cai na welcome em `/`) — Tarefa 133
 
 ## Histórico de Tarefas
 
@@ -940,6 +942,12 @@
 - **Diagnóstico:** a mensagem vinha da chave `auth.failed` do framework em inglês (o `LoginController` do pacote usa `__('auth.failed')`); o `admin` não tinha pasta `lang/` e o `APP_LOCALE` era `en`. O pacote ainda tem defaults configuráveis em inglês (captcha, OTP, login social) e strings fixas no vendor para fluxos desativados por padrão (magic links, social, OTP e 2FA desligados via env).
 - **Implementado:** branch `feature/traduzir-erros-auth`; criados `admin/lang/pt_BR/auth.php`, `passwords.php` e `validation.php` completos e traduzidos (paridade de chaves com os arquivos `en` do framework; atributos amigáveis como e-mail/senha/confirmação de senha); `APP_LOCALE=pt_BR` no `.env.example` (versionado) e no `.env` local, com cache de config renovado (`app.locale = pt_BR`); defaults traduzidos em `config/tyro-login.php` (captcha, OTP, `social.messages.*`) e nova chave `suspension.message` em português. Strings fixas do vendor em fluxos desativados não foram editadas (vendor não é versionado) — se algum deles for ativado, publicar o override na ocasião.
 - **Validação:** `AuthErrorMessagesPtBrTest` → ✅ 5 testes / 10 assertions (traduções + paridade de chaves); Pint ✅; login real com senha errada via HTTP exibe “Essas credenciais não correspondem aos nossos registros.” no alerta e no campo, sem a versão em inglês. **Produção:** subir `lang/pt_BR/` + `config/tyro-login.php`, atualizar `APP_LOCALE=pt_BR` no `.env` do servidor e renovar o cache (`php artisan config:clear && php artisan config:cache`).
+
+### Tarefa 132 — Logo Espaço Vila Renata no painel admin
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "só faltou a logo no admim" e "na página de login também" (a do login já tinha entrado na Tarefa 129).
+- **Implementado:** branch `feature/logo-no-admin`; branding do `tyro-dashboard` com `app_name` "Espaço Vila Renata", `logo`/`favicon`/`sidebar_logo` em `/images/logo-vila-renata.webp` (mesmo arquivo do login, em `admin/public/images/`) e `sidebar_logo_shape = rectangle` (logo larga com `object-fit: contain`, sem o corte circular) em `config/tyro-dashboard.php` + `TYRO_DASHBOARD_*` no `.env.example`; nos overrides `admin-sidebar`/`user-sidebar`, caminhos absolutos (`/...`) são usados direto, sem `Storage::url()` (que montaria `/storage/...`).
+- **Validação:** Pint ✅; `config:cache`/`view:cache` ✅ (`config:show` confere sidebar_logo e shape); `EditorContentMenusTest` → ✅ 2 testes / 24 assertions (inclui assert da logo na sidebar do editor); `GET /login` reconfere o `<img>` da logo. O E2E HTTP autenticado via curl esbarrou em redirect para `/login` (sessão/lockout das tentativas), substituído pelo teste feature com `actingAs` na mesma rota/layout. **Achado:** o redirect pós-login padrão do pacote cai na welcome (`/`), não no painel — registrado como Tarefa 133. **Produção:** subir config + os dois sidebars e renovar os caches.
 
 ---
 
