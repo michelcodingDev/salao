@@ -15,6 +15,16 @@ class AdminLoginRedirectTest extends TestCase
         $this->assertSame('/dashboard', config('tyro-login.redirects.after_login'));
     }
 
+    public function test_login_page_renders_logo_for_both_themes(): void
+    {
+        $response = $this->get('/login');
+
+        $response->assertOk();
+        $response->assertSee('class="logo-light"', false);
+        $response->assertSee('class="logo-dark"', false);
+        $response->assertSee('/images/logo-vila-renata.webp');
+    }
+
     public function test_successful_login_redirects_to_dashboard(): void
     {
         $user = User::factory()->create([

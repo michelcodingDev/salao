@@ -252,7 +252,7 @@ return [
 
         // Dark mode logo URL (falls back to the light logo when not set)
         // Example: 'https://yourapp.com/logo-dark.svg' or '/images/logo-dark.png'
-        'logo_dark' => env('TYRO_LOGIN_LOGO_DARK', null),
+        'logo_dark' => env('TYRO_LOGIN_LOGO_DARK', '/images/logo-vila-renata.webp'),
 
         // Logo height for proper display scaling
         // Accepts any valid CSS height value (px, rem, etc.)

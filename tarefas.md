@@ -96,6 +96,7 @@
 82. ✅ Traduzir mensagens de erro de autenticação para PT-BR ("These credentials do not match our records." etc.) — Tarefa 131
 83. ✅ Logo Espaço Vila Renata no painel admin (sidebar) — Tarefa 132
 84. ✅ Redirect pós-login para `/dashboard` (hoje cai na welcome em `/`) — Tarefa 133
+85. ✅ Corrigir logo invisível no login em tema escuro (logo_dark) — Tarefa 134
 
 ## Histórico de Tarefas
 
@@ -955,6 +956,13 @@
 - **Diagnóstico:** `redirects.after_login` tinha default `/` em `config/tyro-login.php` (a welcome de `routes/web.php`, sem sidebar); todos os fluxos de conclusão de login do pacote (senha, OTP, passkey, 2FA, social e reset com login automático) lêem essa única chave.
 - **Implementado:** branch `feature/redirect-pos-login-dashboard`; default de `after_login` alterado para `/dashboard` em `config/tyro-login.php` + `TYRO_LOGIN_REDIRECT_AFTER_LOGIN=/dashboard` no `.env.example`; teste `AdminLoginRedirectTest`.
 - **Validação:** Pint ✅; cache de config renovado (`config:show tyro-login.redirects.after_login` → `/dashboard`); `AdminLoginRedirectTest` → ✅ 2 testes / 7 assertions — a 1ª rodada falhou com 419 (o pacote não usa o bypass de CSRF padrão dos testes), ajustada para o fluxo real (`GET /login` + `_token` da sessão) e aprovada na 2ª. **Produção:** subir `config/tyro-login.php` (o default resolve se a env não estiver setada no servidor) e renovar o cache de config.
+
+### Tarefa 134 — Logo visível no login em tema escuro
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "http://localhost:8000/login cadê a logo? em cima do texto? Acesse sua conta?"
+- **Diagnóstico:** o `<img>` da logo estava no HTML, mas invisível para quem está em tema escuro: o CSS do pacote tem `html.dark .logo-light { display: none }` e só exibe `.logo-dark` no escuro — e a Tarefa 129 configurou apenas a logo do tema claro. O tema vem do `localStorage`/preferência do sistema, definido no layout de auth.
+- **Implementado:** branch `feature/corrigir-logo-login-tema-escuro`; `branding.logo_dark` com o mesmo default `/images/logo-vila-renata.webp` em `config/tyro-login.php` + `TYRO_LOGIN_LOGO_DARK` no `.env.example` (cores vibrantes legíveis nos dois temas); teste passou a cobrir as duas variantes no `/login`.
+- **Validação:** Pint ✅; cache de config renovado (`logo_dark` conferido via `config:show`); `AdminLoginRedirectTest` → ✅ 3 testes / 11 assertions; `GET /login` servido contém `<img class="logo-light">` e `<img class="logo-dark">` com o mesmo `src`. **Produção:** subir a config (e a env) junto do lote T129–T133 e renovar o cache; no navegador, Ctrl+F5 se a página antiga estiver em cache.
 
 ---
 
