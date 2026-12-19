@@ -90,7 +90,7 @@
 76. ✅ Usuário de conteúdo vendo só o menu Recursos (editor) — Tarefa 125
 77. ✅ Informar a senha do editor e registrá-la no README — Tarefa 126
 78. ✅ Garantir usuário que só vê os menus necessários para alimentar o site (editor) — Tarefa 127
-79. ⬜ Corrigir o erro do MCP `laravel-boost` — Tarefa 128
+79. ✅ Corrigir o erro do MCP `laravel-boost` — Tarefa 128
 80. ⬜ Login com logo Espaço Vila Renata e cor de fundo combinando com a logo — Tarefa 129
 81. ⬜ Opção de mostrar senha no login (toggle mostrar/ocultar) — Tarefa 130
 82. ⬜ Traduzir mensagens de erro de autenticação para PT-BR ("These credentials do not match our records." etc.) — Tarefa 131
@@ -914,6 +914,13 @@
 - **Diagnóstico:** o mecanismo já existia desde a Tarefa 125 (papel `editor` sem os papéis admin da sidebar; `user-sidebar` com Menu/Mídia sob `@if(false)` e Recursos filtrado por papel), mas sem teste automatizado cobrindo o comportamento.
 - **Implementado:** branch `feature/usuario-so-menus-conteudo`; teste `admin/tests/Feature/EditorContentMenusTest.php` (papel editor liberado nos 8 recursos de conteúdo; como editor, `/dashboard` mostra só a seção Recursos — Atrações, Cardápio, Galeria, Planos, Depoimentos, FAQs, Configurações do Site, Vídeos — sem Biblioteca de Mídia, Meu Perfil e Link de Convite). Nenhuma mudança de comportamento foi necessária.
 - **Validação:** `php artisan test --compact --filter=EditorContentMenusTest` → ✅ 2 testes / 23 assertions (133s); Pint aplicado no teste. Usuário: `editor@salao.com` (senha no README, Tarefa 126).
+
+### Tarefa 128 — Corrigir o erro do MCP `laravel-boost`
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "próxima tarefa é corrigir o MCP que está aparecendo 'laravel-boost = erro'".
+- **Diagnóstico:** `opencode mcp list` → `✗ laravel-boost failed: Request timed out` (log `2026-12-19T14:20:45Z`), apesar de connects `tools=9` mais cedo no mesmo dia — falha intermitente de boot frio. As configs já estavam em V2 com timeouts de 120s (Tarefa 120), insuficientes para o boot frio do PHP neste PC; probe direto `initialize` no `php artisan boost:mcp` respondeu normalmente. Sem cache de configuração, `php artisan --version` levou 22,5s aquecido (122s a frio na T120).
+- **Implementado:** branch `feature/corrigir-mcp-boost-t128`; `startup`/`catalog` de 120000 → 300000 ms em `admin/opencode.json` (versionado) e no `opencode.json` da raiz (local/gitignored); `php artisan config:cache` local (artefato gitignored em `bootstrap/cache/`) — boot do Artisan caiu de 22,5s para 2,2s.
+- **Validação:** `opencode mcp list` → `✓ laravel-boost connected`; chamada real `database-connections` via MCP respondeu (default `mysql`) e o catálogo da sessão passou a listar as 9 ferramentas do Boost. Se o `/mcps` ainda mostrar erro na tela, reconectar o servidor por lá ou reabrir a sessão.
 
 ---
 

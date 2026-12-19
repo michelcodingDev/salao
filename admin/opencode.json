@@ -2,8 +2,8 @@
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
     "timeout": {
-      "startup": 120000,
-      "catalog": 120000,
+      "startup": 300000,
+      "catalog": 300000,
       "execution": 600000
     },
     "servers": {
@@ -13,8 +13,8 @@
         "cwd": ".",
         "protocol": "legacy",
         "timeout": {
-          "startup": 120000,
-          "catalog": 120000,
+          "startup": 300000,
+          "catalog": 300000,
           "execution": 600000
         }
       }
