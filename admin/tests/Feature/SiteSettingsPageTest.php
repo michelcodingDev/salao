@@ -113,6 +113,17 @@ class SiteSettingsPageTest extends TestCase
             ->assertSee('Sem vídeo enviado');
     }
 
+    public function test_pages_carry_the_button_loading_spinner(): void
+    {
+        // Regressão: todo botão "Salvando…" precisa do spinner (.btn.loading),
+        // CSS publicado + classe aplicada pelo JS no submit.
+        $this->actingAs($this->userWithRole('editor', 'editor-loading@salao.com'))
+            ->get('/admin/site-settings')
+            ->assertOk()
+            ->assertSee('.btn.loading::after', false)
+            ->assertSee("classList.add('loading')", false);
+    }
+
     public function test_form_spofs_the_put_method_like_a_browser_does(): void
     {
         // Regressão do 405: sem o @method('PUT') o formulário envia POST puro

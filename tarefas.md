@@ -113,6 +113,7 @@
 99. ✅ Capura automática de capa no model Video — Tarefa 148
 100. ✅ Configurações do Site em página única + link da sidebar + redirect da URL legada — Tarefa 149
 101. ✅ Upload de vídeo do hero (arrastar/clique) em Configurações do Site + React buscando o vídeo do banco — Tarefa 150
+102. ✅ Spinner de loading em todos os botões "Salvando…" — Tarefa 151
 
 ## Histórico de Tarefas
 
@@ -1046,6 +1047,12 @@
 - **Validação:** Pint ✅; `php -l` ✅; `view:cache` ✅; `SiteSettingsPageTest` → ✅ 14 testes / 53 assertions (dropzone na página; upload grava arquivo + chave; upload novo apaga o anterior; checkbox de remoção apaga arquivo e chave; `txt` no campo de vídeo → erro; PUT parcial não apaga os demais; API expõe as chaves do hero); suíte completa → ✅ 41 testes / 179 assertions; `npm run build` ✅ (49 módulos); **banco real restaurado e conferido byte a byte** após teste real ter apagado os valores antes do guard (users 2, packages 3, videos 3, gallery 9, settings com os 5 valores originais); HTTP real como editor: página 200 com dropzone, upload real do `hero.mp4` (4.118.562 bytes, idêntico no storage) servido em `/storage/uploads/...` como `200 video/mp4`, API devolvendo `hero_video`, remoção apagando o arquivo; URL legada `dashboard/resources/site_settings` → `302 /admin/site-settings`.
 - **Correção pós-merge (405):** o formulário via `method="POST"` sem `@method('PUT')` — o navegador enviava POST puro e a rota (GET/PUT) devolvia `MethodNotAllowedHttpException` ao clicar em "Salvar alterações" (testes e cURL não pegaram porque enviavam `_method=PUT` explícito). Corrigido com `@method('PUT')` no form + 2 regressões (campo oculto `name="_method" value="PUT"` no HTML servido; POST estilo navegador com spoof salvando). HTTP real: form com `_method=PUT` → `302` de sucesso; suíte → ✅ 43 testes / 184 assertions; banco conferido intacto.
 - **Refinamento (pedido do cliente):** "em vez de 'Remover vídeo…' com checkbox coloque um botão 'deletar' em vermelho que fica melhor" — checkbox substituído por botão **Deletar vídeo** vermelho (`btn btn-destructive btn-sm` do design system do Tyro, ícone de lixeira e `confirm()` como nos demais excludes do painel; submit nomeado `hero_video_remove=1`, então o "Salvar alterações" continua intacto); mensagens de sucesso diferenciadas ("Alterações salvas. Vídeo do hero atualizado." / "…removido."). Validação: `SiteSettingsPageTest` → ✅ 17 testes / 65 assertions (inclui "botão em vez de checkbox" na página e as duas mensagens); suíte → ✅ 44 testes / 191 assertions; Pint ✅; HTTP real: página do editor 200 com o botão + dropzone, vídeo enviado pelo próprio cliente servido em `/storage/...` (`200 video/mp4`) e resolvido **pelo proxy `/storage` do Vite em dev** (`5173` → `200`), API devolvendo `hero_video`. Obs. de ambiente: o 504 "Outdated Request" no `5173` foi o dev server prendendo após a mudança do `vite.config.js` (proxy) — reiniciado com `npm.cmd run dev` (PowerShell bloqueia `npm.ps1` pela execution policy).
+
+### Tarefa 151 — Spinner de loading em todos os botões "Salvando…"
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "em todos os botões 'salvando...' coloque um loading".
+- **Implementado:** CSS `.btn.loading` + `.btn.loading::after` (spinner circular usando o keyframe `spin` que já existia no `partials/styles.blade.php` publicado; respeita `prefers-reduced-motion` desligando a animação) — mesmo padrão visual do "Enviando..." do login (`tyro-login`). O JS dos formulários de criar/editar dos recursos Tyro (T143) **já** aplicava a classe `loading` no submit, então o spinner passou a aparecer nelas automaticamente; o JS das Configurações do Site também passou a aplicar a classe (antes só trocava o texto). Botões das páginas legadas `admin/videos` não foram tocados: são órfãs (nenhum link no painel aponta para `admin.videos.*`; usam Tailwind CDN) e o CRUD de Vídeos em uso é o recurso Tyro.
+- **Validação:** `SiteSettingsPageTest` → ✅ 18 testes / 68 assertions (nova regressão: a página servida contém `.btn.loading::after` e `classList.add('loading')`); suíte completa → ✅ 45 testes / 194 assertions; `view:clear` ✅.
 
 ---
 

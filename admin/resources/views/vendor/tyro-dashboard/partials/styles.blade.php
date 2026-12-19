@@ -3313,4 +3313,32 @@
     .feature-repeater-row .form-input {
         flex: 1;
     }
+
+    /* Loading em botões de submit ("Salvando…") — mesmo padrão visual do
+       "Enviando..." do login. O keyframe `spin` já existe acima (.spinner).
+       `.btn` é inline-flex com gap, então o espaçamento vem do gap. */
+    .btn.loading {
+        position: relative;
+        opacity: 0.8;
+        cursor: wait;
+    }
+
+    .btn.loading::after {
+        content: '';
+        display: inline-block;
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid transparent;
+        border-top-color: currentColor;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        vertical-align: middle;
+        flex-shrink: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .btn.loading::after {
+            animation: none;
+        }
+    }
 </style>

@@ -297,6 +297,8 @@
             hasChanges = false;
             submitButton.disabled = true;
             submitButton.textContent = 'Salvando…';
+            // Spinner via CSS (.btn.loading::after) — mesmo padrão do login.
+            submitButton.classList.add('loading');
         });
 
         window.addEventListener('beforeunload', function (event) {
