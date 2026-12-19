@@ -97,7 +97,8 @@
                     @endphp
                     @foreach($config['fields'] as $key => $field)
                     @if(!($field['hide_in_index'] ?? false))
-                    <th class="sortable" data-col="{{ $key }}" data-sort="{{ $key }}" style="cursor: pointer; user-select: none;">
+                    @if($field['sortable'] ?? false)
+                    <th class="sortable" data-col="{{ $key }}" data-sort="{{ $key }}" tabindex="0" role="button" aria-label="Ordenar por {{ $field['label'] }}" style="cursor: pointer; user-select: none;">
                         {{ $field['label'] }}
                         @if($sort === $key)
                             <span class="sort-arrow {{ $sortDirection === 'asc' ? 'asc' : 'desc' }}"> {{ $sortDirection === 'asc' ? '▲' : '▼' }}</span>
@@ -105,6 +106,9 @@
                             <span class="sort-arrow" style="opacity: 0.3;">▼</span>
                         @endif
                     </th>
+                    @else
+                    <th data-col="{{ $key }}">{{ $field['label'] }}</th>
+                    @endif
                     @endif
                     @endforeach
                     <th style="text-align: right;">Ações</th>
@@ -116,9 +120,24 @@
                     @foreach($config['fields'] as $key => $field)
                     @if(!($field['hide_in_index'] ?? false))
                     <td data-col="{{ $key }}">
-                        @if($field['type'] === 'file')
+                        @if($field['type'] === 'file' || in_array($key, ['cover', 'image', 'photo', 'avatar', 'thumbnail'], true))
                         @if($item->$key)
+                        @php
+                            $rawPath = (string) parse_url((string) $item->$key, PHP_URL_PATH);
+                            $thumbPath = ltrim(preg_replace('#^\./#', '', $rawPath), '/');
+                            $thumbExt = strtolower(pathinfo($thumbPath, PATHINFO_EXTENSION));
+                            $thumbSrc = null;
+                            if (in_array($thumbExt, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'avif'], true)) {
+                                $thumbSrc = str_starts_with((string) $item->$key, 'http')
+                                    ? $item->$key
+                                    : (file_exists(public_path($thumbPath)) ? asset($thumbPath) : Storage::url($thumbPath));
+                            }
+                        @endphp
+                        @if($thumbSrc)
+                        <a href="{{ $thumbSrc }}" target="_blank" onclick="event.stopPropagation()" title="Ver imagem"><img class="resource-thumb" src="{{ $thumbSrc }}" alt="{{ $item->title ?? $item->name ?? $item->label ?? '' }}" loading="lazy"></a>
+                        @else
                         <a href="{{ Storage::url($item->$key) }}" target="_blank" style="color: var(--primary); text-decoration: none;" onclick="event.stopPropagation()">Ver</a>
+                        @endif
                         @else
                         -
                         @endif
@@ -147,29 +166,25 @@
                     @endif
                     @endforeach
                     <td style="text-align: right;" onclick="event.stopPropagation()">
-                        <div class="table-actions" style="justify-content: flex-end; display: flex; gap: 4px;">
-                            <a href="{{ route($dashboardRoute::name('resources.show'), [$resource, $item->id]) }}" class="btn btn-icon btn-ghost text-blue-600 hover:text-blue-700" title="Visualizar" aria-label="Visualizar">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        <div class="actions-dropdown">
+                            <button type="button" class="btn btn-icon btn-ghost actions-dropdown-toggle" title="Ações" aria-label="Ações" aria-haspopup="menu" aria-expanded="false">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="5" r="1.8" />
+                                    <circle cx="12" cy="12" r="1.8" />
+                                    <circle cx="12" cy="19" r="1.8" />
                                 </svg>
-                            </a>
-                            @if(!($isReadonly ?? false))
-                            <a href="{{ route($dashboardRoute::name('resources.edit'), [$resource, $item->id]) }}" class="btn btn-icon btn-ghost text-blue-600 hover:text-blue-700" title="Editar" aria-label="Editar">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                </svg>
-                            </a>
-                            <form action="{{ route($dashboardRoute::name('resources.destroy'), [$resource, $item->id]) }}" method="POST" style="display: inline;" id="delete-resource-item-form-{{ $item->id }}">
-                                @csrf
-                                @method('DELETE')
-                                <button type="button" class="btn btn-icon btn-ghost text-red-600 hover:text-red-700" title="Excluir" aria-label="Excluir" onclick="event.preventDefault(); if(confirm('Tem certeza que deseja excluir este item?')) document.getElementById('delete-resource-item-form-{{ $item->id }}').submit();">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                </button>
-                            </form>
-                            @endif
+                            </button>
+                            <div class="actions-dropdown-menu" role="menu">
+                                <a role="menuitem" href="{{ route($dashboardRoute::name('resources.show'), [$resource, $item->id]) }}" class="actions-dropdown-item">Visualizar</a>
+                                @if(!($isReadonly ?? false))
+                                <a role="menuitem" href="{{ route($dashboardRoute::name('resources.edit'), [$resource, $item->id]) }}" class="actions-dropdown-item">Editar</a>
+                                <form action="{{ route($dashboardRoute::name('resources.destroy'), [$resource, $item->id]) }}" method="POST" style="display: inline;" id="delete-resource-item-form-{{ $item->id }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button role="menuitem" type="button" class="actions-dropdown-item actions-dropdown-danger" onclick="event.preventDefault(); if(confirm('Tem certeza que deseja excluir este item?')) document.getElementById('delete-resource-item-form-{{ $item->id }}').submit();">Excluir</button>
+                                </form>
+                                @endif
+                            </div>
                         </div>
                     </td>
                 </tr>
@@ -292,6 +307,55 @@
 
         // Initial load
         loadState();
+
+        // Actions dropdown (T138): one menu per row instead of three buttons
+        function closeActionsDropdowns() {
+            document.querySelectorAll('.actions-dropdown.open').forEach(function (el) {
+                el.classList.remove('open');
+                el.querySelector('.actions-dropdown-toggle')?.setAttribute('aria-expanded', 'false');
+            });
+        }
+
+        document.querySelectorAll('.actions-dropdown-toggle').forEach(function (toggle) {
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const dropdown = toggle.closest('.actions-dropdown');
+                const isOpen = dropdown.classList.contains('open');
+                closeActionsDropdowns();
+                if (!isOpen) {
+                    dropdown.classList.add('open');
+                    toggle.setAttribute('aria-expanded', 'true');
+                }
+            });
+        });
+
+        document.addEventListener('click', closeActionsDropdowns);
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeActionsDropdowns();
+            }
+        });
+
+        // Native Tyro sorting: sortable headers reload with sort_by/sort_dir
+        document.querySelectorAll('th.sortable[data-sort]').forEach(function (th) {
+            function toggleSort() {
+                const key = th.dataset.sort;
+                const params = new URLSearchParams(window.location.search);
+                const currentSort = '{{ $sort ?? '' }}';
+                const currentDirection = '{{ $sortDirection ?? 'desc' }}';
+                params.set('sort_by', key);
+                params.set('sort_dir', currentSort === key && currentDirection === 'asc' ? 'desc' : 'asc');
+                window.location.search = params.toString();
+            }
+
+            th.addEventListener('click', toggleSort);
+            th.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleSort();
+                }
+            });
+        });
 
         // Highlight sorted column and update sort arrows
         @if($sort)

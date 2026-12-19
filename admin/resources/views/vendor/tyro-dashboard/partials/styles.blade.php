@@ -3078,4 +3078,95 @@
             }
         }
     }
+
+    /* Resource tables (T138): cleaner rows, thumbnails and actions dropdown */
+    .table-container .table thead th {
+        background: var(--muted);
+        color: var(--muted-foreground);
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .table-container .table tbody tr {
+        transition: background-color 0.15s ease;
+    }
+
+    .table-container .table tbody tr:hover {
+        background: var(--muted);
+    }
+
+    .table-container .table td {
+        vertical-align: middle;
+    }
+
+    .resource-thumb {
+        display: block;
+        width: 64px;
+        height: 48px;
+        object-fit: cover;
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px color-mix(in srgb, var(--foreground) 12%, transparent);
+    }
+
+    .actions-dropdown {
+        position: relative;
+        display: inline-block;
+        text-align: left;
+    }
+
+    .actions-dropdown-menu {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        z-index: 40;
+        min-width: 9.5rem;
+        padding: 0.35rem;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 0.625rem;
+        box-shadow: 0 10px 24px color-mix(in srgb, var(--foreground) 18%, transparent);
+    }
+
+    .actions-dropdown.open .actions-dropdown-menu {
+        display: block;
+    }
+
+    .actions-dropdown-item {
+        display: flex;
+        width: 100%;
+        padding: 0.5rem 0.65rem;
+        border: 0;
+        border-radius: 0.4rem;
+        background: none;
+        color: var(--foreground);
+        font: inherit;
+        font-size: 0.9rem;
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .actions-dropdown-item:hover,
+    .actions-dropdown-item:focus-visible {
+        background: var(--muted);
+    }
+
+    .actions-dropdown-danger {
+        color: var(--destructive);
+    }
+
+    .actions-dropdown-toggle:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .table-container .table tbody tr {
+            transition: none;
+        }
+    }
 </style>

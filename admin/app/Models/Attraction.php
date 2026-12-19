@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Traits\InvalidatesApiCache;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Attraction extends Model
 {
