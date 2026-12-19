@@ -85,6 +85,8 @@
 71. ✅ Corrigir o erro do MCP `laravel-boost` ("failed: Request timed out") — Tarefa 120
 72. ✅ Colocar o site em produção — Tarefa 121 (site + admin na raiz de `espacovilarenata.42web.io` verificados ao vivo)
 73. ✅ Criar usuário administrador com acesso total aos menus do painel — Tarefa 122
+74. ✅ Corrigir `Route [admin.videos.index] not defined` e proteger o CRUD de vídeos com autenticação — Tarefa 123
+75. ⬜ Traduzir a página de login do admin para português — Tarefa 124
 
 ## Histórico de Tarefas
 
@@ -871,6 +873,13 @@
 - **Diagnóstico:** o único usuário (`editor@salao.com`) tem só o papel `editor` e a tabela `privileges` está vazia. Os CRUDs de conteúdo liberam por slug de papel (`admin`/`manager`/`editor` em `config/tyro-dashboard.php`), mas a sidebar de admin, os recursos de mídia/upload e as gestões de usuários/papéis exigem papel em `admin_roles` (`admin`/`super-admin`) — o editor fica de fora de tudo isso.
 - **Implementado:** branch `feature/criar-usuario-admin-total`; criação de usuário com papéis `admin` + `super-admin` (slug `admin` está em todos os CRUDs e nos `admin_roles`), privileges do seeder do Tyro + wildcard `*` vinculados; mesmo usuário via SQL idempotente (`admin/criar-usuario-admin.sql`, local/gitignored) para o phpMyAdmin da hospedagem; credenciais atualizadas em `.env.example` e no README.
 - **Validação:** hash da senha confere; `tyroRoleSlugs()` = `admin,super-admin`; simulação da decisão exata do `ResourceController::hasAccess()` (slugs do usuário × `roles` de cada recurso) liberou os 8 recursos (attractions, menu_items, gallery_photos, packages, testimonials, faqs, site_settings, videos). Script temporário de criação removido após o uso; escritas aditivas no banco local de dev (usuário/papéis/privileges), nenhuma destrutiva.
+
+### Tarefa 123 — Corrigir rota `admin.videos.index` não definida (e proteger o CRUD de vídeos)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: ao logar com o novo usuário e abrir Vídeos, `RouteNotFoundException: Route [admin.videos.index] not defined`.
+- **Diagnóstico:** `php artisan route:list` mostra os nomes **sem o ponto** (`admin.videosindex`, `admin.videosstore`…): o grupo em `routes/web.php` usava `->name('admin.videos')` (sem ponto final), então o Laravel concatenou direto nos nomes das ações — as views/controller chamam `admin.videos.index`, que nunca existiu. Bônus: o grupo de rotas não tinha middleware de autenticação (CRUD público na internet).
+- **Implementado:** branch `feature/corrigir-rota-videos`; `routes/web.php` com `->name('admin.videos.')` + `->middleware('auth')` no grupo; Pint; merge fast-forward em `develop` e push. Em produção basta subir este único arquivo (`routes/web.php`).
+- **Validação:** `php artisan route:list --name=admin.videos` com os 7 nomes pontuados (`admin.videos.index` etc.); `curl` sem autenticação em `/admin/videos` → 302 (redirige ao login); Pint aplicado em `routes/web.php`; `npm run build` OK.
 
 ---
 

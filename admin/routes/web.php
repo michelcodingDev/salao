@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\VideoController;
+use App\Models\Video;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -12,14 +13,15 @@ Route::get('/test-simple', function () {
 });
 
 Route::get('/test-video', function () {
-    $video = App\Models\Video::first();
+    $video = Video::first();
     if ($video) {
-        return 'Video: ' . $video->title . ' - ' . $video->src;
+        return 'Video: '.$video->title.' - '.$video->src;
     }
+
     return 'No videos found';
 });
 
-Route::prefix('admin/videos')->name('admin.videos')->group(function () {
+Route::prefix('admin/videos')->name('admin.videos.')->middleware('auth')->group(function () {
     Route::get('/', [VideoController::class, 'index'])->name('index');
     Route::get('/create', [VideoController::class, 'create'])->name('create');
     Route::post('/', [VideoController::class, 'store'])->name('store');
