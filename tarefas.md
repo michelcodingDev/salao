@@ -104,7 +104,8 @@
 90. ✅ Vídeos: aceitar URL do YouTube ou upload de arquivo — Tarefa 139
 91. ✅ Tipo `self` automático no upload de vídeo + corrigir arrastar para reordenar — Tarefa 140
 92. ✅ Planos: colunas Título/Subtítulo + campo repetível do que terá no plano (botão +) — Tarefa 141
-93. ⬜ Ordem arrastada persiste ao atualizar e reflete no site (sort_order ordenável + API por sort_order) — Tarefa 142
+93. ✅ Ordem arrastada persiste ao atualizar e reflete no site (sort_order ordenável + API por sort_order) — Tarefa 142
+94. 🔄 Botões Criar/Atualizar do admin via AJAX (padrão do login) — Tarefa 143
 
 ## Histórico de Tarefas
 
@@ -1004,6 +1005,13 @@
 - **Descrição:** Cliente: "em planos as colunas devem ser titulo, subtitulo deve ter um campo onde eu possa adicionar o que terá no plano ex.: coloco Piscina de bolinha ai um botão + onde eu clico aparece outro campo que eu possa adicionar por ex.: Cama elástica"; refinamento: "nas colunas ativo em todas menus deve ser sim ou não com label verde para sim e label amarelo para não".
 - **Implementado:** branch `feature/planos-features-repetivel`. Lista de Planos só com **Título** (`name` renomeado), **Subtítulo** (`tagline` renomeado e visível) e **Ativo** (Demais campos já estavam ocultos; `featured` também ocultado). Novo campo repetível `features_repeater` (`feature_list`) no formulário de Planos: inputs `features[]` com botão **+ Adicionar item** e botão − por linha (JS nos overrides de criar/editar, ao lado da dropzone); ao salvar, a trait de cache sincroniza a tabela `package_features` existente (limpa e regrava na ordem digitada, via `Package::syncFeaturesFromRequest` chamado no evento `saved`) — a API e o site já consumiam essa tabela, sem migration. Selo **Ativo** padronizado em todas as listas: `Sim` em verde (`.badge-success` reforçado) e `Não` em amarelo (`.badge-warning`, escopo `.table-container`, só variáveis do tema).
 - **Validação:** Pint ✅; `view:cache` ✅ (sem cache de config); `PackagesFeaturesTest|ResourceTablesTest` → ✅ 9 testes / 47 assertions (índice só Título/Subtítulo/Ativo; criar com `features` incluindo item vazio grava só os preenchidos em ordem; edição substitui a lista; repetível no form sem campo Ordem; selos Sim/Não), **banco real intacto**; HTTP como editor: índice de Planos → 200 com cabeçalhos Título/Subtítulo e badges, criar → 200 com `data-feature-repeater` e dropzone de imagem.
+
+### Tarefa 142 — Ordem arrastada persiste ao atualizar e reflete no site
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "em ordenar coluna eu mudo a posição mas ao atualizar ele volta para posição anterior e isso deve ser alterado no site tbm dependendo da posição que foi colocada no admim deve colocar no site".
+- **Diagnóstico:** o endpoint de reorder salvava `sort_order` corretamente (testes da T140), mas o campo **não era `sortable`** na config — o controller do Tyro só ordena por campos marcados, então o redirect pós-drag com `sort_by=sort_order` era ignorado e a lista voltava ao padrão `created_at desc`. A API do site já ordenava tudo por `sort_order` (controllers `Api\*`), exceto a relação `features` do pacote, que não tinha ordem explícita.
+- **Implementado:** branch `feature/ordem-arrastada-persiste`; `'sortable' => true` nos campos `sort_order` dos 7 recursos com ordem (continuam ocultos na lista e no formulário); no índice, sem `sort_by` na URL a página redireciona (via `location.replace`, preservando os demais parâmetros) para `sort_by=sort_order&sort_dir=asc` — usando a ordenação nativa do Tyro; relação `Package::features()` ordenada por `sort_order, id`.
+- **Validação:** Pint ✅; `view:cache` ✅ (sem cache de config); `ResourceTablesTest` → ✅ 7 testes / 37 assertions (novo: lista com `sort_by=sort_order` mostra B(1) antes de A(2) apesar da criação inversa; página sem parâmetro traz o snippet de ordenação padrão; `/api/v1/site` devolve a galeria na mesma ordem; features do pacote ordenadas por `sort_order`), **banco real intacto** (users 2, packages 3, gallery 9, videos 3); HTTP: Galeria → 200 com o snippet `initialParams.set('sort_by', 'sort_order')` e API → 200 com galeria/pacotes/features na ordem do admin.
 
 ### Tarefa 139 — Vídeos: URL do YouTube ou upload, dropzone de foto/vídeo e reorder por arrastar
 - **Status:** ✅ Concluída

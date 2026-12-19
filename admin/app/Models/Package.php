@@ -58,7 +58,9 @@ class Package extends Model
      */
     public function features(): HasMany
     {
-        return $this->hasMany(PackageFeature::class);
+        return $this->hasMany(PackageFeature::class)
+            ->orderBy('sort_order')
+            ->orderBy('id');
     }
 
     /**

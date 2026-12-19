@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\GalleryPhoto;
+use App\Models\Package;
 use App\Models\User;
 use HasinHayder\Tyro\Models\Role;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -120,5 +121,43 @@ class ResourceTablesTest extends TestCase
         $this->actingAs($this->editor)
             ->postJson('/dashboard/resources/inexistente/reorder', ['ids' => [1]])
             ->assertNotFound();
+    }
+
+    public function test_list_defaults_to_dragged_sort_order_and_site_api_reflects_it(): void
+    {
+        GalleryPhoto::create(['image' => 'images/momentos/b.webp', 'label' => 'Foto B', 'sort_order' => 1, 'is_active' => true]);
+        GalleryPhoto::create(['image' => 'images/momentos/a.webp', 'label' => 'Foto A', 'sort_order' => 2, 'is_active' => true]);
+
+        $this->actingAs($this->editor)
+            ->get('/dashboard/resources/gallery_photos?sort_by=sort_order&sort_dir=asc')
+            ->assertOk()
+            ->assertSeeInOrder(['Foto B', 'Foto A']);
+
+        $this->actingAs($this->editor)
+            ->get('/dashboard/resources/gallery_photos')
+            ->assertOk()
+            ->assertSee("initialParams.set('sort_by', 'sort_order')", false);
+
+        $this->getJson('/api/v1/site')
+            ->assertOk()
+            ->assertSeeInOrder(['Foto B', 'Foto A']);
+    }
+
+    public function test_package_features_are_ordered_by_sort_order(): void
+    {
+        $package = Package::create([
+            'name' => 'Plano Ordenado',
+            'slug' => 'plano-ordenado',
+            'tagline' => 'Subtítulo',
+            'prices' => ['30' => 1699],
+            'is_active' => true,
+        ]);
+        $package->features()->create(['text' => 'Segundo', 'sort_order' => 2]);
+        $package->features()->create(['text' => 'Primeiro', 'sort_order' => 1]);
+
+        $this->assertSame(
+            ['Primeiro', 'Segundo'],
+            $package->fresh()->features->pluck('text')->all()
+        );
     }
 }

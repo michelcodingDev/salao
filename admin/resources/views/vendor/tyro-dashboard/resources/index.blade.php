@@ -225,6 +225,15 @@
 </div>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        // Default list order is the dragged position (sort_order asc)
+        @if(isset($config['fields']['sort_order']))
+            const initialParams = new URLSearchParams(window.location.search);
+            if (!initialParams.has('sort_by')) {
+                initialParams.set('sort_by', 'sort_order');
+                initialParams.set('sort_dir', 'asc');
+                window.location.replace(window.location.pathname + '?' + initialParams.toString());
+            }
+        @endif
         const resourceName = '{{ $resource }}';
         const storageKey = 'tyro_hidden_cols_' + resourceName;
         const dropdownBtn = document.getElementById('filterColumnsBtn');
