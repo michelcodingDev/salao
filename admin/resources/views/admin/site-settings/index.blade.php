@@ -118,6 +118,7 @@
 
 <form id="site-settings-form" class="settings-page" action="{{ route('admin.site-settings.update') }}" method="POST" enctype="multipart/form-data">
     @csrf
+    @method('PUT')
 
     {{-- Topo do site (Hero) --}}
     <section class="card settings-panel" aria-labelledby="settings-hero-title">

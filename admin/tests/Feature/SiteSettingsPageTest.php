@@ -113,6 +113,31 @@ class SiteSettingsPageTest extends TestCase
             ->assertSee('Sem vídeo enviado');
     }
 
+    public function test_form_spofs_the_put_method_like_a_browser_does(): void
+    {
+        // Regressão do 405: sem o @method('PUT') o formulário envia POST puro
+        // e a rota (GET/PUT) rejeita com MethodNotAllowedHttpException.
+        $this->actingAs($this->userWithRole('editor', 'editor-spoof@salao.com'))
+            ->get('/admin/site-settings')
+            ->assertOk()
+            ->assertSee('name="_method" value="PUT"', false);
+    }
+
+    public function test_browser_style_post_with_method_spoofing_saves(): void
+    {
+        $editor = $this->userWithRole('editor', 'editor-form@salao.com');
+
+        $this->actingAs($editor)
+            ->post('/admin/site-settings', [
+                '_method' => 'PUT',
+                'hero_title' => 'Título via formulário',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertSame('Título via formulário', SiteSetting::where('key', 'hero_title')->value('value'));
+    }
+
     public function test_editor_can_upload_the_hero_video(): void
     {
         Storage::fake('public');
