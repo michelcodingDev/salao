@@ -104,8 +104,9 @@ Para trocar uma foto, substitua o arquivo mantendo o mesmo nome e a referência 
 
 ## Admin — Painel administrativo (Laravel + TyroLabs)
 
-- **URL do painel:** `http://localhost:8000/dashboard`
-- **Laravel em produção:** `https://adminvilarenata.42web.io/dashboard` (InfinityFree — API pública em `/api/v1/*`). Detalhes de produção na seção abaixo.
+- **Login de acesso (painel):**
+  - **Local:** `http://localhost:8000/dashboard`
+  - **Produção:** `https://espacovilarenata.42web.io/dashboard` (InfinityFree — API pública em `/api/v1/*`; estrutura site+admin na raiz, ver seção abaixo. O subdomínio `https://adminvilarenata.42web.io/dashboard` também responde o mesmo painel.)
 - **E-mail de acesso:** `admin@salao.com` (papéis `admin` + `super-admin` — acesso total aos menus de conteúdo)
 - **Senha de acesso:** `Vila@2BDE597EEEAE26!` (trocar no primeiro acesso; as credenciais também estão em `.env.example`)
 - **Usuário editor legado:** `editor@salao.com` (papel `editor`, sem acesso aos menus de mídia/admin)
