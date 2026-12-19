@@ -2,9 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSite } from "../lib/SiteContext";
 
 export default function Hero() {
-  const { contact, status, videos } = useSite();
+  const { contact, status } = useSite();
   const heroTitle = contact.hero_title || "A festa perfeita";
-  const mainVideo = videos.find(v => v.is_main);
+  // Configurações do vídeo do hero vindo das Configurações do Site (key/value)
+  const heroVideoType = contact.hero_video_type; // 'youtube' | 'vimeo' | 'self'
+  const heroVideoSrc = contact.hero_video_src; // URL do YouTube/Vimeo ou caminho do arquivo
+  const heroVideoCover = contact.hero_video_cover; // URL da capa/miniatura
   const heroLead = contact.hero_lead || "Salão com jogos de mesas, buffet de frituras, hotdogs feitos na hora, serviço de garçom, piscina, cama elástica e pipoca com algodão doce. Tudo pronto para a sua festa de até 60 convidados.";
   const videoRef = useRef(null);
   const [soundOn, setSoundOn] = useState(false);
@@ -79,8 +82,8 @@ export default function Hero() {
             // sem ela o autoplay é bloqueado. Forçamos no ref callback.
             ref={setVideoRef}
             className="hero-video"
-            src={mainVideo ? mainVideo.src : "./videos/hero.mp4"}
-            poster={mainVideo ? mainVideo.cover : "./images/hero-poster.jpg"}
+            src={heroVideoSrc || "./videos/hero.mp4"}
+            poster={heroVideoCover || "./images/hero-poster.jpg"}
             autoPlay
             muted
             loop

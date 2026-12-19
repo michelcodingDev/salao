@@ -108,6 +108,8 @@
 94. ✅ Botões Criar/Atualizar do admin via AJAX (padrão do login) — Tarefa 143
 95. ✅ Hero editável no admin (Configurações do Site: hero_title/hero_lead) — Tarefa 144
 96. ✅ Erro ao atualizar plano no admin investigado — Tarefa 145
+97. ✅ Vídeo principal no hero (marca no admin) — Tarefa 146
+98. ✅ Upload de vídeo com dropzone arrastar/clique no admin — Tarefa 147
 
 ## Histórico de Tarefas
 
