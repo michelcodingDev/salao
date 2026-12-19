@@ -110,6 +110,8 @@
 96. ✅ Erro ao atualizar plano no admin investigado — Tarefa 145
 97. ✅ Vídeo principal no hero (marca no admin) — Tarefa 146
 98. ✅ Upload de vídeo com dropzone arrastar/clique no admin — Tarefa 147
+99. ✅ Capura automática de capa no model Video — Tarefa 148
+100. ✅ Configurações do Site em página única + link da sidebar + redirect da URL legada — Tarefa 149
 
 ## Histórico de Tarefas
 
@@ -1029,6 +1031,12 @@
 - **Diagnóstico:** (1) o Tipo era manual — o upload não ajustava o select (só a API forçava `self`); (2) o arrastar estava morto por um bug de JS introduzido na T139: a condição chamava `reorderRowsCount(...)` antes da declaração da função (que estava dentro do bloco do `if`), quebrando o handler inteiro da página — nem drag, nem dropdown registravam.
 - **Implementado:** branch `feature/corrigir-drag-auto-self`; condição do reorder simplificada para `reorderRowEls.length` e alça acionada por `pointerdown`; nos formulários de criar/editar, o JS da dropzone agora ajusta o Tipo automaticamente — arquivo escolhido/arrastado (ou já existente ao editar) em `video_file` → `self`, e URL com `youtube.com`/`youtu.be` ou `vimeo.com` no campo `src` → `youtube`/`vimeo`; textos de ajuda do recurso Vídeos atualizados ("É ajustado automaticamente").
 - **Validação:** Pint ✅; `view:cache` ✅ (sem cache de config); `VideosUploadTest|ResourceTablesTest` → ✅ 8 testes / 45 assertions (inclui regressões: ausência de `reorderRowsCount` e presença de `reorderRowEls.length` + fiação `typeSelect.value = 'self'`), **banco real intacto** (users 2, videos 3, gallery 9); HTTP: Galeria → 200 com alças `.drag-handle`, form de Vídeos → 200 com `typeSelect.value = 'self'` no script servido.
+
+### Tarefa 149 — Configurações do Site em página única (sem tabela) + link da sidebar
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "a página configurações do site é única, com os campos que podem ser editados"; "eu quero que a página esteja na rota `dashboard/resources/site_settings` … refaça o front end do index.blade deixando ela sem tabela, apenas os campos necessários"; "só falta ir no menu da sidebar 'Configurações do Site' e trocar a url" e "melhorar o design".
+- **Implementado:** branch `feature/configuracoes-site-pagina-unica`. **Página única do app** em `/admin/site-settings` (GET formulário + PUT salvar): `SiteSettingsController` com autorização espelhando a config do recurso Tyro (`tyroRoleSlugs` × roles `admin/manager/editor`, 403 em outros papéis), validação server-side (WhatsApp só dígitos, e-mail RFC, máximos por campo) e upsert key/value no `site_settings` (a trait do model invalida o cache da API sozinha). **View** `admin.site-settings.index` sobre o design system do Tyro (cards `card/card-body`, `form-group/form-label/form-input/form-textarea/form-hint/form-error`, `btn btn-primary`, tokens `--foreground/--muted-foreground`): painel "Topo do site" (título + texto de apoio) e painel "Contato" (WhatsApp, mensagem, e-mail), barra de salvamento com nota, botão vira "Salvando…" e desabilita no envio, guarda `beforeunload` para alterações não salvas, layout mobile (botão full-width ≤640px). Sucesso/erros globais aparecem pelo partial de flash do próprio layout. **Sidebar:** overrides publicados de `admin-sidebar` e `user-sidebar` agora apontam "Configurações do Site" para `admin.site-settings.index` (estado ativo via `request()->routeIs`), mantendo os demais recursos no CRUD padrão do Tyro. **URL legada:** middleware `RedirectLegacySiteSettings` (grupo `web`) redireciona GETs de `*/dashboard/resources/site_settings` para a página nova — necessário porque a rota curinga do Tyro é registrada antes das rotas do app. **Limpeza:** removidos os experimentos mortos (`@include` no override de `resources/index`, pasta `resources/site_settings/` de views e `routes.txt`).
+- **Validação:** `php -l` ✅ em controller/middleware/rotas/bootstrap/teste; `route:list --name=site-settings` ✅; `view:cache` ✅; `SiteSettingsPageTest` → ✅ 7 testes / 22 assertions (guest → login; editor vê os 5 campos sem `<table>`; salva tudo; WhatsApp não numérico → erro no campo; papel sem acesso → 403; admin → 200; URL legada → redirect); suíte completa → ✅ 34 testes / 148 assertions **com o banco real intacto** (users 2, settings 5, packages 3, videos 3).
 
 ---
 
