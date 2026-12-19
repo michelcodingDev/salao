@@ -51,7 +51,7 @@
 
 <div class="card">
     <div class="card-body">
-        <form action="{{ route($dashboardRoute::name('resources.store'), $resource) }}" method="POST" enctype="multipart/form-data">
+        <form id="resource-form" action="{{ route($dashboardRoute::name('resources.store'), $resource) }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             @foreach($config['fields'] as $key => $field)
@@ -371,5 +371,77 @@
             });
         });
     });
+</script>
+<script>
+    // AJAX submit (T143), same loading pattern as the login form:
+    // button shows "Salvando...", gets the loading class and disables itself.
+    var resourceForm = document.getElementById('resource-form');
+    if (resourceForm) {
+        resourceForm.addEventListener('submit', function (e) {
+            var submitBtn = resourceForm.querySelector('button[type="submit"]');
+            if (!submitBtn || submitBtn.dataset.submitting) {
+                return;
+            }
+
+            e.preventDefault();
+
+            var originalText = submitBtn.textContent;
+            submitBtn.dataset.submitting = '1';
+            submitBtn.textContent = 'Salvando...';
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+
+            function restoreBtn() {
+                delete submitBtn.dataset.submitting;
+                submitBtn.textContent = originalText;
+                submitBtn.classList.remove('loading');
+                submitBtn.disabled = false;
+            }
+
+            function showFormErrors(messages) {
+                var box = document.getElementById('resource-form-errors');
+                if (!box) {
+                    box = document.createElement('div');
+                    box.id = 'resource-form-errors';
+                    box.setAttribute('role', 'alert');
+                    resourceForm.parentNode.insertBefore(box, resourceForm);
+                }
+                box.textContent = '';
+                var list = document.createElement('ul');
+                messages.forEach(function (message) {
+                    var item = document.createElement('li');
+                    item.textContent = message;
+                    list.appendChild(item);
+                });
+                box.appendChild(list);
+                box.scrollIntoView({ block: 'start' });
+            }
+
+            fetch(resourceForm.action, {
+                method: 'POST',
+                body: new FormData(resourceForm),
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            }).then(async function (response) {
+                if (response.status === 422) {
+                    var data = await response.json().catch(function () { return {}; });
+                    var messages = [];
+                    Object.values(data.errors || {}).forEach(function (fieldErrors) {
+                        messages.push.apply(messages, fieldErrors);
+                    });
+                    showFormErrors(messages.length ? messages : ['Verifique os campos e tente novamente.']);
+                    restoreBtn();
+                    return;
+                }
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                window.location.href = '{{ route($dashboardRoute::name('resources.index'), $resource) }}';
+            }).catch(function () {
+                showFormErrors(['Não foi possível salvar. Tente novamente.']);
+                restoreBtn();
+            });
+        });
+    }
 </script>
 @endsection

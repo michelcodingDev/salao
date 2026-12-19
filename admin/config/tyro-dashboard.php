@@ -367,6 +367,8 @@ return [
             'fields' => [
                 'key' => ['type' => 'text', 'label' => 'Chave', 'rules' => 'required', 'sortable' => true],
                 'value' => ['type' => 'textarea', 'label' => 'Valor', 'sortable' => true],
+                'hero_title' => ['type' => 'text', 'label' => 'Título do Hero', 'sortable' => true],
+                'hero_lead' => ['type' => 'textarea', 'label' => 'Subtítulo do Hero', 'sortable' => true],
             ],
         ],
     ],

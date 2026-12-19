@@ -105,7 +105,9 @@
 91. ✅ Tipo `self` automático no upload de vídeo + corrigir arrastar para reordenar — Tarefa 140
 92. ✅ Planos: colunas Título/Subtítulo + campo repetível do que terá no plano (botão +) — Tarefa 141
 93. ✅ Ordem arrastada persiste ao atualizar e reflete no site (sort_order ordenável + API por sort_order) — Tarefa 142
-94. 🔄 Botões Criar/Atualizar do admin via AJAX (padrão do login) — Tarefa 143
+94. ✅ Botões Criar/Atualizar do admin via AJAX (padrão do login) — Tarefa 143
+95. ✅ Hero editável no admin (Configurações do Site: hero_title/hero_lead) — Tarefa 144
+96. ✅ Erro ao atualizar plano no admin investigado — Tarefa 145
 
 ## Histórico de Tarefas
 

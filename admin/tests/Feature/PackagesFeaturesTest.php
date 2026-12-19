@@ -115,6 +115,7 @@ class PackagesFeaturesTest extends TestCase
             ->assertSee('Ex.: Piscina de bolinha')
             ->assertSee('+ Adicionar item')
             ->assertSee('data-feature-add', false)
-            ->assertDontSee('name="sort_order"', false);
+            ->assertDontSee('name="sort_order"', false)
+            ->assertSee('id="resource-form"', false);
     }
 }

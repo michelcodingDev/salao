@@ -98,6 +98,9 @@ class VideosUploadTest extends TestCase
             ->assertSee('accept="video/mp4,video/webm"', false)
             ->assertSee('data-upload-dropzone', false)
             ->assertSee("input.id === 'video_file'", false)
-            ->assertSee("typeSelect.value = 'self'", false);
+            ->assertSee("typeSelect.value = 'self'", false)
+            ->assertSee('id="resource-form"', false)
+            ->assertSee('Salvando...', false)
+            ->assertSee('fetch(resourceForm.action', false);
     }
 }

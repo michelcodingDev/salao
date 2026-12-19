@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSite } from "../lib/SiteContext";
 
 export default function Hero() {
+  const { contact, status } = useSite();
+  const heroTitle = contact.hero_title || "A festa perfeita tem pacote.";
+  const heroLead = contact.hero_lead || "Salão com jogos de mesas, buffet de frituras, hotdogs feitos na hora, serviço de garçom, piscina, cama elástica e pipoca com algodão doce. Tudo pronto para a sua festa de até 60 convidados.";
   const videoRef = useRef(null);
   const [soundOn, setSoundOn] = useState(false);
   // Movimento reduzido: nem monta o vídeo — fica só a foto de fundo.
@@ -91,12 +95,11 @@ export default function Hero() {
         <div className="hero-copy">
           <p className="eyebrow">Salão de Festas</p>
           <h1>
-            A festa perfeita tem <span className="accent">pacote</span>.
+            {heroTitle}
+            <span className="accent">pacote</span>.
           </h1>
           <p className="lead">
-            Salão com jogos de mesas, buffet de frituras, hotdogs feitos na hora, serviço de
-            garçom, piscina, cama elástica e pipoca com algodão doce. Tudo pronto para a sua
-            festa de até 60 convidados.
+            {heroLead}
           </p>
           <div className="hero-actions">
             <a className="btn btn-gold" href="#planos">
