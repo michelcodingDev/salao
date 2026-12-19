@@ -87,6 +87,7 @@
 73. ✅ Criar usuário administrador com acesso total aos menus do painel — Tarefa 122
 74. ✅ Corrigir `Route [admin.videos.index] not defined` e proteger o CRUD de vídeos com autenticação — Tarefa 123
 75. ✅ Traduzir a página de login do admin para português — Tarefa 124
+76. ✅ Usuário de conteúdo vendo só o menu Recursos (editor) — Tarefa 125
 
 ## Histórico de Tarefas
 
@@ -887,6 +888,13 @@
 - **Diagnóstico:** a view `login.blade.php` do pacote `tyro-login` tem os textos fixos em inglês (sem chaves de tradução) e não havia override no app (`resources/views/vendor/tyro-login/` inexistente).
 - **Implementado:** branch `feature/traduzir-login-admin`; override publicado em `admin/resources/views/vendor/tyro-login/login.blade.php` e `layouts/auth.blade.php` com todos os textos visíveis traduzidos para PT-BR (títulos, labels, placeholders, botões, links, estados "Enviando...", aria-label do tema), sem tocar no vendor (skill do Tyro: extension over modification); merge fast-forward em `develop` e push. Em produção, subir os dois arquivos para os mesmos caminhos no servidor.
 - **Validação:** `php artisan view:cache` OK; página local `/login` conferida via curl — "Acesse sua conta", "Esqueceu a senha?", "Entrar" e "Lembrar de mim" presentes, "Log in to your account" ausente (inglês restante apenas em comentário HTML invisível); `npm run build` OK.
+
+### Tarefa 125 — Usuário só-conteúdo vendo apenas o menu Recursos
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: deve haver um usuário que só apareça o menu "Recursos" com seus submenus (Atrações, Cardápio, Galeria, Planos, Depoimentos, FAQs, Vídeos...).
+- **Diagnóstico:** papéis não-admin usam a `user-sidebar`, que mostrava Menu (Painel/Perfil), Mídia e Recursos. O papel `editor` já está nas listas `roles` dos 8 recursos de conteúdo (acesso de CRUD liberado pelo `ResourceController::hasAccess`), então não é preciso usuário/papel novo — basta restringir a sidebar do usuário ao menu Recursos.
+- **Implementado:** branch `feature/usuario-so-recursos`; no override publicado `admin/resources/views/vendor/tyro-dashboard/partials/user-sidebar.blade.php`, as seções Menu e Mídia ficaram sob `@if(false)` (perfil somente-conteúdo), mantendo só a seção Recursos filtrada por papel; o usuário `editor@salao.com` passa a ver apenas Recursos (+ logo e topbar). Admin continua com a sidebar completa.
+- **Validação:** `php artisan view:cache` OK; login local como `editor@salao.com` via Chrome/CDP — sidebar exibindo apenas a seção RECURSOS com os 8 submenus (Atrações, Cardápio, Galeria, Planos, Depoimentos, FAQs, Configurações do Site, Vídeos), sem as seções Menu/Mídia; página `dashboard/resources/videos` aberta com botão Novo e registros (sem 403). Arquivo único para produção: subir `user-sidebar.blade.php` atualizado para `resources/views/vendor/tyro-dashboard/partials/`.
 
 ---
 

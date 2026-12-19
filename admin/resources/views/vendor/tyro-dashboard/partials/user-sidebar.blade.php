@@ -43,6 +43,8 @@
         data-sidebar-accordion
         data-sidebar-accordion-compact="{{ config('tyro-dashboard.branding.sidebar_accordion_compact', false) ? 'true' : 'false' }}"
         data-sidebar-accordion-open-sections="{{ config('tyro-dashboard.branding.sidebar_accordion_open_sections', 1) }}">
+        {{-- Perfil somente-conteudo (T125): usuario nao-admin ve apenas o menu Recursos abaixo. --}}
+        @if(false)
         <!-- Main Menu -->
         <div class="sidebar-section">
             <div class="sidebar-section-title">Menu</div>
@@ -108,6 +110,7 @@
                 Biblioteca de Mídia
             </a>
         </div>
+        @endif
 
         @php
             // Filter resources to only those user can access
