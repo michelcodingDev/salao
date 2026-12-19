@@ -99,6 +99,7 @@
 85. ✅ Corrigir logo invisível no login em tema escuro (logo_dark) — Tarefa 134
 86. ✅ Corrigir logo quebrada no servidor local (router do PHP devolvendo HTML) — Tarefa 135
 87. ✅ Registrar o login do editor (somente-conteúdo) no README — Tarefa 136
+88. ✅ Restaurar banco local apagado por testes com config cacheada + trava anti-wipe — Tarefa 137
 
 ## Histórico de Tarefas
 
@@ -978,6 +979,14 @@
 - **Descrição:** Cliente: "registre o login no readme" (login do editor só-conteúdo, informado na conversa).
 - **Implementado:** branch `feature/registrar-login-editor-readme`; na seção Admin do `README.md`, a linha do editor virou **Login do editor (somente-conteúdo)** explícita: URL `http://localhost:8000/login`, credenciais `editor@salao.com` / `admin123456` (já conferidas no banco na Tarefa 126) e os menus que ele vê (apenas **Recursos**: Atrações, Cardápio, Galeria, Planos, Depoimentos, FAQs, Configurações do Site, Vídeos — sem Painel/Perfil/Mídia/admin).
 - **Validação:** credenciais conferidas contra o hash no banco na Tarefa 126 e login real exercitado nas Tarefas 127/133; `npm run build` ✅ (alteração só de documentação).
+
+### Tarefa 137 — Restaurar banco local apagado por testes com config cacheada
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "esses dados `editor@salao.com` / `admin123456` não estão entrando".
+- **Diagnóstico:** o editor **não existia mais** no banco local (`users` = 0, junto de packages/attractions/roles zerados). Causa: o `config:cache` criado localmente na Tarefa 128 fez os testes com `RefreshDatabase` das Tarefas 132/133 ignorarem o sqlite `:memory:` do `phpunit.xml` (config cacheada sobrepõe env) e executarem `migrate:fresh` no MySQL local real (`salão`). Os 302/E2Es falhos durante a T132 eram a mesma causa raiz (testes em paralelo apagando as tabelas). **Produção não foi afetada** (banco separado no host; nenhum teste rodou lá).
+- **Restauração:** branch `feature/restaurar-banco-local`; importado `admin/database-export.sql` (118.469 bytes, 107 registros, 18/12) via cliente MySQL utf8mb4 — contagens voltaram (users 1, packages 3, attractions 6, roles 1); editor conferido no hash (`admin123456` OK, não suspenso, papel `editor`); admin local recriado com a senha documentada e papéis `admin`+`super-admin` (o dump é anterior à T122). Scripts temporários de diagnóstico/restauração removidos.
+- **Prevenção:** cache de config local removido (`config:clear` — não recachear no ambiente de dev; os timeouts de 300s do MCP da T128 dispensam a economia de boot) e trava em `tests/TestCase.php`: se existir `bootstrap/cache/config.php` apontando para banco ≠ `:memory:`, o setUp aborta com instruções antes de qualquer `migrate:fresh`. Bônus: defaults de lockout traduzidos (`message`/`title`/`subtitle`, que a T131 não alcançou) e favicon do dashboard corrigido nos 3 layouts (caminho absoluto direto, sem `/storage//`).
+- **Validação:** Pint ✅; `EditorContentMenusTest` → ✅ 2 testes / 24 assertions em 6,2s **com as contagens reais intactas ao final** (users 2, packages 3, attractions 6, roles 3); login HTTP real do editor → `200` em `/dashboard` com `sidebar-logo-img` e seção Recursos (redirect da T133 funcionando); favicon do dashboard → `/images/logo-vila-renata.webp`.
 
 ---
 

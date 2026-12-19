@@ -859,13 +859,13 @@ return [
         'auto_redirect' => env('TYRO_LOGIN_LOCKOUT_AUTO_REDIRECT', true),
 
         // Lockout page message (supports :minutes placeholder)
-        'message' => env('TYRO_LOGIN_LOCKOUT_MESSAGE', 'Too many failed login attempts. Please try again in :minutes minutes.'),
+        'message' => env('TYRO_LOGIN_LOCKOUT_MESSAGE', 'Muitas tentativas de login falhas. Tente novamente em :minutes minutos.'),
 
         // Lockout page title
-        'title' => env('TYRO_LOGIN_LOCKOUT_TITLE', 'Account Temporarily Locked'),
+        'title' => env('TYRO_LOGIN_LOCKOUT_TITLE', 'Conta Temporariamente Bloqueada'),
 
         // Lockout page subtitle/explanation
-        'subtitle' => env('TYRO_LOGIN_LOCKOUT_SUBTITLE', 'For your security, we\'ve temporarily locked your account.'),
+        'subtitle' => env('TYRO_LOGIN_LOCKOUT_SUBTITLE', 'Por segurança, bloqueamos temporariamente a sua conta.'),
     ],
 
     /*
