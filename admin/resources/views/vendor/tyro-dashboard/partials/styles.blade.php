@@ -3283,4 +3283,34 @@
             transition: none;
         }
     }
+
+    /* Resource tables (T141): active Sim/Não labels and plan features repeater */
+    .table-container .badge-success {
+        background-color: color-mix(in srgb, var(--success) 22%, transparent);
+        color: var(--success);
+        font-weight: 600;
+    }
+
+    .table-container .badge-warning {
+        background-color: color-mix(in srgb, var(--warning) 28%, transparent);
+        color: var(--warning);
+        font-weight: 600;
+    }
+
+    .feature-repeater-items {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 0.65rem;
+    }
+
+    .feature-repeater-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .feature-repeater-row .form-input {
+        flex: 1;
+    }
 </style>

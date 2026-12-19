@@ -190,6 +190,22 @@
                     @endif
                 </div>
 
+                @elseif(($field['type'] ?? null) === 'feature_list')
+                @php
+                    $featureValues = old('features', ['']);
+                @endphp
+                <div class="feature-repeater" data-feature-repeater>
+                    <div class="feature-repeater-items">
+                        @foreach($featureValues as $featureValue)
+                        <div class="feature-repeater-row">
+                            <input type="text" name="features[]" class="form-input" value="{{ $featureValue }}" placeholder="Ex.: Piscina de bolinha" maxlength="255">
+                            <button type="button" class="btn btn-ghost" data-feature-remove aria-label="Remover item do plano" title="Remover">−</button>
+                        </div>
+                        @endforeach
+                    </div>
+                    <button type="button" class="btn btn-secondary" data-feature-add>+ Adicionar item</button>
+                </div>
+
                 @elseif($field['type'] === 'file')
                 @php
                     $isVideoUpload = $key === 'video_file';
@@ -299,6 +315,61 @@
         });
 
         syncFilename();
+    });
+</script>
+<script>
+    document.querySelectorAll('[data-feature-repeater]').forEach(function (repeater) {
+        var items = repeater.querySelector('.feature-repeater-items');
+        var addButton = repeater.querySelector('[data-feature-add]');
+
+        function makeRow(value) {
+            var row = document.createElement('div');
+            row.className = 'feature-repeater-row';
+
+            var input = document.createElement('input');
+            input.type = 'text';
+            input.name = 'features[]';
+            input.className = 'form-input';
+            input.maxLength = 255;
+            input.placeholder = 'Ex.: Cama elástica';
+            input.value = value || '';
+
+            var removeButton = document.createElement('button');
+            removeButton.type = 'button';
+            removeButton.className = 'btn btn-ghost';
+            removeButton.setAttribute('data-feature-remove', '');
+            removeButton.setAttribute('aria-label', 'Remover item do plano');
+            removeButton.title = 'Remover';
+            removeButton.textContent = '−';
+            removeButton.addEventListener('click', function () {
+                if (items.children.length > 1) {
+                    row.remove();
+                } else {
+                    input.value = '';
+                }
+            });
+
+            row.appendChild(input);
+            row.appendChild(removeButton);
+            return row;
+        }
+
+        addButton.addEventListener('click', function () {
+            var row = makeRow('');
+            items.appendChild(row);
+            row.querySelector('input').focus();
+        });
+
+        repeater.querySelectorAll('[data-feature-remove]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var row = button.closest('.feature-repeater-row');
+                if (items.children.length > 1) {
+                    row.remove();
+                } else {
+                    row.querySelector('input').value = '';
+                }
+            });
+        });
     });
 </script>
 @endsection

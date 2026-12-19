@@ -163,7 +163,7 @@
                         @elseif(isset($field['relationship']))
                         {{ optional($item->{$field['relationship']})->{$field['option_label'] ?? 'name'} ?? '-' }}
                         @elseif($field['type'] === 'boolean')
-                        <span class="badge {{ $item->$key ? 'badge-success' : 'badge-secondary' }}">
+                        <span class="badge {{ $item->$key ? 'badge-success' : 'badge-warning' }}">
                             {{ $item->$key ? 'Sim' : 'Não' }}
                         </span>
                         @elseif($field['type'] === 'richtext')

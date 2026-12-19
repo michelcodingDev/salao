@@ -39,12 +39,21 @@ class ResourceTablesTest extends TestCase
             'is_active' => true,
         ]);
 
+        GalleryPhoto::create([
+            'image' => 'images/momentos/inativa.webp',
+            'label' => 'Foto inativa',
+            'is_active' => false,
+        ]);
+
         $response = $this->actingAs($this->editor)->get('/dashboard/resources/gallery_photos');
 
         $response->assertOk();
         $response->assertSee('resource-thumb');
         $response->assertSee('images/momentos/teste.webp');
         $response->assertSee('actions-dropdown-toggle');
+        $response->assertSee('badge-success');
+        $response->assertSee('badge-warning');
+        $response->assertSee('Não');
         $response->assertDontSee('Posição X');
         $response->assertDontSee('Ordem');
         $response->assertDontSee('Acento');

@@ -16,6 +16,10 @@ trait InvalidatesApiCache
 
         static::saved(function ($model) {
             $model->invalidateCache();
+
+            if (method_exists($model, 'syncFeaturesFromRequest')) {
+                $model->syncFeaturesFromRequest();
+            }
         });
 
         static::deleted(function ($model) {

@@ -6,6 +6,7 @@ use App\Models\Traits\InvalidatesApiCache;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class Package extends Model
 {
@@ -58,6 +59,32 @@ class Package extends Model
     public function features(): HasMany
     {
         return $this->hasMany(PackageFeature::class);
+    }
+
+    /**
+     * Sync the plan features sent by the repeater field (features[]).
+     * Runs from the InvalidatesApiCache saved hook when the request
+     * actually carries a features payload (Tyro create/update forms).
+     */
+    public function syncFeaturesFromRequest(): void
+    {
+        $features = request('features');
+
+        if (! is_array($features)) {
+            return;
+        }
+
+        $texts = collect($features)
+            ->map(fn ($text) => trim((string) $text))
+            ->filter()
+            ->values();
+
+        $this->features()->delete();
+
+        $texts->each(fn ($text, $index) => $this->features()->create([
+            'text' => Str::limit($text, 255),
+            'sort_order' => $index + 1,
+        ]));
     }
 
     protected function invalidateCache(): void
