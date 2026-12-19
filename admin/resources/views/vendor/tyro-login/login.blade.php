@@ -120,7 +120,13 @@ $showLoginField = !$disablePassword || $magicLinksEnabled;
                 <!-- Password Field -->
                 <div class="form-group">
                     <label for="password" class="form-label">Senha</label>
-                    <input type="password" id="password" name="password" class="form-input @error('password') is-invalid @enderror" required autocomplete="current-password" placeholder="Sua senha">
+                    <div class="password-wrapper">
+                        <input type="password" id="password" name="password" class="form-input @error('password') is-invalid @enderror" required autocomplete="current-password" placeholder="Sua senha">
+                        <button type="button" id="toggle-password" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false" aria-controls="password">
+                            <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>
+                            <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false" hidden><path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18"/><path stroke-linecap="round" stroke-linejoin="round" d="M10.6 5.1A9.8 9.8 0 0 1 12 5c4.6 0 8.6 3 10 7a11.9 11.9 0 0 1-2.9 4"/><path stroke-linecap="round" stroke-linejoin="round" d="M6.6 6.6C4.8 7.9 3.4 9.8 2 12c1.4 4 5.4 7 10 7 1.5 0 3-.3 4.3-1"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                        </button>
+                    </div>
                     @error('password')
                     <span class="error-message">{{ $message }}</span>
                     @enderror
@@ -310,5 +316,51 @@ $showLoginField = !$disablePassword || $magicLinksEnabled;
         border-color: rgb(255 255 255 / 0.12);
         box-shadow: 0 20px 45px rgb(0 0 0 / 0.35);
     }
+
+    /* Mostrar/ocultar senha (T130) */
+    .password-wrapper {
+        position: relative;
+    }
+
+    .password-wrapper .form-input {
+        padding-right: 3.25rem;
+    }
+
+    .password-toggle {
+        position: absolute;
+        inset-inline-end: 0.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+        display: inline-flex;
+        padding: 0.35rem;
+        border: 0;
+        background: transparent;
+        color: var(--muted-foreground, #6b7280);
+        cursor: pointer;
+        line-height: 0;
+    }
+
+    .password-toggle:focus-visible {
+        outline: 2px solid #0b2e33;
+        outline-offset: 2px;
+        border-radius: 0.375rem;
+    }
+
+    .password-toggle svg {
+        width: 1.35rem;
+        height: 1.35rem;
+    }
 </style>
+
+<script>
+    document.getElementById('toggle-password')?.addEventListener('click', function () {
+        var input = document.getElementById('password');
+        var willShow = input.type === 'password';
+        input.type = willShow ? 'text' : 'password';
+        this.setAttribute('aria-pressed', String(willShow));
+        this.setAttribute('aria-label', willShow ? 'Ocultar senha' : 'Mostrar senha');
+        this.querySelector('.icon-eye').hidden = willShow;
+        this.querySelector('.icon-eye-off').hidden = !willShow;
+    });
+</script>
 @endsection

@@ -92,7 +92,7 @@
 78. ✅ Garantir usuário que só vê os menus necessários para alimentar o site (editor) — Tarefa 127
 79. ✅ Corrigir o erro do MCP `laravel-boost` — Tarefa 128
 80. ✅ Login com logo Espaço Vila Renata e cor de fundo combinando com a logo — Tarefa 129
-81. ⬜ Opção de mostrar senha no login (toggle mostrar/ocultar) — Tarefa 130
+81. ✅ Opção de mostrar senha no login (toggle mostrar/ocultar) — Tarefa 130
 82. ⬜ Traduzir mensagens de erro de autenticação para PT-BR ("These credentials do not match our records." etc.) — Tarefa 131
 
 ## Histórico de Tarefas
@@ -927,6 +927,12 @@
 - **Descrição:** Cliente: "no login coloca a logo do espaço vila renata e a cor de fundo que combine com a logo".
 - **Implementado:** branch `feature/login-logo-vila-renata`; logo copiada de `public/images/logo-vila-renata.webp` (site, 143 KB, fundo transparente) para `admin/public/images/logo-vila-renata.webp`; branding do `tyro-login` com `app_name` "Espaço Vila Renata", logo `/images/logo-vila-renata.webp` e altura de 72px (`admin/config/tyro-login.php` + `TYRO_LOGIN_*` no `.env.example`); fundo papel `#eef7e5` com manchas radiais suaves nas cores da logo (verde `#70b808`, rosa `#f888c0`, roxo `#b878f0`, ciano `#60d0f0`) e formulário em card branco com borda/sombra — dark mode em tinta petróleo (`#0d272c`/`#122f36`) — no override `login.blade.php`.
 - **Validação:** Pint ✅; `config:cache`/`view:cache` ✅ (`config:show tyro-login.branding` confere os três valores); `GET /login` contém título, `<img>` da logo e `#eef7e5`, e `GET /images/logo-vila-renata.webp` → 200. Em produção, subir `admin/public/images/logo-vila-renata.webp` junto do override/da config (na estrutura raiz o front já serve a mesma logo em `/images/`).
+
+### Tarefa 130 — Opção de mostrar senha no login
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "coloque uma opção de mostrar senha".
+- **Implementado:** branch `feature/mostrar-senha-login`; botão olho (mostrar/ocultar) dentro do campo de senha no override `login.blade.php` — `type="button"`, `aria-label` alternando Mostrar/Ocultar senha, `aria-pressed`, `aria-controls="password"`, ícones olho/olho-riscado, foco visível e padding-right no input; o `autocomplete="current-password"` foi preservado. Sem alteração no envio do formulário.
+- **Validação:** `view:cache` ✅; `GET /login` contém `password-wrapper`, `#toggle-password` com `aria-label="Mostrar senha"` e o listener de alternância. Arquivo único para produção: subir `login.blade.php` atualizado.
 
 ---
 
