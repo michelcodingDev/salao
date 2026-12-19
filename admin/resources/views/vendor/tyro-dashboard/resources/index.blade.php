@@ -94,7 +94,11 @@
                     @php
                         $currentSort = $sort ?? 'id';
                         $currentDirection = $sortDirection ?? 'asc';
+                        $canReorder = isset($config['fields']['sort_order']) && !($isReadonly ?? false);
                     @endphp
+                    @if($canReorder)
+                    <th class="drag-col"><span class="sr-only">Reordenar</span></th>
+                    @endif
                     @foreach($config['fields'] as $key => $field)
                     @if(!($field['hide_in_index'] ?? false))
                     @if($field['sortable'] ?? false)
@@ -116,7 +120,14 @@
             </thead>
             <tbody>
                 @foreach($items as $item)
-                <tr style="cursor: pointer;" onclick="window.location='{{ route($dashboardRoute::name('resources.show'), [$resource, $item->id]) }}'">
+                <tr style="cursor: pointer;" data-id="{{ $item->id }}" onclick="window.location='{{ route($dashboardRoute::name('resources.show'), [$resource, $item->id]) }}'">
+                    @if($canReorder)
+                    <td class="drag-col-cell">
+                        <button type="button" class="drag-handle" aria-label="Arrastar para reordenar" title="Arraste para reordenar (ou use as setas ↑↓ do teclado)" onclick="event.stopPropagation()">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="1.8"/><circle cx="15" cy="5" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="19" r="1.8"/><circle cx="15" cy="19" r="1.8"/></svg>
+                        </button>
+                    </td>
+                    @endif
                     @foreach($config['fields'] as $key => $field)
                     @if(!($field['hide_in_index'] ?? false))
                     <td data-col="{{ $key }}">
@@ -307,6 +318,100 @@
 
         // Initial load
         loadState();
+
+        // Drag to reorder (T139): handle makes the row draggable; dropping
+        // persists the new order in sort_order via the reorder endpoint.
+        const reorderRowEls = document.querySelectorAll('.table tbody tr[data-id]');
+        if (reorderRowsCount(reorderRowEls)) {
+            function reorderRowsCount(els) { return els.length > 0; }
+
+            let dragRow = null;
+
+            function saveReorder() {
+                const ids = Array.from(document.querySelectorAll('.table tbody tr[data-id]')).map(function (tr) { return tr.dataset.id; });
+                const params = new URLSearchParams(window.location.search);
+                params.set('sort_by', 'sort_order');
+                params.set('sort_dir', 'asc');
+
+                fetch('{{ url('dashboard/resources') }}/' + resourceName + '/reorder', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    },
+                    body: JSON.stringify({ ids: ids }),
+                }).then(function (response) {
+                    if (!response.ok) { throw new Error('reorder failed'); }
+                    window.location.search = params.toString();
+                }).catch(function () {
+                    window.location.reload();
+                });
+            }
+
+            reorderRowEls.forEach(function (row) {
+                row.addEventListener('dragstart', function (e) {
+                    dragRow = row;
+                    row.classList.add('dragging-row');
+                    if (e.dataTransfer) {
+                        e.dataTransfer.effectAllowed = 'move';
+                        try { e.dataTransfer.setData('text/plain', row.dataset.id); } catch (_) {}
+                    }
+                });
+
+                row.addEventListener('dragend', function () {
+                    const moved = row.dataset.moved === '1';
+                    row.draggable = false;
+                    row.classList.remove('dragging-row');
+                    document.querySelectorAll('.drag-over-before, .drag-over-after').forEach(function (el) {
+                        el.classList.remove('drag-over-before', 'drag-over-after');
+                    });
+                    if (moved) {
+                        row.dataset.moved = '';
+                        saveReorder();
+                    }
+                    dragRow = null;
+                });
+
+                row.addEventListener('dragover', function (e) {
+                    if (!dragRow || dragRow === row) { return; }
+                    e.preventDefault();
+                    const rect = row.getBoundingClientRect();
+                    const before = (e.clientY - rect.top) < rect.height / 2;
+                    row.classList.toggle('drag-over-before', before);
+                    row.classList.toggle('drag-over-after', !before);
+                    if (before) {
+                        row.parentNode.insertBefore(dragRow, row);
+                    } else {
+                        row.after(dragRow);
+                    }
+                    dragRow.dataset.moved = '1';
+                });
+            });
+
+            document.querySelectorAll('.drag-handle').forEach(function (handle) {
+                const row = handle.closest('tr');
+
+                handle.addEventListener('mousedown', function () {
+                    row.draggable = true;
+                });
+                handle.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                });
+                handle.addEventListener('keydown', function (e) {
+                    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') { return; }
+                    e.preventDefault();
+                    const sibling = e.key === 'ArrowUp' ? row.previousElementSibling : row.nextElementSibling;
+                    if (!sibling || !sibling.dataset.id) { return; }
+                    if (e.key === 'ArrowUp') {
+                        row.parentNode.insertBefore(row, sibling);
+                    } else {
+                        sibling.after(row);
+                    }
+                    saveReorder();
+                });
+            });
+        }
 
         // Actions dropdown (T138): one menu per row instead of three buttons
         function closeActionsDropdowns() {

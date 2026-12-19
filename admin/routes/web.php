@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ResourceReorderController;
 use App\Http\Controllers\Admin\VideoController;
 use App\Models\Video;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,10 @@ Route::get('/test-video', function () {
 
     return 'No videos found';
 });
+
+Route::post('dashboard/resources/{resource}/reorder', ResourceReorderController::class)
+    ->middleware('auth')
+    ->name('admin.resources.reorder');
 
 Route::prefix('admin/videos')->name('admin.videos.')->middleware('auth')->group(function () {
     Route::get('/', [VideoController::class, 'index'])->name('index');

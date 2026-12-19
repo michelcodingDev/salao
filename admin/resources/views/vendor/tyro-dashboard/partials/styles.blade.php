@@ -3169,4 +3169,118 @@
             transition: none;
         }
     }
+
+    /* Upload dropzone (T139): drag or click to upload photo/video */
+    .upload-dropzone {
+        position: relative;
+    }
+
+    .upload-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        opacity: 0;
+    }
+
+    .upload-dropzone-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 1.75rem 1rem;
+        border: 2px dashed var(--border);
+        border-radius: 1rem;
+        background: var(--muted);
+        color: var(--muted-foreground);
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .upload-dropzone-area:hover,
+    .upload-dropzone.is-dragover .upload-dropzone-area {
+        border-color: var(--primary);
+        background: var(--accent);
+        color: var(--foreground);
+    }
+
+    .upload-dropzone-area svg {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .upload-title {
+        color: var(--foreground);
+        font-weight: 600;
+    }
+
+    .upload-hint {
+        font-size: 0.85rem;
+    }
+
+    .upload-input:focus-visible + .upload-dropzone-area {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    /* Drag to reorder (T139) */
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .drag-col {
+        width: 2.5rem;
+    }
+
+    .drag-handle {
+        display: inline-flex;
+        padding: 0.35rem;
+        border: 0;
+        background: transparent;
+        color: var(--muted-foreground);
+        cursor: grab;
+        line-height: 0;
+    }
+
+    .drag-handle:active {
+        cursor: grabbing;
+    }
+
+    .drag-handle:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+        border-radius: 0.375rem;
+    }
+
+    .drag-handle svg {
+        width: 1.15rem;
+        height: 1.15rem;
+    }
+
+    tr.dragging-row {
+        opacity: 0.45;
+    }
+
+    tr.drag-over-before {
+        box-shadow: inset 0 3px 0 var(--primary);
+    }
+
+    tr.drag-over-after {
+        box-shadow: inset 0 -3px 0 var(--primary);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .upload-dropzone-area {
+            transition: none;
+        }
+    }
 </style>

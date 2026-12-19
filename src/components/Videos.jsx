@@ -7,6 +7,10 @@ export default function Videos() {
   const [activeVideo, setActiveVideo] = useState(null);
   const fecharRef = useRef(null);
 
+  const abrirVideo = (video) => {
+    if (video?.src) setActiveVideo(video);
+  };
+
   useEffect(() => {
     if (!activeVideo) return;
 
@@ -78,12 +82,12 @@ export default function Videos() {
             <article
               className="video-card"
               key={video.id}
-              onClick={() => setActiveVideo(video)}
+              onClick={() => abrirVideo(video)}
             >
               <button
                 type="button"
                 className="video-placeholder"
-                onClick={() => setActiveVideo(video)}
+                onClick={() => abrirVideo(video)}
                 aria-label={`Assistir: ${video.title}`}
               >
                 <SmartImage
@@ -133,12 +137,23 @@ export default function Videos() {
             >
               ×
             </button>
-            <iframe
-              src={`${activeVideo.src}?autoplay=1&rel=0&modestbranding=1`}
-              title={activeVideo.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
+            {activeVideo.type === "self" ? (
+              <video
+                src={activeVideo.src}
+                poster={activeVideo.cover || undefined}
+                aria-label={activeVideo.title}
+                controls
+                autoPlay
+                playsInline
+              />
+            ) : (
+              <iframe
+                src={`${activeVideo.src}?autoplay=1&rel=0&modestbranding=1`}
+                title={activeVideo.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            )}
           </div>
         </div>
       ) : null}

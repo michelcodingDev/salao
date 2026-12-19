@@ -8,6 +8,12 @@ trait InvalidatesApiCache
 {
     protected static function booted(): void
     {
+        static::saving(function ($model) {
+            if (! empty($model->video_file) && empty($model->src)) {
+                $model->src = $model->video_file;
+            }
+        });
+
         static::saved(function ($model) {
             $model->invalidateCache();
         });

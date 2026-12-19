@@ -75,4 +75,35 @@ class ResourceTablesTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder(['Vídeos', 'Configurações do Site']);
     }
+
+    public function test_editor_can_reorder_by_dragging_without_order_field(): void
+    {
+        $a = GalleryPhoto::create(['image' => 'images/momentos/a.webp', 'label' => 'Foto A', 'sort_order' => 1, 'is_active' => true]);
+        $b = GalleryPhoto::create(['image' => 'images/momentos/b.webp', 'label' => 'Foto B', 'sort_order' => 2, 'is_active' => true]);
+        $c = GalleryPhoto::create(['image' => 'images/momentos/c.webp', 'label' => 'Foto C', 'sort_order' => 3, 'is_active' => true]);
+
+        $this->assertTrue(config('tyro-dashboard.resources.gallery_photos.fields.sort_order.hide_in_form'));
+
+        $this->actingAs($this->editor)
+            ->get('/dashboard/resources/gallery_photos/create')
+            ->assertOk()
+            ->assertDontSee('name="sort_order"', false)
+            ->assertSee('Arraste a imagem ou clique para enviar');
+
+        $this->actingAs($this->editor)
+            ->postJson('/dashboard/resources/gallery_photos/reorder', ['ids' => [$c->id, $a->id, $b->id]])
+            ->assertOk()
+            ->assertJson(['ok' => true]);
+
+        $this->assertDatabaseHas('gallery_photos', ['id' => $c->id, 'sort_order' => 1]);
+        $this->assertDatabaseHas('gallery_photos', ['id' => $a->id, 'sort_order' => 2]);
+        $this->assertDatabaseHas('gallery_photos', ['id' => $b->id, 'sort_order' => 3]);
+    }
+
+    public function test_reorder_rejects_unknown_resource(): void
+    {
+        $this->actingAs($this->editor)
+            ->postJson('/dashboard/resources/inexistente/reorder', ['ids' => [1]])
+            ->assertNotFound();
+    }
 }

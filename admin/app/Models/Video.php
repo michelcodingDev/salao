@@ -21,6 +21,7 @@ class Video extends Model
         'src',
         'type',
         'cover',
+        'video_file',
         'sort_order',
         'is_active',
     ];

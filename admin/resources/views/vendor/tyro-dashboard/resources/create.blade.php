@@ -191,7 +191,19 @@
                 </div>
 
                 @elseif($field['type'] === 'file')
-                <input type="file" name="{{ $key }}" id="{{ $key }}" class="form-input @error($key) is-invalid @enderror">
+                @php
+                    $isVideoUpload = $key === 'video_file';
+                    $uploadAccept = $isVideoUpload ? 'video/mp4,video/webm' : 'image/*';
+                    $uploadTitle = $isVideoUpload ? 'Arraste o vídeo ou clique para enviar' : 'Arraste a imagem ou clique para enviar';
+                @endphp
+                <div class="upload-dropzone" data-upload-dropzone>
+                    <input type="file" name="{{ $key }}" id="{{ $key }}" class="upload-input @error($key) is-invalid @enderror" accept="{{ $uploadAccept }}">
+                    <label for="{{ $key }}" class="upload-dropzone-area">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0-4 4m4-4 4 4"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                        <span class="upload-title">{{ $uploadTitle }}</span>
+                        <span class="upload-hint" data-upload-filename data-default="Nenhum arquivo escolhido">Nenhum arquivo escolhido</span>
+                    </label>
+                </div>
 
                 @elseif($field['type'] === 'boolean')
                 <div class="form-check">
@@ -222,4 +234,50 @@
         </form>
     </div>
 </div>
+<script>
+    document.querySelectorAll('[data-upload-dropzone]').forEach(function (zone) {
+        var input = zone.querySelector('input[type="file"]');
+        var filename = zone.querySelector('[data-upload-filename]');
+        if (!input || !filename) return;
+
+        function syncFilename() {
+            filename.textContent = input.files && input.files.length ? input.files[0].name : filename.dataset.default;
+        }
+
+        function accepts(file) {
+            var accept = (input.getAttribute('accept') || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+            if (!accept.length) return true;
+            return accept.some(function (token) {
+                return token.endsWith('/*') ? file.type.startsWith(token.slice(0, -1)) : file.type === token;
+            });
+        }
+
+        input.addEventListener('change', syncFilename);
+
+        ['dragenter', 'dragover'].forEach(function (eventName) {
+            zone.addEventListener(eventName, function (e) {
+                e.preventDefault();
+                zone.classList.add('is-dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(function (eventName) {
+            zone.addEventListener(eventName, function (e) {
+                e.preventDefault();
+                zone.classList.remove('is-dragover');
+            });
+        });
+
+        zone.addEventListener('drop', function (e) {
+            var files = Array.from(e.dataTransfer.files || []).filter(accepts);
+            if (!files.length) return;
+            var transfer = new DataTransfer();
+            files.forEach(function (file) { transfer.items.add(file); });
+            input.files = transfer.files;
+            syncFilename();
+        });
+
+        syncFilename();
+    });
+</script>
 @endsection
