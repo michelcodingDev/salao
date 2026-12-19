@@ -98,6 +98,7 @@
 84. ✅ Redirect pós-login para `/dashboard` (hoje cai na welcome em `/`) — Tarefa 133
 85. ✅ Corrigir logo invisível no login em tema escuro (logo_dark) — Tarefa 134
 86. ✅ Corrigir logo quebrada no servidor local (router do PHP devolvendo HTML) — Tarefa 135
+87. ✅ Registrar o login do editor (somente-conteúdo) no README — Tarefa 136
 
 ## Histórico de Tarefas
 
@@ -971,6 +972,12 @@
 - **Diagnóstico:** `GET /images/logo-vila-renata.webp` retornava `200` com `Content-Type: text/html` (HTML do Laravel, com cookies de sessão): o servidor local usado nos testes (`php -S -t public public/index.php`) roteia 100% das requisições pelo front-controller, inclusive arquivos estáticos — o navegador não exibe HTML como imagem. A validação da Tarefa 129 olhou só o status 200, não o content-type. Em produção (Apache) o estático é servido direto e não era afetado.
 - **Implementado:** branch `feature/logo-quebrada-servidor-php`; adicionado `admin/server.php` (router padrão do Laravel: retorna `false` para arquivo existente em `public/`, servindo o estático direto, e só então carrega o front-controller — o `php artisan serve` também passa a usá-lo); servidor local reiniciado com `php -S 127.0.0.1:8000 -t public server.php`.
 - **Validação:** Pint no `server.php` ✅; `HEAD /images/logo-vila-renata.webp` → `200`, `Content-Type: image/webp`, `Content-Length: 143462` (tamanho exato do arquivo); `GET /login` → 200. Nenhuma mudança nas views/config da logo.
+
+### Tarefa 136 — Registrar o login do editor no README
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "registre o login no readme" (login do editor só-conteúdo, informado na conversa).
+- **Implementado:** branch `feature/registrar-login-editor-readme`; na seção Admin do `README.md`, a linha do editor virou **Login do editor (somente-conteúdo)** explícita: URL `http://localhost:8000/login`, credenciais `editor@salao.com` / `admin123456` (já conferidas no banco na Tarefa 126) e os menus que ele vê (apenas **Recursos**: Atrações, Cardápio, Galeria, Planos, Depoimentos, FAQs, Configurações do Site, Vídeos — sem Painel/Perfil/Mídia/admin).
+- **Validação:** credenciais conferidas contra o hash no banco na Tarefa 126 e login real exercitado nas Tarefas 127/133; `npm run build` ✅ (alteração só de documentação).
 
 ---
 
