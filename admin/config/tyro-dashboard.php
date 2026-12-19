@@ -315,6 +315,8 @@ return [
                 'sort_order' => ['type' => 'number', 'label' => 'Ordem', 'default' => 0, 'sortable' => true, 'hide_in_index' => true, 'hide_in_form' => true],
                 'is_active' => ['type' => 'checkbox', 'label' => 'Ativo', 'default' => true, 'sortable' => true],
             ],
+            'accent' => ['type' => 'text', 'label' => 'Acento', 'hide_in_index' => true, 'hide_in_form' => true],
+            'bg' => ['type' => 'text', 'label' => 'Fundo', 'hide_in_index' => true, 'hide_in_form' => true],
         ],
         'testimonials' => [
             'model' => Testimonial::class,
