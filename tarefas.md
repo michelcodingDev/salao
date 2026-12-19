@@ -86,7 +86,7 @@
 72. ✅ Colocar o site em produção — Tarefa 121 (site + admin na raiz de `espacovilarenata.42web.io` verificados ao vivo)
 73. ✅ Criar usuário administrador com acesso total aos menus do painel — Tarefa 122
 74. ✅ Corrigir `Route [admin.videos.index] not defined` e proteger o CRUD de vídeos com autenticação — Tarefa 123
-75. ⬜ Traduzir a página de login do admin para português — Tarefa 124
+75. ✅ Traduzir a página de login do admin para português — Tarefa 124
 
 ## Histórico de Tarefas
 
@@ -879,7 +879,14 @@
 - **Descrição:** Cliente: ao logar com o novo usuário e abrir Vídeos, `RouteNotFoundException: Route [admin.videos.index] not defined`.
 - **Diagnóstico:** `php artisan route:list` mostra os nomes **sem o ponto** (`admin.videosindex`, `admin.videosstore`…): o grupo em `routes/web.php` usava `->name('admin.videos')` (sem ponto final), então o Laravel concatenou direto nos nomes das ações — as views/controller chamam `admin.videos.index`, que nunca existiu. Bônus: o grupo de rotas não tinha middleware de autenticação (CRUD público na internet).
 - **Implementado:** branch `feature/corrigir-rota-videos`; `routes/web.php` com `->name('admin.videos.')` + `->middleware('auth')` no grupo; Pint; merge fast-forward em `develop` e push. Em produção basta subir este único arquivo (`routes/web.php`).
-- **Validação:** `php artisan route:list --name=admin.videos` com os 7 nomes pontuados (`admin.videos.index` etc.); `curl` sem autenticação em `/admin/videos` → 302 (redirige ao login); Pint aplicado em `routes/web.php`; `npm run build` OK.
+- **Validação:** `php artisan route:list --name=admin.videos` com os 7 nomes pontuados (`admin.videos.index` etc.); `curl` sem autenticação em `/admin/videos` → 302 (redirige ao login); Pint aplicado em `routes/web.php`; `npm run build` OK. Arquivo único para produção: subir `routes/web.php` atualizado.
+
+### Tarefa 124 — Traduzir a página de login do admin
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "traduza a página de login do admin" (produção em `https://espacovilarenata.42web.io/`).
+- **Diagnóstico:** a view `login.blade.php` do pacote `tyro-login` tem os textos fixos em inglês (sem chaves de tradução) e não havia override no app (`resources/views/vendor/tyro-login/` inexistente).
+- **Implementado:** branch `feature/traduzir-login-admin`; override publicado em `admin/resources/views/vendor/tyro-login/login.blade.php` e `layouts/auth.blade.php` com todos os textos visíveis traduzidos para PT-BR (títulos, labels, placeholders, botões, links, estados "Enviando...", aria-label do tema), sem tocar no vendor (skill do Tyro: extension over modification); merge fast-forward em `develop` e push. Em produção, subir os dois arquivos para os mesmos caminhos no servidor.
+- **Validação:** `php artisan view:cache` OK; página local `/login` conferida via curl — "Acesse sua conta", "Esqueceu a senha?", "Entrar" e "Lembrar de mim" presentes, "Log in to your account" ausente (inglês restante apenas em comentário HTML invisível); `npm run build` OK.
 
 ---
 
