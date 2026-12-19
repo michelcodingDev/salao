@@ -548,6 +548,11 @@ return [
     | submissions without requiring external services.
     |
     */
+    // Message shown when a suspended account tries to log in
+    'suspension' => [
+        'message' => 'Sua conta está suspensa. Entre em contato com o suporte para mais informações.',
+    ],
+
     'captcha' => [
         // Whether captcha is enabled on login form
         'enabled_login' => env('TYRO_LOGIN_CAPTCHA_LOGIN', false),
@@ -562,7 +567,7 @@ return [
         'placeholder' => env('TYRO_LOGIN_CAPTCHA_PLACEHOLDER', 'Enter the answer'),
 
         // Error message when captcha is incorrect
-        'error_message' => env('TYRO_LOGIN_CAPTCHA_ERROR', 'Incorrect answer. Please try again.'),
+        'error_message' => env('TYRO_LOGIN_CAPTCHA_ERROR', 'Resposta incorreta. Tente novamente.'),
 
         // Minimum number for math operation
         'min_number' => env('TYRO_LOGIN_CAPTCHA_MIN', 1),
@@ -616,13 +621,13 @@ return [
         'resend_button' => env('TYRO_LOGIN_OTP_RESEND_BUTTON', 'Resend Code'),
 
         // Error message when OTP is incorrect
-        'error_message' => env('TYRO_LOGIN_OTP_ERROR', 'Invalid or expired verification code.'),
+        'error_message' => env('TYRO_LOGIN_OTP_ERROR', 'Código de verificação inválido ou expirado.'),
 
         // Success message when OTP is resent
         'resend_success' => env('TYRO_LOGIN_OTP_RESEND_SUCCESS', 'A new verification code has been sent to your email.'),
 
         // Error message when max resends reached
-        'max_resend_error' => env('TYRO_LOGIN_OTP_MAX_RESEND_ERROR', 'Maximum resend attempts reached. Please try logging in again.'),
+        'max_resend_error' => env('TYRO_LOGIN_OTP_MAX_RESEND_ERROR', 'Número máximo de reenvios atingido. Faça login novamente.'),
 
         // Background title (for split layouts)
         'background_title' => env('TYRO_LOGIN_OTP_BG_TITLE', 'Almost There!'),
@@ -803,10 +808,10 @@ return [
 
         // Error messages
         'messages' => [
-            'account_not_found' => 'No account found with this email. Please register first.',
-            'email_required' => 'Email address is required for social login.',
-            'provider_error' => 'An error occurred with the social login provider.',
-            'account_disabled' => 'Social login is not available for your account.',
+            'account_not_found' => 'Nenhuma conta foi encontrada com este e-mail. Cadastre-se primeiro.',
+            'email_required' => 'O endereço de e-mail é obrigatório para o login social.',
+            'provider_error' => 'Ocorreu um erro com o provedor de login social.',
+            'account_disabled' => 'O login social não está disponível para a sua conta.',
         ],
     ],
 

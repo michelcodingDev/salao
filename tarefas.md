@@ -93,7 +93,7 @@
 79. ✅ Corrigir o erro do MCP `laravel-boost` — Tarefa 128
 80. ✅ Login com logo Espaço Vila Renata e cor de fundo combinando com a logo — Tarefa 129
 81. ✅ Opção de mostrar senha no login (toggle mostrar/ocultar) — Tarefa 130
-82. ⬜ Traduzir mensagens de erro de autenticação para PT-BR ("These credentials do not match our records." etc.) — Tarefa 131
+82. ✅ Traduzir mensagens de erro de autenticação para PT-BR ("These credentials do not match our records." etc.) — Tarefa 131
 
 ## Histórico de Tarefas
 
@@ -933,6 +933,13 @@
 - **Descrição:** Cliente: "coloque uma opção de mostrar senha".
 - **Implementado:** branch `feature/mostrar-senha-login`; botão olho (mostrar/ocultar) dentro do campo de senha no override `login.blade.php` — `type="button"`, `aria-label` alternando Mostrar/Ocultar senha, `aria-pressed`, `aria-controls="password"`, ícones olho/olho-riscado, foco visível e padding-right no input; o `autocomplete="current-password"` foi preservado. Sem alteração no envio do formulário.
 - **Validação:** `view:cache` ✅; `GET /login` contém `password-wrapper`, `#toggle-password` com `aria-label="Mostrar senha"` e o listener de alternância. Arquivo único para produção: subir `login.blade.php` atualizado.
+
+### Tarefa 131 — Mensagens de erro de autenticação em PT-BR
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "'These credentials do not match our records.' traduzir todas mensagem de erro".
+- **Diagnóstico:** a mensagem vinha da chave `auth.failed` do framework em inglês (o `LoginController` do pacote usa `__('auth.failed')`); o `admin` não tinha pasta `lang/` e o `APP_LOCALE` era `en`. O pacote ainda tem defaults configuráveis em inglês (captcha, OTP, login social) e strings fixas no vendor para fluxos desativados por padrão (magic links, social, OTP e 2FA desligados via env).
+- **Implementado:** branch `feature/traduzir-erros-auth`; criados `admin/lang/pt_BR/auth.php`, `passwords.php` e `validation.php` completos e traduzidos (paridade de chaves com os arquivos `en` do framework; atributos amigáveis como e-mail/senha/confirmação de senha); `APP_LOCALE=pt_BR` no `.env.example` (versionado) e no `.env` local, com cache de config renovado (`app.locale = pt_BR`); defaults traduzidos em `config/tyro-login.php` (captcha, OTP, `social.messages.*`) e nova chave `suspension.message` em português. Strings fixas do vendor em fluxos desativados não foram editadas (vendor não é versionado) — se algum deles for ativado, publicar o override na ocasião.
+- **Validação:** `AuthErrorMessagesPtBrTest` → ✅ 5 testes / 10 assertions (traduções + paridade de chaves); Pint ✅; login real com senha errada via HTTP exibe “Essas credenciais não correspondem aos nossos registros.” no alerta e no campo, sem a versão em inglês. **Produção:** subir `lang/pt_BR/` + `config/tyro-login.php`, atualizar `APP_LOCALE=pt_BR` no `.env` do servidor e renovar o cache (`php artisan config:clear && php artisan config:cache`).
 
 ---
 
