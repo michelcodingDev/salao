@@ -289,6 +289,27 @@
 
         function syncFilename() {
             filename.textContent = input.files && input.files.length ? input.files[0].name : filename.dataset.default;
+
+            var typeSelect = document.getElementById('type');
+            if (typeSelect && input.id === 'video_file') {
+                var hasUploadedFile = (input.files && input.files.length) || (filename.dataset.default || '').startsWith('Atual:');
+                if (hasUploadedFile) {
+                    typeSelect.value = 'self';
+                }
+            }
+        }
+
+        var srcInput = document.getElementById('src');
+        var typeSelectForUrl = document.getElementById('type');
+        if (srcInput && typeSelectForUrl) {
+            srcInput.addEventListener('input', function () {
+                var url = srcInput.value.toLowerCase();
+                if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                    typeSelectForUrl.value = 'youtube';
+                } else if (url.includes('vimeo.com')) {
+                    typeSelectForUrl.value = 'vimeo';
+                }
+            });
         }
 
         function accepts(file) {

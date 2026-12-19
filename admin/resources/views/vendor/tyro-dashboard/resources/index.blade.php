@@ -322,8 +322,7 @@
         // Drag to reorder (T139): handle makes the row draggable; dropping
         // persists the new order in sort_order via the reorder endpoint.
         const reorderRowEls = document.querySelectorAll('.table tbody tr[data-id]');
-        if (reorderRowsCount(reorderRowEls)) {
-            function reorderRowsCount(els) { return els.length > 0; }
+        if (reorderRowEls.length) {
 
             let dragRow = null;
 
@@ -392,7 +391,7 @@
             document.querySelectorAll('.drag-handle').forEach(function (handle) {
                 const row = handle.closest('tr');
 
-                handle.addEventListener('mousedown', function () {
+                handle.addEventListener('pointerdown', function () {
                     row.draggable = true;
                 });
                 handle.addEventListener('click', function (e) {

@@ -96,6 +96,8 @@ class VideosUploadTest extends TestCase
             ->assertOk()
             ->assertSee('Arraste o vídeo ou clique para enviar')
             ->assertSee('accept="video/mp4,video/webm"', false)
-            ->assertSee('data-upload-dropzone', false);
+            ->assertSee('data-upload-dropzone', false)
+            ->assertSee("input.id === 'video_file'", false)
+            ->assertSee("typeSelect.value = 'self'", false);
     }
 }

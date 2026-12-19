@@ -98,6 +98,12 @@ class ResourceTablesTest extends TestCase
         $this->assertDatabaseHas('gallery_photos', ['id' => $c->id, 'sort_order' => 1]);
         $this->assertDatabaseHas('gallery_photos', ['id' => $a->id, 'sort_order' => 2]);
         $this->assertDatabaseHas('gallery_photos', ['id' => $b->id, 'sort_order' => 3]);
+
+        $this->actingAs($this->editor)
+            ->get('/dashboard/resources/gallery_photos')
+            ->assertOk()
+            ->assertSee('reorderRowEls.length', false)
+            ->assertDontSee('reorderRowsCount', false);
     }
 
     public function test_reorder_rejects_unknown_resource(): void
