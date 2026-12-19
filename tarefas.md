@@ -89,6 +89,11 @@
 75. ✅ Traduzir a página de login do admin para português — Tarefa 124
 76. ✅ Usuário de conteúdo vendo só o menu Recursos (editor) — Tarefa 125
 77. ✅ Informar a senha do editor e registrá-la no README — Tarefa 126
+78. ✅ Garantir usuário que só vê os menus necessários para alimentar o site (editor) — Tarefa 127
+79. ⬜ Corrigir o erro do MCP `laravel-boost` — Tarefa 128
+80. ⬜ Login com logo Espaço Vila Renata e cor de fundo combinando com a logo — Tarefa 129
+81. ⬜ Opção de mostrar senha no login (toggle mostrar/ocultar) — Tarefa 130
+82. ⬜ Traduzir mensagens de erro de autenticação para PT-BR ("These credentials do not match our records." etc.) — Tarefa 131
 
 ## Histórico de Tarefas
 
@@ -902,6 +907,13 @@
 - **Descrição:** Cliente: "editor@salao.com qual senha? depois que pegar senha registre no readme".
 - **Diagnóstico:** a senha do editor não constava no `README.md` (só o e-mail); localizada em `deploy-infinityfree/INSTRUCOES.txt` (`admin123456` — mesma senha já redefinida na Tarefa 121 para o usuário real do banco).
 - **Validação:** `Hash::check('admin123456', ...)` contra o hash real do banco local via script temporário com bootstrap do Laravel → `Editor de Conteúdo | check_admin123456=OK` (script removido após a verificação); senha adicionada à linha do editor na seção Admin do `README.md`. Branch `feature/registrar-senha-editor-readme`.
+
+### Tarefa 127 — Usuário só-conteúdo: apenas os menus necessários ao site
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "tem que ter um usuario que só apareça os menus necessários para alimentar o site".
+- **Diagnóstico:** o mecanismo já existia desde a Tarefa 125 (papel `editor` sem os papéis admin da sidebar; `user-sidebar` com Menu/Mídia sob `@if(false)` e Recursos filtrado por papel), mas sem teste automatizado cobrindo o comportamento.
+- **Implementado:** branch `feature/usuario-so-menus-conteudo`; teste `admin/tests/Feature/EditorContentMenusTest.php` (papel editor liberado nos 8 recursos de conteúdo; como editor, `/dashboard` mostra só a seção Recursos — Atrações, Cardápio, Galeria, Planos, Depoimentos, FAQs, Configurações do Site, Vídeos — sem Biblioteca de Mídia, Meu Perfil e Link de Convite). Nenhuma mudança de comportamento foi necessária.
+- **Validação:** `php artisan test --compact --filter=EditorContentMenusTest` → ✅ 2 testes / 23 assertions (133s); Pint aplicado no teste. Usuário: `editor@salao.com` (senha no README, Tarefa 126).
 
 ---
 
