@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSite } from "../lib/SiteContext";
 
 export default function Hero() {
-  const { contact, status } = useSite();
+  const { contact, status, videos } = useSite();
   const heroTitle = contact.hero_title || "A festa perfeita";
+  const mainVideo = videos.find(v => v.is_main);
   const heroLead = contact.hero_lead || "Salão com jogos de mesas, buffet de frituras, hotdogs feitos na hora, serviço de garçom, piscina, cama elástica e pipoca com algodão doce. Tudo pronto para a sua festa de até 60 convidados.";
   const videoRef = useRef(null);
   const [soundOn, setSoundOn] = useState(false);
@@ -78,8 +79,8 @@ export default function Hero() {
             // sem ela o autoplay é bloqueado. Forçamos no ref callback.
             ref={setVideoRef}
             className="hero-video"
-            src="./videos/hero.mp4"
-            poster="./images/hero-poster.jpg"
+            src={mainVideo ? mainVideo.src : "./videos/hero.mp4"}
+            poster={mainVideo ? mainVideo.cover : "./images/hero-poster.jpg"}
             autoPlay
             muted
             loop

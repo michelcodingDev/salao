@@ -89,6 +89,7 @@ function mapVideo(item) {
     cover: item.cover,
     sort_order: item.sort_order,
     is_active: item.is_active,
+    is_main: item.is_main,
   };
 }
 

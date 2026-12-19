@@ -24,6 +24,7 @@ class Video extends Model
         'video_file',
         'sort_order',
         'is_active',
+        'is_main',
     ];
 
     /**
@@ -32,6 +33,7 @@ class Video extends Model
     protected $casts = [
         'sort_order' => 'integer',
         'is_active' => 'boolean',
+        'is_main' => 'boolean',
     ];
 
     protected function invalidateCache(): void

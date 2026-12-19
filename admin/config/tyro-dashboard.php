@@ -359,6 +359,7 @@ return [
                 'cover' => ['type' => 'text', 'label' => 'Capa', 'help_text' => 'URL ou caminho da imagem de capa (miniatura).'],
                 'sort_order' => ['type' => 'number', 'label' => 'Ordem', 'sortable' => true, 'hide_in_index' => true, 'hide_in_form' => true],
                 'is_active' => ['type' => 'checkbox', 'label' => 'Ativo', 'default' => true, 'sortable' => true],
+                'is_main' => ['type' => 'checkbox', 'label' => 'Vídeo Principal', 'default' => false, 'sortable' => true, 'hide_in_index' => true],
             ],
         ],
         'site_settings' => [
