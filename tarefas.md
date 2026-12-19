@@ -91,7 +91,7 @@
 77. ✅ Informar a senha do editor e registrá-la no README — Tarefa 126
 78. ✅ Garantir usuário que só vê os menus necessários para alimentar o site (editor) — Tarefa 127
 79. ✅ Corrigir o erro do MCP `laravel-boost` — Tarefa 128
-80. ⬜ Login com logo Espaço Vila Renata e cor de fundo combinando com a logo — Tarefa 129
+80. ✅ Login com logo Espaço Vila Renata e cor de fundo combinando com a logo — Tarefa 129
 81. ⬜ Opção de mostrar senha no login (toggle mostrar/ocultar) — Tarefa 130
 82. ⬜ Traduzir mensagens de erro de autenticação para PT-BR ("These credentials do not match our records." etc.) — Tarefa 131
 
@@ -921,6 +921,12 @@
 - **Diagnóstico:** `opencode mcp list` → `✗ laravel-boost failed: Request timed out` (log `2026-12-19T14:20:45Z`), apesar de connects `tools=9` mais cedo no mesmo dia — falha intermitente de boot frio. As configs já estavam em V2 com timeouts de 120s (Tarefa 120), insuficientes para o boot frio do PHP neste PC; probe direto `initialize` no `php artisan boost:mcp` respondeu normalmente. Sem cache de configuração, `php artisan --version` levou 22,5s aquecido (122s a frio na T120).
 - **Implementado:** branch `feature/corrigir-mcp-boost-t128`; `startup`/`catalog` de 120000 → 300000 ms em `admin/opencode.json` (versionado) e no `opencode.json` da raiz (local/gitignored); `php artisan config:cache` local (artefato gitignored em `bootstrap/cache/`) — boot do Artisan caiu de 22,5s para 2,2s.
 - **Validação:** `opencode mcp list` → `✓ laravel-boost connected`; chamada real `database-connections` via MCP respondeu (default `mysql`) e o catálogo da sessão passou a listar as 9 ferramentas do Boost. Se o `/mcps` ainda mostrar erro na tela, reconectar o servidor por lá ou reabrir a sessão.
+
+### Tarefa 129 — Login com logo Espaço Vila Renata e fundo da marca
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "no login coloca a logo do espaço vila renata e a cor de fundo que combine com a logo".
+- **Implementado:** branch `feature/login-logo-vila-renata`; logo copiada de `public/images/logo-vila-renata.webp` (site, 143 KB, fundo transparente) para `admin/public/images/logo-vila-renata.webp`; branding do `tyro-login` com `app_name` "Espaço Vila Renata", logo `/images/logo-vila-renata.webp` e altura de 72px (`admin/config/tyro-login.php` + `TYRO_LOGIN_*` no `.env.example`); fundo papel `#eef7e5` com manchas radiais suaves nas cores da logo (verde `#70b808`, rosa `#f888c0`, roxo `#b878f0`, ciano `#60d0f0`) e formulário em card branco com borda/sombra — dark mode em tinta petróleo (`#0d272c`/`#122f36`) — no override `login.blade.php`.
+- **Validação:** Pint ✅; `config:cache`/`view:cache` ✅ (`config:show tyro-login.branding` confere os três valores); `GET /login` contém título, `<img>` da logo e `#eef7e5`, e `GET /images/logo-vila-renata.webp` → 200. Em produção, subir `admin/public/images/logo-vila-renata.webp` junto do override/da config (na estrutura raiz o front já serve a mesma logo em `/images/`).
 
 ---
 

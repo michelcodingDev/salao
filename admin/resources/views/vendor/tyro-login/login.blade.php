@@ -282,5 +282,33 @@ $showLoginField = !$disablePassword || $magicLinksEnabled;
     .captcha-input[type=number] {
         -moz-appearance: textfield;
     }
+
+    /* Espaço Vila Renata (T129): fundo papel da marca + manchas suaves das cores da logo */
+    body {
+        background-color: #eef7e5;
+        background-image:
+            radial-gradient(circle at 15% 20%, rgb(112 184 8 / 0.20), transparent 55%),
+            radial-gradient(circle at 85% 15%, rgb(248 136 192 / 0.20), transparent 55%),
+            radial-gradient(circle at 80% 85%, rgb(184 120 240 / 0.18), transparent 55%),
+            radial-gradient(circle at 10% 90%, rgb(96 208 240 / 0.18), transparent 55%);
+    }
+
+    .form-card {
+        background-color: #ffffff;
+        border: 1px solid rgb(11 46 51 / 0.10);
+        border-radius: 1.25rem;
+        padding: 2rem 1.75rem;
+        box-shadow: 0 20px 45px rgb(11 46 51 / 0.14);
+    }
+
+    html.dark body {
+        background-color: #0d272c;
+    }
+
+    html.dark .form-card {
+        background-color: #122f36;
+        border-color: rgb(255 255 255 / 0.12);
+        box-shadow: 0 20px 45px rgb(0 0 0 / 0.35);
+    }
 </style>
 @endsection
