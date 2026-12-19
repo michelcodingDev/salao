@@ -109,7 +109,7 @@ Para trocar uma foto, substitua o arquivo mantendo o mesmo nome e a referência 
   - **Produção:** `https://espacovilarenata.42web.io/dashboard` (InfinityFree — API pública em `/api/v1/*`; estrutura site+admin na raiz, ver seção abaixo. O subdomínio `https://adminvilarenata.42web.io/dashboard` também responde o mesmo painel.)
 - **E-mail de acesso:** `admin@salao.com` (papéis `admin` + `super-admin` — acesso total aos menus de conteúdo)
 - **Senha de acesso:** `Vila@2BDE597EEEAE26!` (trocar no primeiro acesso; as credenciais também estão em `.env.example`)
-- **Usuário editor legado:** `editor@salao.com` (papel `editor`, sem acesso aos menus de mídia/admin)
+- **Usuário editor legado:** `editor@salao.com` / `admin123456` (papel `editor`, sem acesso aos menus de mídia/admin; trocar a senha no primeiro acesso em produção)
 - O painel (TyroLabs) expõe os CRUDs de conteúdo (attractions, menu_items, gallery_photos,
   packages, package_features, testimonials, faqs, site_settings) e configurações.
 - A API pública (`/api/v1/*`) é somente leitura; a escrita de conteúdo fica no painel.

@@ -88,6 +88,7 @@
 74. ✅ Corrigir `Route [admin.videos.index] not defined` e proteger o CRUD de vídeos com autenticação — Tarefa 123
 75. ✅ Traduzir a página de login do admin para português — Tarefa 124
 76. ✅ Usuário de conteúdo vendo só o menu Recursos (editor) — Tarefa 125
+77. ✅ Informar a senha do editor e registrá-la no README — Tarefa 126
 
 ## Histórico de Tarefas
 
@@ -895,6 +896,12 @@
 - **Diagnóstico:** papéis não-admin usam a `user-sidebar`, que mostrava Menu (Painel/Perfil), Mídia e Recursos. O papel `editor` já está nas listas `roles` dos 8 recursos de conteúdo (acesso de CRUD liberado pelo `ResourceController::hasAccess`), então não é preciso usuário/papel novo — basta restringir a sidebar do usuário ao menu Recursos.
 - **Implementado:** branch `feature/usuario-so-recursos`; no override publicado `admin/resources/views/vendor/tyro-dashboard/partials/user-sidebar.blade.php`, as seções Menu e Mídia ficaram sob `@if(false)` (perfil somente-conteúdo), mantendo só a seção Recursos filtrada por papel; o usuário `editor@salao.com` passa a ver apenas Recursos (+ logo e topbar). Admin continua com a sidebar completa.
 - **Validação:** `php artisan view:cache` OK; login local como `editor@salao.com` via Chrome/CDP — sidebar exibindo apenas a seção RECURSOS com os 8 submenus (Atrações, Cardápio, Galeria, Planos, Depoimentos, FAQs, Configurações do Site, Vídeos), sem as seções Menu/Mídia; página `dashboard/resources/videos` aberta com botão Novo e registros (sem 403). Arquivo único para produção: subir `user-sidebar.blade.php` atualizado para `resources/views/vendor/tyro-dashboard/partials/`.
+
+### Tarefa 126 — Senha do editor registrada no README
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "editor@salao.com qual senha? depois que pegar senha registre no readme".
+- **Diagnóstico:** a senha do editor não constava no `README.md` (só o e-mail); localizada em `deploy-infinityfree/INSTRUCOES.txt` (`admin123456` — mesma senha já redefinida na Tarefa 121 para o usuário real do banco).
+- **Validação:** `Hash::check('admin123456', ...)` contra o hash real do banco local via script temporário com bootstrap do Laravel → `Editor de Conteúdo | check_admin123456=OK` (script removido após a verificação); senha adicionada à linha do editor na seção Admin do `README.md`. Branch `feature/registrar-senha-editor-readme`.
 
 ---
 
