@@ -83,13 +83,8 @@
         color: var(--muted-foreground);
     }
 
-    .settings-remove-check {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        margin-top: 0.5rem;
-        font-size: 0.875rem;
-        color: var(--muted-foreground);
+    .hero-video-delete {
+        margin-top: 0.625rem;
     }
 
     @media (max-width: 640px) {
@@ -170,10 +165,16 @@
                         <div class="hero-video-current-info">
                             <p class="hero-video-current-name">{{ basename($heroVideoPath) }}</p>
                             <p class="hero-video-current-note">É este vídeo que toca no topo do site hoje.</p>
-                            <div class="settings-remove-check">
-                                <input type="checkbox" name="hero_video_remove" id="hero_video_remove" value="1">
-                                <label for="hero_video_remove">Remover vídeo (o hero volta ao vídeo padrão)</label>
-                            </div>
+                            <button
+                                type="submit"
+                                name="hero_video_remove"
+                                value="1"
+                                class="btn btn-destructive btn-sm hero-video-delete"
+                                onclick="return confirm('Remover o vídeo do hero? O site voltará a usar o vídeo padrão.')"
+                            >
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                Deletar vídeo
+                            </button>
                         </div>
                     </div>
                 @else

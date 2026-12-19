@@ -156,6 +156,22 @@ class SiteSettingsPageTest extends TestCase
         $this->assertNotEmpty($path);
         Storage::disk('public')->assertExists($path);
         $this->assertStringContainsString('uploads/', (string) $path);
+        $this->assertSame('Alterações salvas. Vídeo do hero atualizado.', session('success'));
+    }
+
+    public function test_current_video_shows_a_delete_button_instead_of_a_checkbox(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('uploads/atual.mp4', 'conteúdo');
+        SiteSetting::create(['key' => 'hero_video', 'value' => 'uploads/atual.mp4']);
+
+        $this->actingAs($this->userWithRole('editor', 'editor-botao@salao.com'))
+            ->get('/admin/site-settings')
+            ->assertOk()
+            ->assertSee('Deletar vídeo')
+            ->assertSee('name="hero_video_remove"', false)
+            ->assertSee('btn-destructive')
+            ->assertDontSee('Remover vídeo (o hero volta ao vídeo padrão)');
     }
 
     public function test_new_upload_replaces_the_previous_hero_video_file(): void
@@ -177,7 +193,7 @@ class SiteSettingsPageTest extends TestCase
         Storage::disk('public')->assertExists($newPath);
     }
 
-    public function test_remove_checkbox_deletes_the_hero_video(): void
+    public function test_delete_button_flow_removes_the_hero_video(): void
     {
         Storage::fake('public');
         Storage::disk('public')->put('uploads/atual.mp4', 'conteúdo');
@@ -185,7 +201,8 @@ class SiteSettingsPageTest extends TestCase
 
         $this->actingAs($this->userWithRole('editor', 'editor-remove@salao.com'))
             ->put('/admin/site-settings', ['hero_video_remove' => '1'])
-            ->assertRedirect();
+            ->assertRedirect()
+            ->assertSessionHas('success', 'Alterações salvas. Vídeo do hero removido.');
 
         $this->assertSame('', (string) SiteSetting::where('key', 'hero_video')->value('value'));
         Storage::disk('public')->assertMissing('uploads/atual.mp4');

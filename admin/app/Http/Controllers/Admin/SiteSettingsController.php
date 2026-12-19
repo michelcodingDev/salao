@@ -94,17 +94,19 @@ class SiteSettingsController extends Controller
             );
         }
 
-        $this->handleHeroVideo($request);
+        $videoNote = $this->handleHeroVideo($request);
 
-        return back()->with('success', 'Alterações salvas.');
+        return back()->with('success', 'Alterações salvas.'.$videoNote);
     }
 
     /**
-     * Vídeo do hero: um novo upload substitui o arquivo atual; o checkbox
-     * de remoção apaga o arquivo e limpa a chave (o site volta ao vídeo
-     * padrão). Sem nenhuma das duas ações, o vídeo atual é mantido.
+     * Vídeo do hero: um novo upload substitui o arquivo atual; o botão
+     * "Deletar vídeo" apaga o arquivo e limpa a chave (o site volta ao
+     * vídeo padrão). Sem nenhuma das duas ações, o vídeo atual é mantido.
+     *
+     * @return string nota para a mensagem de sucesso (vazia se não houve mudança)
      */
-    private function handleHeroVideo(Request $request): void
+    private function handleHeroVideo(Request $request): string
     {
         $currentPath = (string) (SiteSetting::query()
             ->where('key', self::HERO_VIDEO_KEY)
@@ -130,7 +132,7 @@ class SiteSettingsController extends Controller
                 ['value' => $newPath],
             );
 
-            return;
+            return ' Vídeo do hero atualizado.';
         }
 
         if ($request->boolean('hero_video_remove')) {
@@ -142,7 +144,11 @@ class SiteSettingsController extends Controller
                 ['key' => self::HERO_VIDEO_KEY],
                 ['value' => ''],
             );
+
+            return ' Vídeo do hero removido.';
         }
+
+        return '';
     }
 
     private function uploadDisk(): string
