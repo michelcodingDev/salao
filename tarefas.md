@@ -97,6 +97,7 @@
 83. ✅ Logo Espaço Vila Renata no painel admin (sidebar) — Tarefa 132
 84. ✅ Redirect pós-login para `/dashboard` (hoje cai na welcome em `/`) — Tarefa 133
 85. ✅ Corrigir logo invisível no login em tema escuro (logo_dark) — Tarefa 134
+86. ✅ Corrigir logo quebrada no servidor local (router do PHP devolvendo HTML) — Tarefa 135
 
 ## Histórico de Tarefas
 
@@ -963,6 +964,13 @@
 - **Diagnóstico:** o `<img>` da logo estava no HTML, mas invisível para quem está em tema escuro: o CSS do pacote tem `html.dark .logo-light { display: none }` e só exibe `.logo-dark` no escuro — e a Tarefa 129 configurou apenas a logo do tema claro. O tema vem do `localStorage`/preferência do sistema, definido no layout de auth.
 - **Implementado:** branch `feature/corrigir-logo-login-tema-escuro`; `branding.logo_dark` com o mesmo default `/images/logo-vila-renata.webp` em `config/tyro-login.php` + `TYRO_LOGIN_LOGO_DARK` no `.env.example` (cores vibrantes legíveis nos dois temas); teste passou a cobrir as duas variantes no `/login`.
 - **Validação:** Pint ✅; cache de config renovado (`logo_dark` conferido via `config:show`); `AdminLoginRedirectTest` → ✅ 3 testes / 11 assertions; `GET /login` servido contém `<img class="logo-light">` e `<img class="logo-dark">` com o mesmo `src`. **Produção:** subir a config (e a env) junto do lote T129–T133 e renovar o cache; no navegador, Ctrl+F5 se a página antiga estiver em cache.
+
+### Tarefa 135 — Logo quebrada no servidor local do PHP
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "logo esta quebrada" (página de login).
+- **Diagnóstico:** `GET /images/logo-vila-renata.webp` retornava `200` com `Content-Type: text/html` (HTML do Laravel, com cookies de sessão): o servidor local usado nos testes (`php -S -t public public/index.php`) roteia 100% das requisições pelo front-controller, inclusive arquivos estáticos — o navegador não exibe HTML como imagem. A validação da Tarefa 129 olhou só o status 200, não o content-type. Em produção (Apache) o estático é servido direto e não era afetado.
+- **Implementado:** branch `feature/logo-quebrada-servidor-php`; adicionado `admin/server.php` (router padrão do Laravel: retorna `false` para arquivo existente em `public/`, servindo o estático direto, e só então carrega o front-controller — o `php artisan serve` também passa a usá-lo); servidor local reiniciado com `php -S 127.0.0.1:8000 -t public server.php`.
+- **Validação:** Pint no `server.php` ✅; `HEAD /images/logo-vila-renata.webp` → `200`, `Content-Type: image/webp`, `Content-Length: 143462` (tamanho exato do arquivo); `GET /login` → 200. Nenhuma mudança nas views/config da logo.
 
 ---
 
