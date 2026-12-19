@@ -95,7 +95,7 @@
 81. ✅ Opção de mostrar senha no login (toggle mostrar/ocultar) — Tarefa 130
 82. ✅ Traduzir mensagens de erro de autenticação para PT-BR ("These credentials do not match our records." etc.) — Tarefa 131
 83. ✅ Logo Espaço Vila Renata no painel admin (sidebar) — Tarefa 132
-84. ⬜ Redirect pós-login para `/dashboard` (hoje cai na welcome em `/`) — Tarefa 133
+84. ✅ Redirect pós-login para `/dashboard` (hoje cai na welcome em `/`) — Tarefa 133
 
 ## Histórico de Tarefas
 
@@ -948,6 +948,13 @@
 - **Descrição:** Cliente: "só faltou a logo no admim" e "na página de login também" (a do login já tinha entrado na Tarefa 129).
 - **Implementado:** branch `feature/logo-no-admin`; branding do `tyro-dashboard` com `app_name` "Espaço Vila Renata", `logo`/`favicon`/`sidebar_logo` em `/images/logo-vila-renata.webp` (mesmo arquivo do login, em `admin/public/images/`) e `sidebar_logo_shape = rectangle` (logo larga com `object-fit: contain`, sem o corte circular) em `config/tyro-dashboard.php` + `TYRO_DASHBOARD_*` no `.env.example`; nos overrides `admin-sidebar`/`user-sidebar`, caminhos absolutos (`/...`) são usados direto, sem `Storage::url()` (que montaria `/storage/...`).
 - **Validação:** Pint ✅; `config:cache`/`view:cache` ✅ (`config:show` confere sidebar_logo e shape); `EditorContentMenusTest` → ✅ 2 testes / 24 assertions (inclui assert da logo na sidebar do editor); `GET /login` reconfere o `<img>` da logo. O E2E HTTP autenticado via curl esbarrou em redirect para `/login` (sessão/lockout das tentativas), substituído pelo teste feature com `actingAs` na mesma rota/layout. **Achado:** o redirect pós-login padrão do pacote cai na welcome (`/`), não no painel — registrado como Tarefa 133. **Produção:** subir config + os dois sidebars e renovar os caches.
+
+### Tarefa 133 — Redirect pós-login para `/dashboard`
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente confirmou ("sim") a execução da tarefa registrada a partir do achado na Tarefa 132.
+- **Diagnóstico:** `redirects.after_login` tinha default `/` em `config/tyro-login.php` (a welcome de `routes/web.php`, sem sidebar); todos os fluxos de conclusão de login do pacote (senha, OTP, passkey, 2FA, social e reset com login automático) lêem essa única chave.
+- **Implementado:** branch `feature/redirect-pos-login-dashboard`; default de `after_login` alterado para `/dashboard` em `config/tyro-login.php` + `TYRO_LOGIN_REDIRECT_AFTER_LOGIN=/dashboard` no `.env.example`; teste `AdminLoginRedirectTest`.
+- **Validação:** Pint ✅; cache de config renovado (`config:show tyro-login.redirects.after_login` → `/dashboard`); `AdminLoginRedirectTest` → ✅ 2 testes / 7 assertions — a 1ª rodada falhou com 419 (o pacote não usa o bypass de CSRF padrão dos testes), ajustada para o fluxo real (`GET /login` + `_token` da sessão) e aprovada na 2ª. **Produção:** subir `config/tyro-login.php` (o default resolve se a env não estiver setada no servidor) e renovar o cache de config.
 
 ---
 
