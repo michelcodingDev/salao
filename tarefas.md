@@ -116,7 +116,7 @@
 102. ✅ Spinner de loading em todos os botões "Salvando…" — Tarefa 151
 103. ✅ Capa automática nos vídeos (frame capturado no navegador) — Tarefa 152
 104. ✅ Coluna "Ativo" com labels verde/amarelo (Ativo/Inativo) nas tabelas — Tarefa 153
-105. 🔄 Vídeos no site: carrossel no desktop/tablet quando passarem de 3 — Tarefa 154
+105. ✅ Vídeos no site: carrossel no desktop/tablet quando passarem de 3 — Tarefa 154
 
 ## Histórico de Tarefas
 
@@ -1068,7 +1068,14 @@
 - **Descrição:** Cliente: "ativo 1 'ativo' … inativo … coloque label nas tabelas em vez de 1 ou 2, label verde e amarelo".
 - **Diagnóstico:** o ramo de badges do `resources/index` só respondia a `type === 'boolean'`, mas na config do Tyro os campos booleanos (`is_active`, `is_main`) são `type => 'checkbox'` — caíam no ramo genérico e exibiam o valor cru ("1"/vazio). Os testes da T141 eram **falsos positivos**: `assertSee('badge-success')`/`'Não'` casavam com regras/comentários do CSS publicado, não com badges reais.
 - **Implementado:** ramo de badge passa a cobrir `checkbox` sem relationship; na coluna rotulada "Ativo" os rótulos são **Ativo** (verde `badge-success`) / **Inativo** (amarelo `badge-warning`); demais colunas booleanas ("Vídeo Principal") mantêm Sim/Não. Teste atualizado para assinar o markup real (`badge-success">Ativo<`).
-- **Validação:** `ResourceTablesTest` → ✅ 7 testes / 36 assertions (agora com asserções de markup real); HTTP real como editor: Galeria → 200 com **9 badges reais** `<span class="badge badge-success">Ativo</span>` (antes exibia "1" cru); suíte completa → ✅ (ver próximo run).
+- **Validação:** `ResourceTablesTest` → ✅ 7 testes / 36 assertions (agora com asserções de markup real); HTTP real como editor: Galeria → 200 com **9 badges reais** `<span class="badge badge-success">Ativo</span>` (antes exibia "1" cru); suíte completa → ✅ 52 testes / 214 assertions.
+
+### Tarefa 154 — Vídeos no site: carrossel no desktop quando passarem de 3
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "no site em Vídeos se tiver mais de 3 colunas no desktop ou tablet cria um carrossel igual como fica no mobile".
+- **Contexto:** mobile/tablet (<1024px) já era carrossel horizontal com scroll-snap (T85); desktop (≥1024px) era grid fixo de 3 colunas — com 4+ vídeos quebrava em segunda fileira.
+- **Implementado:** `Videos.jsx` aplica a classe `videos-grid--carousel` quando `videos.length > 3` (até 3 mantém o grid); em `src/index.css`, `.videos-grid--carousel` replica exatamente as regras do carrossel mobile (flex, `overflow-x: auto`, `scroll-snap-type: x mandatory`, scrollbar escondida, `overscroll-behavior-inline: contain`, cartões `flex: 0 0 auto` com snap no início) e no desktop (`min-width: 1024px`) define a largura do cartão como `calc((100% - 3rem) / 3)` — 3 cartões por vez e o resto rola; `prefers-reduced-motion` cobre a nova classe (`scroll-behavior: auto`). Sem JS novo de navegação — igual ao mobile (swipe/trackpad), conforme pedido.
+- **Validação:** `Videos.test.jsx` (novo, padrão `vi.hoisted` + mock do `SiteContext` como no `Plans.test.jsx`) → ✅ 3 testes: até 3 vídeos = `videos-grid` puro; 4+ = `videos-grid videos-grid--carousel` com todos os cartões; sem vídeos = seção não renderiza. Suíte frontend → ✅ 3 arquivos / 6 testes (observação de ambiente: o pool `forks` em paralelo do vitest 5 no Node v25 morria com "Timeout waiting for worker to respond" **inclusive nos testes antigos** — `--no-file-parallelism` roda tudo verde; não é regressão do código). `npm run build` ✅ (8.88s; CSS 64.74 kB). Banco real com 4 vídeos (o cliente adicionou "meu video") → carrossel já ativo no desktop; screenshot headless indisponível (sem puppeteer/playwright no projeto) — conferir visualmente em `localhost:5173` em 1440px e 390px.
 
 ---
 

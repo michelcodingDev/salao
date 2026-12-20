@@ -3551,8 +3551,40 @@ svg {
   }
 }
 
+/* Mais de 3 vídeos: carrossel também no desktop, igual ao mobile/tablet
+   (T154) — o JSX aplica a classe só quando videos.length > 3. */
+.videos-grid--carousel {
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  padding: 0.5rem 0.25rem;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.videos-grid--carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.videos-grid--carousel .video-card {
+  flex: 0 0 auto;
+  width: min(85vw, 24rem);
+  scroll-snap-align: start;
+}
+
+@media (min-width: 1024px) {
+  /* No desktop, 3 cartões por vez (gap 1.5rem × 2) e o resto rola. */
+  .videos-grid--carousel .video-card {
+    width: calc((100% - 3rem) / 3);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .videos-grid {
+  .videos-grid,
+  .videos-grid--carousel {
     scroll-behavior: auto;
   }
 

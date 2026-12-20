@@ -68,6 +68,10 @@ export default function Videos() {
     return null;
   }
 
+  // Mais de 3 vídeos: carrossel no desktop também (igual ao mobile/tablet);
+  // até 3 mantém o grid de colunas.
+  const carousel = videos.length > 3;
+
   return (
     <section className="section section-videos" id="videos">
       <div className="container">
@@ -77,7 +81,7 @@ export default function Videos() {
           <p className="lead">Momentos especiais registrados em nossos salões.</p>
         </div>
 
-        <div className="videos-grid">
+        <div className={carousel ? "videos-grid videos-grid--carousel" : "videos-grid"}>
           {videos.map((video) => (
             <article
               className="video-card"
