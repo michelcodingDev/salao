@@ -129,9 +129,9 @@
                 </select>
 
                 @elseif($type === 'boolean')
-                <div class="form-check">
-                    <input type="checkbox" name="{{ $key }}" id="{{ $key }}" value="1" {{ old($key, $fieldValue) ? 'checked' : '' }} {!! $attributeHtml !!}>
-                    <label for="{{ $key }}">{{ $label }}</label>
+                <div class="toggle-projeto">
+                    <input type="checkbox" name="{{ $key }}" id="{{ $key }}" class="toggle-input visually-hidden" {{ old($key, $fieldValue) ? 'checked' : '' }}>
+                    <label for="{{ $key }}" class="toggle-label">{{ $label }}</label>
                 </div>
 
                 @elseif($type === 'password')

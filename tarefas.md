@@ -120,6 +120,7 @@
 106. ✅ Correção: cache `api.site` não invalidava conteúdo novo (vídeos atrasados no site) — Tarefa 155
 107. ✅ Setas no carrossel de vídeos quando passarem de 3 — Tarefa 156
 108. ✅ Toggle "Ativo" substituído por interruptor visual usando palette do projeto — Tarefa 158
+109. ✅ Toggle "Ativo" agora aplica nos recursos Tyro (atrações, cardápio, galeria, planos, depoimentos) via `model-form.blade.php` — Tarefa 159
 
 ## Histórico de Tarefas
 
