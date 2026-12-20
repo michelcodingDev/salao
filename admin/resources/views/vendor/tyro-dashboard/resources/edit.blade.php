@@ -425,6 +425,15 @@
     var resourceForm = document.getElementById('resource-form');
     if (resourceForm) {
         resourceForm.addEventListener('submit', function (e) {
+            // T152: não salva antes da capa do vídeo terminar de ser gerada.
+            if (window.__videoCoverPending) {
+                e.preventDefault();
+                var coverStatus = document.querySelector('[data-cover-status]');
+                if (coverStatus) {
+                    coverStatus.textContent = 'Aguarde — a capa do vídeo ainda está sendo gerada…';
+                }
+                return;
+            }
             var submitBtn = resourceForm.querySelector('button[type="submit"]');
             if (!submitBtn || submitBtn.dataset.submitting) {
                 return;
@@ -490,5 +499,202 @@
             });
         });
     }
+</script>
+<script>
+    // Capa automática do vídeo (T152): sem ffmpeg no servidor, o frame é
+    // capturado no próprio navegador (canvas) quando o vídeo é escolhido ou
+    // arrastado, e enviado ao endpoint de capas. No editar, trocar o vídeo
+    // regera a capa; capas manuais (./images/...) nunca são apagadas.
+    (function () {
+        var videoInput = document.getElementById('video_file');
+        var coverInput = document.getElementById('cover');
+
+        if (!videoInput || !coverInput) {
+            return; // Formulário que não é o de Vídeos — nada a fazer.
+        }
+
+        var captureUrl = @js(route('admin.videos.cover'));
+        var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+        var csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+
+        var status = document.createElement('p');
+        status.className = 'form-hint';
+        status.setAttribute('data-cover-status', '');
+        coverInput.insertAdjacentElement('afterend', status);
+
+        var preview = document.createElement('img');
+        preview.alt = 'Pré-visualização da capa gerada';
+        preview.loading = 'lazy';
+        preview.style.cssText = 'display:none; max-width: 180px; max-height: 100px; object-fit: cover; border-radius: 0.5rem; border: 1px solid var(--border); margin-top: 0.5rem;';
+        status.insertAdjacentElement('afterend', preview);
+
+        function showCover(url) {
+            preview.src = url;
+            preview.style.display = 'block';
+        }
+
+        function setStatus(message) {
+            status.textContent = message;
+        }
+
+        if (coverInput.value) {
+            showCover(coverInput.value);
+        }
+
+        function captureFrame(file) {
+            return new Promise(function (resolve, reject) {
+                var objectUrl = URL.createObjectURL(file);
+                var video = document.createElement('video');
+                var done = false;
+
+                function finish(error, blob) {
+                    if (done) {
+                        return;
+                    }
+                    done = true;
+                    URL.revokeObjectURL(objectUrl);
+                    if (error) {
+                        reject(error);
+                    } else {
+                        resolve(blob);
+                    }
+                }
+
+                video.muted = true;
+                video.playsInline = true;
+                video.preload = 'auto';
+                video.addEventListener('loadedmetadata', function () {
+                    video.currentTime = Math.min(1, (video.duration || 2) / 2);
+                });
+                video.addEventListener('seeked', function () {
+                    try {
+                        var canvas = document.createElement('canvas');
+                        canvas.width = video.videoWidth || 640;
+                        canvas.height = video.videoHeight || 360;
+                        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+                        canvas.toBlob(function (blob) {
+                            if (blob) {
+                                finish(null, blob);
+                            } else {
+                                finish(new Error('toBlob'));
+                            }
+                        }, 'image/jpeg', 0.85);
+                    } catch (e) {
+                        finish(e);
+                    }
+                });
+                video.addEventListener('error', function () {
+                    finish(new Error('load'));
+                });
+                setTimeout(function () {
+                    finish(new Error('timeout'));
+                }, 15000);
+                video.src = objectUrl;
+            });
+        }
+
+        function uploadCover(blob) {
+            var data = new FormData();
+            data.append('cover', blob, 'capa.jpg');
+            data.append('previous_cover', coverInput.value || '');
+
+            setStatus('Gerando capa a partir do vídeo…');
+
+            return fetch(captureUrl, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin',
+                body: data,
+            }).then(function (response) {
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                return response.json();
+            }).then(function (payload) {
+                coverInput.value = payload.url;
+                showCover(payload.url);
+                setStatus('Capa gerada automaticamente a partir de um frame do vídeo.');
+            });
+        }
+
+        function handleVideoFile() {
+            var file = videoInput.files && videoInput.files[0];
+
+            if (!file || !file.type || file.type.indexOf('video/') !== 0) {
+                return;
+            }
+
+            window.__videoCoverPending = true;
+
+            captureFrame(file)
+                .then(uploadCover)
+                .catch(function () {
+                    setStatus('Não foi possível gerar a capa automaticamente — preencha o campo Capa manualmente.');
+                })
+                .then(function () {
+                    window.__videoCoverPending = false;
+                });
+        }
+
+        videoInput.addEventListener('change', handleVideoFile);
+
+        // Drop (T139) define input.files via DataTransfer, o que não dispara
+        // `change` — escutamos o drop da dropzone também.
+        var zone = videoInput.closest('.upload-dropzone');
+
+        if (zone) {
+            zone.addEventListener('drop', function () {
+                setTimeout(handleVideoFile, 0);
+            });
+        }
+
+        // Editar um vídeo já cadastrado sem capa: permite gerar a partir do
+        // arquivo atual (o campo src guarda o caminho uploads/... do vídeo).
+        var srcInput = document.getElementById('src');
+
+        function currentVideoUrl() {
+            if (!srcInput) {
+                return null;
+            }
+            var value = srcInput.value.trim();
+            return value.indexOf('uploads/') === 0 ? '/storage/' + value : null;
+        }
+
+        if (currentVideoUrl() && !coverInput.value) {
+            var regenButton = document.createElement('button');
+            regenButton.type = 'button';
+            regenButton.className = 'btn btn-ghost';
+            regenButton.style.marginTop = '0.5rem';
+            regenButton.textContent = 'Gerar capa do vídeo atual';
+            regenButton.addEventListener('click', function () {
+                regenButton.disabled = true;
+                window.__videoCoverPending = true;
+                setStatus('Gerando capa a partir do vídeo…');
+
+                fetch(currentVideoUrl())
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error('HTTP ' + response.status);
+                        }
+                        return response.blob();
+                    })
+                    .then(captureFrame)
+                    .then(uploadCover)
+                    .catch(function () {
+                        setStatus('Não foi possível gerar a capa automaticamente — preencha o campo Capa manualmente.');
+                    })
+                    .then(function () {
+                        window.__videoCoverPending = false;
+                        regenButton.disabled = false;
+                    });
+            });
+
+            preview.insertAdjacentElement('afterend', regenButton);
+        }
+    })();
 </script>
 @endsection

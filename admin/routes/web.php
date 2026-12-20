@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ResourceReorderController;
 use App\Http\Controllers\Admin\SiteSettingsController;
 use App\Http\Controllers\Admin\VideoController;
+use App\Http\Controllers\Admin\VideoCoverController;
 use App\Models\Video;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,12 @@ Route::get('/test-video', function () {
 Route::post('dashboard/resources/{resource}/reorder', ResourceReorderController::class)
     ->middleware('auth')
     ->name('admin.resources.reorder');
+
+// Capa do vídeo: recebe o frame capturado no navegador (canvas) do upload,
+// grava em uploads/ e devolve o caminho para o campo Capa (T152).
+Route::post('admin/videos/cover', [VideoCoverController::class, 'store'])
+    ->middleware('auth')
+    ->name('admin.videos.cover');
 
 // Configurações do Site — página única (Hero + Contato); o link da sidebar
 // no Tyro aponta para cá em vez do CRUD de tabela do recurso site_settings.
