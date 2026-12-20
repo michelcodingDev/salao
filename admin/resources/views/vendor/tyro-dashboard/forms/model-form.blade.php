@@ -103,7 +103,7 @@
                     @endforeach
                 </div>
 
-                @elseif($isOptionField && $type === 'checkbox')
+                @elseif($isOptionField && $type === 'checkbox' && $selectOptions)
                 <div class="checkbox-group">
                     @foreach($selectOptions as $optionValue => $optionLabel)
                     <div class="form-check">
@@ -128,11 +128,12 @@
                     @endforeach
                 </select>
 
-                @elseif($type === 'boolean')
-                <div class="form-check">
-                    <input type="checkbox" name="{{ $key }}" id="{{ $key }}" value="1" {{ old($key, $fieldValue) ? 'checked' : '' }} {!! $attributeHtml !!}>
-                    <label for="{{ $key }}">{{ $label }}</label>
-                </div>
+                @elseif($type === 'boolean' || ($type === 'checkbox' && ! $selectOptions && $label === 'Ativo'))
+                <label class="toggle-projeto" for="{{ $key }}">
+                    <input type="checkbox" name="{{ $key }}" id="{{ $key }}" class="toggle-input visually-hidden" {{ old($key, $fieldValue) ? 'checked' : '' }}>
+                    <span class="toggle-slider {{ old($key, $fieldValue) ? 'toggle-slider-success' : 'toggle-slider-warning' }}"></span>
+                    <span class="toggle-label">{{ old($key, $fieldValue) ? 'Ativo' : 'Inativo' }}</span>
+                </label>
 
                 @elseif($type === 'password')
                 <input type="password" name="{{ $key }}" id="{{ $key }}" class="form-input @error($key) is-invalid @enderror" placeholder="{{ $isEdit ? 'Leave blank to keep current' : ($field['placeholder'] ?? '') }}" autocomplete="new-password" {{ ($field['readonly'] ?? false) ? 'readonly' : '' }} {!! $attributeHtml !!}>

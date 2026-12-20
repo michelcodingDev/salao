@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSite } from "../lib/SiteContext";
 
 export default function Hero() {
+  const { contact, status } = useSite();
+  const heroTitle = contact.hero_title || "A festa perfeita";
+  // Vídeo do hero cadastrado no admin (Configurações do Site): a chave
+  // `hero_video` guarda o caminho no storage público (ex.: uploads/x.mp4).
+  // Sem envio, o hero mantém o vídeo padrão do site.
+  const heroVideoSrc = contact.hero_video ? `/storage/${contact.hero_video}` : null;
+  const heroLead = contact.hero_lead || "Salão com jogos de mesas, buffet de frituras, hotdogs feitos na hora, serviço de garçom, piscina, cama elástica e pipoca com algodão doce. Tudo pronto para a sua festa de até 60 convidados.";
   const videoRef = useRef(null);
   const [soundOn, setSoundOn] = useState(false);
   // Movimento reduzido: nem monta o vídeo — fica só a foto de fundo.
@@ -74,7 +82,7 @@ export default function Hero() {
             // sem ela o autoplay é bloqueado. Forçamos no ref callback.
             ref={setVideoRef}
             className="hero-video"
-            src="./videos/hero.mp4"
+            src={heroVideoSrc || "./videos/hero.mp4"}
             poster="./images/hero-poster.jpg"
             autoPlay
             muted
@@ -91,12 +99,10 @@ export default function Hero() {
         <div className="hero-copy">
           <p className="eyebrow">Salão de Festas</p>
           <h1>
-            A festa perfeita tem <span className="accent">pacote</span>.
+            {heroTitle}.
           </h1>
           <p className="lead">
-            Salão com jogos de mesas, buffet de frituras, hotdogs feitos na hora, serviço de
-            garçom, piscina, cama elástica e pipoca com algodão doce. Tudo pronto para a sua
-            festa de até 60 convidados.
+            {heroLead}
           </p>
           <div className="hero-actions">
             <a className="btn btn-gold" href="#planos">

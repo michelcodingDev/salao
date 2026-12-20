@@ -12,6 +12,12 @@ export default defineConfig({
         target: process.env.VITE_API_PROXY_TARGET || "http://127.0.0.1:8000",
         changeOrigin: true,
       },
+      // Uploads do admin (storage/app/public) — em produção site e API são
+      // same-origin; em dev o proxy faz o /storage/... resolver no PHP.
+      "/storage": {
+        target: process.env.VITE_API_PROXY_TARGET || "http://127.0.0.1:8000",
+        changeOrigin: true,
+      },
     },
   },
   test: {

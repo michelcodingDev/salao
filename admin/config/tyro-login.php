@@ -243,21 +243,21 @@ return [
     'branding' => [
         // Your application name shown on all auth pages
         // Defaults to APP_NAME from Laravel config, or 'Laravel' if not set
-        'app_name' => env('TYRO_LOGIN_APP_NAME', env('APP_NAME', 'Laravel')),
+        'app_name' => env('TYRO_LOGIN_APP_NAME', 'Espaço Vila Renata'),
 
         // Logo URL (recommended: SVG or high-res PNG)
         // Set to null to use text-based logo with app name
         // Example: 'https://yourapp.com/logo.svg' or '/images/logo.png'
-        'logo' => env('TYRO_LOGIN_LOGO', null),
+        'logo' => env('TYRO_LOGIN_LOGO', '/images/logo-vila-renata.webp'),
 
         // Dark mode logo URL (falls back to the light logo when not set)
         // Example: 'https://yourapp.com/logo-dark.svg' or '/images/logo-dark.png'
-        'logo_dark' => env('TYRO_LOGIN_LOGO_DARK', null),
+        'logo_dark' => env('TYRO_LOGIN_LOGO_DARK', '/images/logo-vila-renata.webp'),
 
         // Logo height for proper display scaling
         // Accepts any valid CSS height value (px, rem, etc.)
         // Common values: '32px', '48px', '3rem'
-        'logo_height' => env('TYRO_LOGIN_LOGO_HEIGHT', '48px'),
+        'logo_height' => env('TYRO_LOGIN_LOGO_HEIGHT', '72px'),
 
         // Logo border radius for rounded logos (e.g. '50%' for full circle, '8px' for rounded corners)
         // Default is '0' to maintain backward compatibility
@@ -286,7 +286,7 @@ return [
     |
     */
     'redirects' => [
-        'after_login' => env('TYRO_LOGIN_REDIRECT_AFTER_LOGIN', '/'),
+        'after_login' => env('TYRO_LOGIN_REDIRECT_AFTER_LOGIN', '/dashboard'),
         'after_logout' => env('TYRO_LOGIN_REDIRECT_AFTER_LOGOUT', '/login'),
         'after_register' => env('TYRO_LOGIN_REDIRECT_AFTER_REGISTER', '/'),
         'after_email_verification' => env('TYRO_LOGIN_REDIRECT_AFTER_EMAIL_VERIFICATION', '/login'),
@@ -548,6 +548,11 @@ return [
     | submissions without requiring external services.
     |
     */
+    // Message shown when a suspended account tries to log in
+    'suspension' => [
+        'message' => 'Sua conta está suspensa. Entre em contato com o suporte para mais informações.',
+    ],
+
     'captcha' => [
         // Whether captcha is enabled on login form
         'enabled_login' => env('TYRO_LOGIN_CAPTCHA_LOGIN', false),
@@ -562,7 +567,7 @@ return [
         'placeholder' => env('TYRO_LOGIN_CAPTCHA_PLACEHOLDER', 'Enter the answer'),
 
         // Error message when captcha is incorrect
-        'error_message' => env('TYRO_LOGIN_CAPTCHA_ERROR', 'Incorrect answer. Please try again.'),
+        'error_message' => env('TYRO_LOGIN_CAPTCHA_ERROR', 'Resposta incorreta. Tente novamente.'),
 
         // Minimum number for math operation
         'min_number' => env('TYRO_LOGIN_CAPTCHA_MIN', 1),
@@ -616,13 +621,13 @@ return [
         'resend_button' => env('TYRO_LOGIN_OTP_RESEND_BUTTON', 'Resend Code'),
 
         // Error message when OTP is incorrect
-        'error_message' => env('TYRO_LOGIN_OTP_ERROR', 'Invalid or expired verification code.'),
+        'error_message' => env('TYRO_LOGIN_OTP_ERROR', 'Código de verificação inválido ou expirado.'),
 
         // Success message when OTP is resent
         'resend_success' => env('TYRO_LOGIN_OTP_RESEND_SUCCESS', 'A new verification code has been sent to your email.'),
 
         // Error message when max resends reached
-        'max_resend_error' => env('TYRO_LOGIN_OTP_MAX_RESEND_ERROR', 'Maximum resend attempts reached. Please try logging in again.'),
+        'max_resend_error' => env('TYRO_LOGIN_OTP_MAX_RESEND_ERROR', 'Número máximo de reenvios atingido. Faça login novamente.'),
 
         // Background title (for split layouts)
         'background_title' => env('TYRO_LOGIN_OTP_BG_TITLE', 'Almost There!'),
@@ -803,10 +808,10 @@ return [
 
         // Error messages
         'messages' => [
-            'account_not_found' => 'No account found with this email. Please register first.',
-            'email_required' => 'Email address is required for social login.',
-            'provider_error' => 'An error occurred with the social login provider.',
-            'account_disabled' => 'Social login is not available for your account.',
+            'account_not_found' => 'Nenhuma conta foi encontrada com este e-mail. Cadastre-se primeiro.',
+            'email_required' => 'O endereço de e-mail é obrigatório para o login social.',
+            'provider_error' => 'Ocorreu um erro com o provedor de login social.',
+            'account_disabled' => 'O login social não está disponível para a sua conta.',
         ],
     ],
 
@@ -854,13 +859,13 @@ return [
         'auto_redirect' => env('TYRO_LOGIN_LOCKOUT_AUTO_REDIRECT', true),
 
         // Lockout page message (supports :minutes placeholder)
-        'message' => env('TYRO_LOGIN_LOCKOUT_MESSAGE', 'Too many failed login attempts. Please try again in :minutes minutes.'),
+        'message' => env('TYRO_LOGIN_LOCKOUT_MESSAGE', 'Muitas tentativas de login falhas. Tente novamente em :minutes minutos.'),
 
         // Lockout page title
-        'title' => env('TYRO_LOGIN_LOCKOUT_TITLE', 'Account Temporarily Locked'),
+        'title' => env('TYRO_LOGIN_LOCKOUT_TITLE', 'Conta Temporariamente Bloqueada'),
 
         // Lockout page subtitle/explanation
-        'subtitle' => env('TYRO_LOGIN_LOCKOUT_SUBTITLE', 'For your security, we\'ve temporarily locked your account.'),
+        'subtitle' => env('TYRO_LOGIN_LOCKOUT_SUBTITLE', 'Por segurança, bloqueamos temporariamente a sua conta.'),
     ],
 
     /*

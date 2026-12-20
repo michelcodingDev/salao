@@ -100,20 +100,71 @@ Para trocar uma foto, substitua o arquivo mantendo o mesmo nome e a referência 
 - Domínio real: `https://espaçovilarenata.com.br/` — nas URLs absolutas de SEO (canonical, `og:url`, `og:image`, `twitter:image`, `public/sitemap.xml`, `public/robots.txt`) é usada a forma ASCII/punycode `https://xn--espaovilarenata-hmb.com.br/` (mesmo domínio, formato exigido por crawlers e pelo protocolo de sitemap).
 - `og:image` e `twitter:image` apontam para a imagem local `images/hero.jpg` (via URL absoluta).
 - Criados `public/sitemap.xml` e `public/robots.txt`.
-- Credenciais do admin (e-mail/senha) estão em `.env.example` (não no README).
+- Credenciais do admin (e-mail/senha) estão em `.env.example` e na seção Admin abaixo.
 
 ## Admin — Painel administrativo (Laravel + TyroLabs)
 
-- **URL do painel:** `http://localhost:8000/dashboard`
-- Credenciais (e-mail/senha) do ambiente local estão em `.env.example`.
+- **Login de acesso (painel):**
+  - **Local:** `http://localhost:8000/dashboard`
+  - **Produção:** `https://espacovilarenata.42web.io/dashboard` (InfinityFree — API pública em `/api/v1/*`; estrutura site+admin na raiz, ver seção abaixo. O subdomínio `https://adminvilarenata.42web.io/dashboard` também responde o mesmo painel.)
+- **E-mail de acesso:** `admin@salao.com` (papéis `admin` + `super-admin` — acesso total aos menus de conteúdo)
+- **Senha de acesso:** `Vila@2BDE597EEEAE26!` (trocar no primeiro acesso; as credenciais também estão em `.env.example`)
+- **Login do editor (somente-conteúdo):** `http://localhost:8000/login` — `editor@salao.com` / `admin123456` (papel `editor`; após entrar, vê apenas o menu **Recursos** — Atrações, Cardápio, Galeria, Planos, Depoimentos, FAQs, Configurações do Site, Vídeos — sem Painel/Perfil/Mídia/admin; trocar a senha no primeiro acesso em produção)
 - O painel (TyroLabs) expõe os CRUDs de conteúdo (attractions, menu_items, gallery_photos,
   packages, package_features, testimonials, faqs, site_settings) e configurações.
 - A API pública (`/api/v1/*`) é somente leitura; a escrita de conteúdo fica no painel.
+
+## Produção — InfinityFree (site + admin no mesmo domínio)
+
+- **Laravel publicado:** `https://adminvilarenata.42web.io/` — raiz do Laravel, API em `/api/v1/*` e painel em `/dashboard`
+  (verificado em 18/12/2026: API devolvendo o conteúdo real do banco e TyroLabs carregando).
+- **Estrutura definitiva (o host limita a criação de subdomínios):** site e admin **no mesmo domínio/pasta** —
+  front na raiz e Laravel em `/admin/`, para o fetch ser same-origin:
+
+  ```
+  htdocs/
+  ├── index.html, assets/, images/, videos/...   ← front (site.zip) na raiz
+  ├── admin/                                      ← public/ do Laravel adaptado
+  │     index.php (aponta para ../painel), .htaccess (RewriteBase /admin/)
+  └── painel/                                     ← núcleo do Laravel (sem public/)
+        .htaccess (deny-all — sem acesso web ao código/.env)
+  ```
+
+  - Front consome a API em `/admin/api/v1` (**relativo** — build com `VITE_API_URL=/admin/api/v1`);
+    painel em `https://espacovilarenata.42web.io/admin/dashboard`;
+    `APP_URL=https://espacovilarenata.42web.io/admin` no `.env` do servidor (modelo em `admin/.env.production.example`).
+  - Artefatos prontos em `deploy-infinityfree/` (`admin/` adaptado, `painel/.htaccess`) e passo a passo
+    completo em `deploy-infinityfree/INSTRUCOES.txt`. O subdomínio `adminvilarenata` pode ser abandonado
+    depois que essa estrutura estiver no ar.
+- **CORS (`admin/config/cors.php`):** origens permitidas `https://espacovilarenata.42web.io`,
+  `https://adminvilarenata.42web.io` e localhost `5173`/`4173` (paths `api/*`), validado localmente
+  (GET devolve o header específico; origem estranha não recebe; preflight 204).
+  **Cross-origin front→API não funciona no InfinityFree:** o anti-bot responde ao fetch de outra origem com a
+  página de desafio JS (sem `Access-Control-Allow-Origin`) antes de a requisição chegar ao PHP — verificado via
+  CDP em 18/12/2026. Por isso front e API ficam no mesmo domínio.
+- **Banco de dados:** dump local `admin/database-export.sql` (MySQL, 32 tabelas/107 registros, importação
+  testada) — arquivo **gitignored, nunca commitar** (contém usuário/sessões); importar no MySQL do host.
+  Login do painel: ver seção Admin acima (trocar a senha no primeiro acesso em produção).
+- **Pacotes locais (não versionados):** `site.zip` (front p/ estrutura `/admin/`), `admin.zip` (upload do Laravel)
+  e **`site-admin-raiz.zip`** — zip único com front + núcleo do Laravel + `index.php`/`.htaccess` fundidos de
+  `deploy-infinityfree/raiz/` para extrair **direto na raiz do htdocs** (front em `/`, painel em `/dashboard`,
+  API em `/api/v1` relativo). O zip **não** contém `.env` (o do servidor é preservado; `APP_URL` sem `/admin`
+  nessa estrutura) nem o dump do banco. Passo a passo na variante raiz em `deploy-infinityfree/INSTRUCOES.txt`.
 
 ## Validação
 - ✅ `npm run build` — passa sem erros (49 módulos · CSS ~54 kB · JS ~265 kB)
 - ✅ Dev server — `http://localhost:5173`
 - ✅ Preview produção — `http://localhost:3000`
+
+## Commits e restauração (regra obrigatória)
+
+Sempre que for fazer um ajuste, correção ou criar uma nova feature, **commit antes de começar**. Só assim é possível restaurar o estado anterior com `git checkout` / `git reset` se algo der errado.
+
+- Nunca deixe trabalho solto no working tree ao final de uma sessão.
+- Use Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, `style:`), mensagem curta no imperativo em português.
+- Um commit por tarefa, enxuto.
+- Fluxo: `feature/<slug>` (a partir de `develop`) → merge em `develop` → `release/*` → merge em `main` + tag.
+- Antes de qualquer alteração: `git status` para conferir o working tree.
 
 ## Pendências conhecidas
 - WhatsApp ainda com número placeholder (`CONTACT.whatsappNumber` em `src/data/site.js`).

@@ -13,8 +13,11 @@ dist/
 admin/.env
 admin/.env.*
 !admin/.env.example
+!admin/.env.production.example
 
 # Laravel / admin
+/admin/database-export.sql
+/admin/criar-usuario-admin.sql
 admin/vendor/
 admin/database/*.sqlite
 admin/database/*.sqlite-journal
@@ -45,6 +48,9 @@ Thumbs.db
 /palco.png
 /printcardapio.png
 /remover.png
+/site.zip
+/site-raiz.zip
+/site-admin-raiz.zip
 
 # Scripts de depuração do admin
 /admin/check_db.php

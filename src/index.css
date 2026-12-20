@@ -3500,10 +3500,12 @@ svg {
   transform: scale(1.05);
 }
 
-.video-modal-content iframe {
+.video-modal-content iframe,
+.video-modal-content video {
   width: 100%;
   height: 450px;
   display: block;
+  background: var(--ink);
 }
 
 .video-modal-content h3 {
@@ -3543,13 +3545,127 @@ svg {
     scroll-snap-align: start;
   }
 
-  .video-modal-content iframe {
+  .video-modal-content iframe,
+  .video-modal-content video {
     height: 250px;
   }
 }
 
+/* Mais de 3 vídeos: carrossel também no desktop, igual ao mobile/tablet
+   (T154) — o JSX aplica a classe só quando videos.length > 3. */
+.videos-grid--carousel {
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  padding: 0.5rem 0.25rem;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.videos-grid--carousel::-webkit-scrollbar {
+  display: none;
+}
+
+/* Arrastar com o mouse (T157): cursor de pegada e, durante o arrasto,
+   snap/scroll-smooth desligados para o scrollLeft acompanhar o ponteiro. */
+.videos-grid--carousel {
+  cursor: grab;
+}
+
+.videos-grid--carousel.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+.videos-grid--carousel img {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+.videos-grid--carousel .video-card {
+  flex: 0 0 auto;
+  width: min(85vw, 24rem);
+  scroll-snap-align: start;
+}
+
+@media (min-width: 1024px) {
+  /* No desktop, 3 cartões por vez (gap 1.5rem × 2) e o resto rola. */
+  .videos-grid--carousel .video-card {
+    width: calc((100% - 3rem) / 3);
+  }
+}
+
+/* Setas do carrossel de vídeos (T156) — mesmo vocabulário visual das
+   setas do cardápio (círculo ink, ícone branco, hover green-dark). */
+.videos-carousel {
+  position: relative;
+}
+
+.videos-seta {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--white);
+  cursor: pointer;
+  box-shadow: 0 12px 22px -14px rgba(11, 46, 51, 0.7);
+  transition:
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.videos-seta svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.videos-seta:hover {
+  background: var(--green-dark);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.videos-seta--prev {
+  left: 0.5rem;
+}
+
+.videos-seta--next {
+  right: 0.5rem;
+}
+
+@media (max-width: 420px) {
+  .videos-seta {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .videos-grid {
+  .videos-seta {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .videos-grid,
+  .videos-grid--carousel {
     scroll-behavior: auto;
   }
 
@@ -4123,4 +4239,67 @@ svg {
     animation: none;
     background: var(--line);
   }
+}
+
+/* ============ Toggle personalizado com palette do projeto ============ */
+
+.toggle-projeto {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+
+.toggle-projeto .toggle-input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+}
+
+.toggle-projeto .toggle-slider {
+    position: relative;
+    flex: 1;
+    height: 1.6rem;
+    background: color-mix(in srgb, var(--gray-200) 50%, var(--white));
+    border-radius: 9999px;
+    transition: background 0.2s ease;
+    border: 2px solid var(--gray-300);
+}
+
+.toggle-projeto .toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 1.2rem;
+    width: 1.2rem;
+    left: 0.2rem;
+    bottom: 0.2rem;
+    background: var(--ink);
+    border-radius: 50%;
+    transition: transform 0.2s ease, background 0.2s ease;
+    box-shadow: 0 1px 2px 0 rgba(11, 46, 51, 0.15);
+}
+
+.toggle-projeto .toggle-input:checked + .toggle-slider {
+    background: var(--success);
+    border-color: var(--success);
+}
+
+.toggle-projeto .toggle-input:checked + .toggle-slider:before {
+    transform: translateX(2.6rem);
+}
+
+.toggle-projeto .toggle-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toggle-projeto .toggle-slider,
+    .toggle-projeto .toggle-slider:before {
+        transition: none;
+    }
 }

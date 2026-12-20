@@ -1499,11 +1499,21 @@
     }
 
     /* Toggle Switch - shadcn style */
+    .toggle-projeto {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--foreground);
+        touch-action: manipulation;
+    }
+
     .toggle-label {
         display: flex;
         align-items: center;
         gap: 0.75rem;
-        cursor: pointer;
     }
 
     .toggle-input {
@@ -1515,25 +1525,26 @@
 
     .toggle-slider {
         position: relative;
-        width: 44px;
-        height: 24px;
+        width: 48px;
+        height: 28px;
         background-color: var(--input);
-        border-radius: 24px;
-        transition: 0.2s;
+        border-radius: 28px;
+        transition: background-color 0.2s ease;
         flex-shrink: 0;
+        cursor: pointer;
     }
 
     .toggle-slider:before {
         position: absolute;
         content: "";
-        height: 20px;
-        width: 20px;
+        height: 24px;
+        width: 24px;
         left: 2px;
-        bottom: 2px;
+        top: 2px;
         background-color: white;
-        transition: 0.2s;
+        transition: transform 0.2s ease;
         border-radius: 50%;
-        box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.1);
+        box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.15);
     }
 
     .toggle-input:checked + .toggle-slider {
@@ -1562,6 +1573,26 @@
         font-size: 0.9375rem;
         font-weight: 500;
         color: var(--foreground);
+    }
+
+    /* Toggle usado nos formulários de criar/editar (Ativo/Inativo) */
+    .toggle-projeto {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+    }
+
+    .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
     }
 
     /* Badges - shadcn style */
@@ -3076,6 +3107,282 @@
                 opacity: 0;
                 transform: translateY(-100%);
             }
+        }
+    }
+
+    /* Resource tables (T138): cleaner rows, thumbnails and actions dropdown */
+    .table-container .table thead th {
+        background: var(--muted);
+        color: var(--muted-foreground);
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .table-container .table tbody tr {
+        transition: background-color 0.15s ease;
+    }
+
+    .table-container .table tbody tr:hover {
+        background: var(--muted);
+    }
+
+    .table-container .table td {
+        vertical-align: middle;
+    }
+
+    .resource-thumb {
+        display: block;
+        width: 64px;
+        height: 48px;
+        object-fit: cover;
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px color-mix(in srgb, var(--foreground) 12%, transparent);
+    }
+
+    .actions-dropdown {
+        position: relative;
+        display: inline-block;
+        text-align: left;
+    }
+
+    .actions-dropdown-menu {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        z-index: 40;
+        min-width: 9.5rem;
+        padding: 0.35rem;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 0.625rem;
+        box-shadow: 0 10px 24px color-mix(in srgb, var(--foreground) 18%, transparent);
+    }
+
+    .actions-dropdown.open .actions-dropdown-menu {
+        display: block;
+    }
+
+    .actions-dropdown-item {
+        display: flex;
+        width: 100%;
+        padding: 0.5rem 0.65rem;
+        border: 0;
+        border-radius: 0.4rem;
+        background: none;
+        color: var(--foreground);
+        font: inherit;
+        font-size: 0.9rem;
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .actions-dropdown-item:hover,
+    .actions-dropdown-item:focus-visible {
+        background: var(--muted);
+    }
+
+    .actions-dropdown-danger {
+        color: var(--destructive);
+    }
+
+    .actions-dropdown-toggle:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .table-container .table tbody tr {
+            transition: none;
+        }
+    }
+
+    /* Upload dropzone (T139): drag or click to upload photo/video */
+    .upload-dropzone {
+        position: relative;
+    }
+
+    .upload-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        opacity: 0;
+    }
+
+    .upload-dropzone-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 1.75rem 1rem;
+        border: 2px dashed var(--border);
+        border-radius: 1rem;
+        background: var(--muted);
+        color: var(--muted-foreground);
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .upload-dropzone-area:hover,
+    .upload-dropzone.is-dragover .upload-dropzone-area {
+        border-color: var(--primary);
+        background: var(--accent);
+        color: var(--foreground);
+    }
+
+    .upload-dropzone-area svg {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .upload-title {
+        color: var(--foreground);
+        font-weight: 600;
+    }
+
+    .upload-hint {
+        font-size: 0.85rem;
+    }
+
+    .upload-input:focus-visible + .upload-dropzone-area {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    /* Feedback "Arquivo anexado" (T167/T169) */
+    .upload-dropzone.upload-success .upload-dropzone-area {
+        border: 3px solid var(--success);
+        background: color-mix(in srgb, var(--success), transparent 88%);
+        color: var(--success);
+    }
+    .upload-dropzone.upload-success .upload-title {
+        color: var(--success);
+    }
+    .upload-dropzone.upload-success .upload-hint {
+        color: var(--success);
+    }
+
+    /* Drag to reorder (T139) */
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .drag-col {
+        width: 2.5rem;
+    }
+
+    .drag-handle {
+        display: inline-flex;
+        padding: 0.35rem;
+        border: 0;
+        background: transparent;
+        color: var(--muted-foreground);
+        cursor: grab;
+        line-height: 0;
+    }
+
+    .drag-handle:active {
+        cursor: grabbing;
+    }
+
+    .drag-handle:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+        border-radius: 0.375rem;
+    }
+
+    .drag-handle svg {
+        width: 1.15rem;
+        height: 1.15rem;
+    }
+
+    tr.dragging-row {
+        opacity: 0.45;
+    }
+
+    tr.drag-over-before {
+        box-shadow: inset 0 3px 0 var(--primary);
+    }
+
+    tr.drag-over-after {
+        box-shadow: inset 0 -3px 0 var(--primary);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .upload-dropzone-area {
+            transition: none;
+        }
+    }
+
+    /* Resource tables (T141): active Sim/Não labels and plan features repeater */
+    .table-container .badge-success {
+        background-color: color-mix(in srgb, var(--success) 22%, transparent);
+        color: var(--success);
+        font-weight: 600;
+    }
+
+    .table-container .badge-warning {
+        background-color: color-mix(in srgb, var(--warning) 28%, transparent);
+        color: var(--warning);
+        font-weight: 600;
+    }
+
+    .feature-repeater-items {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 0.65rem;
+    }
+
+    .feature-repeater-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .feature-repeater-row .form-input {
+        flex: 1;
+    }
+
+    /* Loading em botões de submit ("Salvando…") — mesmo padrão visual do
+       "Enviando..." do login. O keyframe `spin` já existe acima (.spinner).
+       `.btn` é inline-flex com gap, então o espaçamento vem do gap. */
+    .btn.loading {
+        position: relative;
+        opacity: 0.8;
+        cursor: wait;
+    }
+
+    .btn.loading::after {
+        content: '';
+        display: inline-block;
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid transparent;
+        border-top-color: currentColor;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        vertical-align: middle;
+        flex-shrink: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .btn.loading::after {
+            animation: none;
         }
     }
 </style>

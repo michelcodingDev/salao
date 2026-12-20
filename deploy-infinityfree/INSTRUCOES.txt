@@ -1,0 +1,55 @@
+SITE + ADMIN NA MESMA PASTA (InfinityFree — um subdominio so)
+===============================================================
+
+Estrutura final no htdocs do dominio (ex.: espacovilarenata.42web.io):
+
+  htdocs/
+    index.html, assets/, images/, videos/, favicon...   <- SITE (front) na raiz
+    admin/                                               <- public/ do Laravel adaptado
+    painel/                                              <- nucleo do Laravel (sem acesso web)
+
+PASSO A PASSO (File Manager do InfinityFree, dominio espacovilarenata.42web.io):
+
+1. SITE NA RAIZ
+   - Envie o site.zip (raiz do projeto local) para o htdocs e extraia (sobrescreve o front antigo).
+   - Esse build busca a API em /admin/api/v1 (relativo) — mesmo dominio, sem erro de CORS.
+
+2. NUCLEO DO LARAVEL EM painel/
+   - Envie o admin.zip para o htdocs, extraia e renomeie a pasta extraida de "admin" para "painel".
+   - Apague a pasta painel/public (nao e usada nessa estrutura).
+   - Coloque o arquivo deploy-infinityfree/painel/.htaccess dentro de painel/ (bloqueia acesso web ao nucleo).
+   - No painel/.env, ajuste: APP_URL=https://espacovilarenata.42web.io/admin
+   - Apague os .php de painel/bootstrap/cache/ (config nova sera gerada).
+
+3. PUBLIC DO LARAVEL EM admin/
+   - Crie a pasta admin/ no htdocs e envie para ela os arquivos de deploy-infinityfree/admin/
+     (index.php ja aponta para ../painel, .htaccess ja tem RewriteBase /admin/).
+
+4. TESTE
+   - Site:  https://espacovilarenata.42web.io/
+   - Painel: https://espacovilarenata.42web.io/admin/dashboard
+   - Login: editor@salao.com / admin123456 (trocar a senha no primeiro acesso!)
+
+O subdominio adminvilarenata.42web.io pode ser abandonado depois que essa estrutura funcionar.
+
+OPCAO RAIZ — ZIP UNICO (site + admin os dois na raiz)
+=======================================================
+
+Arquivo: site-admin-raiz.zip (raiz do projeto local)
+Conteudo: front (index.html/assets/images/videos) + nucleo do Laravel (app, config,
+vendor, routes...) + index.php e .htaccess fundidos de deploy-infinityfree/raiz/.
+O zip NAO contem .env (o do servidor e preservado) nem o dump do banco.
+
+Passos no File Manager (dominio espacovilarenata.42web.io):
+1. Apague os arquivos antigos da raiz do htdocs (front anterior) — cuidado p/ nao apagar
+   o .env do servidor, se ele estiver na raiz; se nao estiver, crie/substitua depois.
+2. Envie o site-admin-raiz.zip para a raiz do htdocs e extraia (tudo na raiz).
+3. Confira o .env na raiz: APP_URL=https://espacovilarenata.42web.io (SEM /admin nessa
+   estrutura) e as credenciais do banco do host.
+4. Apague os .php de bootstrap/cache/ na raiz (forca a config nova).
+5. Teste: https://espacovilarenata.42web.io/ (site) e
+   https://espacovilarenata.42web.io/dashboard (painel).
+
+Na raiz, o .htaccess servido faz: "/" -> front; arquivos reais -> servidos direto;
+todo o resto -> Laravel (index.php); nucleo (.env, app/, vendor/, storage/...) -> 403.
+Conflitos resolvidos a favor do front: robots.txt e favicon.ico.

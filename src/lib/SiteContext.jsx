@@ -89,6 +89,7 @@ function mapVideo(item) {
     cover: item.cover,
     sort_order: item.sort_order,
     is_active: item.is_active,
+    is_main: item.is_main,
   };
 }
 
@@ -133,7 +134,7 @@ export default function SiteProvider({ children }) {
       setContact(
         Object.fromEntries(
           lista("site_settings")
-            .filter((s) => ["whatsapp_number", "whatsapp_message", "email"].includes(s.key))
+            .filter((s) => ["whatsapp_number", "whatsapp_message", "email", "hero_title", "hero_lead", "hero_video"].includes(s.key))
             .map((s) => [s.key, s.value])
         )
       );

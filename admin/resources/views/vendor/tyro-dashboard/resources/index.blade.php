@@ -22,6 +22,9 @@
 @endpush
 
 @section('content')
+@php
+    $singularTitle = $config['singular_title'] ?? Str::singular($config['title']);
+@endphp
 <div class="page-header">
     <div class="page-header-row">
         <div>
@@ -94,10 +97,15 @@
                     @php
                         $currentSort = $sort ?? 'id';
                         $currentDirection = $sortDirection ?? 'asc';
+                        $canReorder = isset($config['fields']['sort_order']) && !($isReadonly ?? false);
                     @endphp
+                    @if($canReorder)
+                    <th class="drag-col"><span class="sr-only">Reordenar</span></th>
+                    @endif
                     @foreach($config['fields'] as $key => $field)
                     @if(!($field['hide_in_index'] ?? false))
-                    <th class="sortable" data-col="{{ $key }}" data-sort="{{ $key }}" style="cursor: pointer; user-select: none;">
+                    @if($field['sortable'] ?? false)
+                    <th class="sortable" data-col="{{ $key }}" data-sort="{{ $key }}" tabindex="0" role="button" aria-label="Ordenar por {{ $field['label'] }}" style="cursor: pointer; user-select: none;">
                         {{ $field['label'] }}
                         @if($sort === $key)
                             <span class="sort-arrow {{ $sortDirection === 'asc' ? 'asc' : 'desc' }}"> {{ $sortDirection === 'asc' ? '▲' : '▼' }}</span>
@@ -105,6 +113,9 @@
                             <span class="sort-arrow" style="opacity: 0.3;">▼</span>
                         @endif
                     </th>
+                    @else
+                    <th data-col="{{ $key }}">{{ $field['label'] }}</th>
+                    @endif
                     @endif
                     @endforeach
                     <th style="text-align: right;">Ações</th>
@@ -112,13 +123,37 @@
             </thead>
             <tbody>
                 @foreach($items as $item)
-                <tr style="cursor: pointer;" onclick="window.location='{{ route($dashboardRoute::name('resources.show'), [$resource, $item->id]) }}'">
+                <tr style="cursor: pointer;" data-id="{{ $item->id }}" onclick="window.location='{{ route($dashboardRoute::name('resources.show'), [$resource, $item->id]) }}'">
+                    @if($canReorder)
+                    <td class="drag-col-cell">
+                        <button type="button" class="drag-handle" aria-label="Arrastar para reordenar" title="Arraste para reordenar (ou use as setas ↑↓ do teclado)" onclick="event.stopPropagation()">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="1.8"/><circle cx="15" cy="5" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="19" r="1.8"/><circle cx="15" cy="19" r="1.8"/></svg>
+                        </button>
+                    </td>
+                    @endif
                     @foreach($config['fields'] as $key => $field)
                     @if(!($field['hide_in_index'] ?? false))
                     <td data-col="{{ $key }}">
-                        @if($field['type'] === 'file')
+                        @if($field['type'] === 'file' || in_array($key, ['cover', 'image', 'photo', 'avatar', 'thumbnail'], true))
                         @if($item->$key)
+                        @php
+                            $rawPath = (string) parse_url((string) $item->$key, PHP_URL_PATH);
+                            $thumbPath = ltrim(preg_replace('#^\./#', '', $rawPath), '/');
+                            $thumbExt = strtolower(pathinfo($thumbPath, PATHINFO_EXTENSION));
+                            $thumbSrc = null;
+                            if (in_array($thumbExt, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'avif'], true)) {
+                                $thumbSrc = str_starts_with((string) $item->$key, 'http')
+                                    ? $item->$key
+                                    : (file_exists(public_path($thumbPath)) ? asset($thumbPath) : Storage::url($thumbPath));
+                            }
+                        @endphp
+                        @if($thumbSrc)
+                        <button type="button" class="resource-thumb-btn" onclick="event.stopPropagation(); openLightbox('{{ $thumbSrc }}', '{{ addslashes($item->title ?? $item->name ?? $item->label ?? '') }}')" title="Ver imagem em tamanho maior">
+                            <img class="resource-thumb" src="{{ $thumbSrc }}" alt="{{ $item->title ?? $item->name ?? $item->label ?? '' }}" loading="lazy">
+                        </button>
+                        @else
                         <a href="{{ Storage::url($item->$key) }}" target="_blank" style="color: var(--primary); text-decoration: none;" onclick="event.stopPropagation()">Ver</a>
+                        @endif
                         @else
                         -
                         @endif
@@ -132,10 +167,17 @@
                         {{ $field['options'][$item->$key] ?? $item->$key }}
                         @elseif(isset($field['relationship']))
                         {{ optional($item->{$field['relationship']})->{$field['option_label'] ?? 'name'} ?? '-' }}
-                        @elseif($field['type'] === 'boolean')
-                        <span class="badge {{ $item->$key ? 'badge-success' : 'badge-secondary' }}">
-                            {{ $item->$key ? 'Sim' : 'Não' }}
-                        </span>
+                        @elseif($field['type'] === 'boolean' || ($field['type'] === 'checkbox' && ! isset($field['relationship'])))
+                        @php
+                            // Labels verde/amarelo em vez do valor cru (1/""): os campos
+                            // de bool na config do Tyro são do tipo "checkbox". Na coluna
+                            // "Ativo" o rótulo repete o conceito; nos demais, Sim/Não.
+                            $badgeOn = (bool) $item->$key;
+                            $badgeLabel = ($field['label'] ?? '') === 'Ativo'
+                                ? ($badgeOn ? 'Ativo' : 'Inativo')
+                                : ($badgeOn ? 'Sim' : 'Não');
+                        @endphp
+                        <span class="badge {{ $badgeOn ? 'badge-success' : 'badge-warning' }}">{{ $badgeLabel }}</span>
                         @elseif($field['type'] === 'richtext')
                         {{ Str::limit(strip_tags($item->$key), 50) }}
                         @elseif($field['type'] === 'markdown')
@@ -147,29 +189,25 @@
                     @endif
                     @endforeach
                     <td style="text-align: right;" onclick="event.stopPropagation()">
-                        <div class="table-actions" style="justify-content: flex-end; display: flex; gap: 4px;">
-                            <a href="{{ route($dashboardRoute::name('resources.show'), [$resource, $item->id]) }}" class="btn btn-icon btn-ghost text-blue-600 hover:text-blue-700" title="Visualizar" aria-label="Visualizar">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        <div class="actions-dropdown">
+                            <button type="button" class="btn btn-icon btn-ghost actions-dropdown-toggle" title="Ações" aria-label="Ações" aria-haspopup="menu" aria-expanded="false">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="5" r="1.8" />
+                                    <circle cx="12" cy="12" r="1.8" />
+                                    <circle cx="12" cy="19" r="1.8" />
                                 </svg>
-                            </a>
-                            @if(!($isReadonly ?? false))
-                            <a href="{{ route($dashboardRoute::name('resources.edit'), [$resource, $item->id]) }}" class="btn btn-icon btn-ghost text-blue-600 hover:text-blue-700" title="Editar" aria-label="Editar">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                </svg>
-                            </a>
-                            <form action="{{ route($dashboardRoute::name('resources.destroy'), [$resource, $item->id]) }}" method="POST" style="display: inline;" id="delete-resource-item-form-{{ $item->id }}">
-                                @csrf
-                                @method('DELETE')
-                                <button type="button" class="btn btn-icon btn-ghost text-red-600 hover:text-red-700" title="Excluir" aria-label="Excluir" onclick="event.preventDefault(); if(confirm('Tem certeza que deseja excluir este item?')) document.getElementById('delete-resource-item-form-{{ $item->id }}').submit();">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                </button>
-                            </form>
-                            @endif
+                            </button>
+                            <div class="actions-dropdown-menu" role="menu">
+                                <a role="menuitem" href="{{ route($dashboardRoute::name('resources.show'), [$resource, $item->id]) }}" class="actions-dropdown-item">Visualizar</a>
+                                @if(!($isReadonly ?? false))
+                                <a role="menuitem" href="{{ route($dashboardRoute::name('resources.edit'), [$resource, $item->id]) }}" class="actions-dropdown-item">Editar</a>
+                                <form action="{{ route($dashboardRoute::name('resources.destroy'), [$resource, $item->id]) }}" method="POST" style="display: inline;" id="delete-resource-item-form-{{ $item->id }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button role="menuitem" type="button" class="actions-dropdown-item actions-dropdown-danger" onclick="event.preventDefault(); if(confirm('Tem certeza que deseja excluir este item?')) document.getElementById('delete-resource-item-form-{{ $item->id }}').submit();">Excluir</button>
+                                </form>
+                                @endif
+                            </div>
                         </div>
                     </td>
                 </tr>
@@ -190,15 +228,24 @@
             </svg>
         </div>
         <h3>Nenhum {{ strtolower($config['title']) }} encontrado</h3>
-        <p>Comece criando um novo {{ Str::singular(strtolower($config['title'])) }}.</p>
+        <p>Comece criando um novo {{ strtolower($singularTitle) }}.</p>
         @if(!($isReadonly ?? false))
-        <a href="{{ route($dashboardRoute::name('resources.create'), $resource) }}" class="btn btn-primary">Criar {{ Str::singular($config['title']) }}</a>
+        <a href="{{ route($dashboardRoute::name('resources.create'), $resource) }}" class="btn btn-primary">Criar {{ $singularTitle }}</a>
         @endif
     </div>
     @endif
 </div>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        // Default list order is the dragged position (sort_order asc)
+        @if(isset($config['fields']['sort_order']))
+            const initialParams = new URLSearchParams(window.location.search);
+            if (!initialParams.has('sort_by')) {
+                initialParams.set('sort_by', 'sort_order');
+                initialParams.set('sort_dir', 'asc');
+                window.location.replace(window.location.pathname + '?' + initialParams.toString());
+            }
+        @endif
         const resourceName = '{{ $resource }}';
         const storageKey = 'tyro_hidden_cols_' + resourceName;
         const dropdownBtn = document.getElementById('filterColumnsBtn');
@@ -293,6 +340,148 @@
         // Initial load
         loadState();
 
+        // Drag to reorder (T139): handle makes the row draggable; dropping
+        // persists the new order in sort_order via the reorder endpoint.
+        const reorderRowEls = document.querySelectorAll('.table tbody tr[data-id]');
+        if (reorderRowEls.length) {
+
+            let dragRow = null;
+
+            function saveReorder() {
+                const ids = Array.from(document.querySelectorAll('.table tbody tr[data-id]')).map(function (tr) { return tr.dataset.id; });
+                const params = new URLSearchParams(window.location.search);
+                params.set('sort_by', 'sort_order');
+                params.set('sort_dir', 'asc');
+
+                fetch('{{ url('dashboard/resources') }}/' + resourceName + '/reorder', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    },
+                    body: JSON.stringify({ ids: ids }),
+                }).then(function (response) {
+                    if (!response.ok) { throw new Error('reorder failed'); }
+                    window.location.search = params.toString();
+                }).catch(function () {
+                    window.location.reload();
+                });
+            }
+
+            reorderRowEls.forEach(function (row) {
+                row.addEventListener('dragstart', function (e) {
+                    dragRow = row;
+                    row.classList.add('dragging-row');
+                    if (e.dataTransfer) {
+                        e.dataTransfer.effectAllowed = 'move';
+                        try { e.dataTransfer.setData('text/plain', row.dataset.id); } catch (_) {}
+                    }
+                });
+
+                row.addEventListener('dragend', function () {
+                    const moved = row.dataset.moved === '1';
+                    row.draggable = false;
+                    row.classList.remove('dragging-row');
+                    document.querySelectorAll('.drag-over-before, .drag-over-after').forEach(function (el) {
+                        el.classList.remove('drag-over-before', 'drag-over-after');
+                    });
+                    if (moved) {
+                        row.dataset.moved = '';
+                        saveReorder();
+                    }
+                    dragRow = null;
+                });
+
+                row.addEventListener('dragover', function (e) {
+                    if (!dragRow || dragRow === row) { return; }
+                    e.preventDefault();
+                    const rect = row.getBoundingClientRect();
+                    const before = (e.clientY - rect.top) < rect.height / 2;
+                    row.classList.toggle('drag-over-before', before);
+                    row.classList.toggle('drag-over-after', !before);
+                    if (before) {
+                        row.parentNode.insertBefore(dragRow, row);
+                    } else {
+                        row.after(dragRow);
+                    }
+                    dragRow.dataset.moved = '1';
+                });
+            });
+
+            document.querySelectorAll('.drag-handle').forEach(function (handle) {
+                const row = handle.closest('tr');
+
+                handle.addEventListener('pointerdown', function () {
+                    row.draggable = true;
+                });
+                handle.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                });
+                handle.addEventListener('keydown', function (e) {
+                    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') { return; }
+                    e.preventDefault();
+                    const sibling = e.key === 'ArrowUp' ? row.previousElementSibling : row.nextElementSibling;
+                    if (!sibling || !sibling.dataset.id) { return; }
+                    if (e.key === 'ArrowUp') {
+                        row.parentNode.insertBefore(row, sibling);
+                    } else {
+                        sibling.after(row);
+                    }
+                    saveReorder();
+                });
+            });
+        }
+
+        // Actions dropdown (T138): one menu per row instead of three buttons
+        function closeActionsDropdowns() {
+            document.querySelectorAll('.actions-dropdown.open').forEach(function (el) {
+                el.classList.remove('open');
+                el.querySelector('.actions-dropdown-toggle')?.setAttribute('aria-expanded', 'false');
+            });
+        }
+
+        document.querySelectorAll('.actions-dropdown-toggle').forEach(function (toggle) {
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const dropdown = toggle.closest('.actions-dropdown');
+                const isOpen = dropdown.classList.contains('open');
+                closeActionsDropdowns();
+                if (!isOpen) {
+                    dropdown.classList.add('open');
+                    toggle.setAttribute('aria-expanded', 'true');
+                }
+            });
+        });
+
+        document.addEventListener('click', closeActionsDropdowns);
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeActionsDropdowns();
+            }
+        });
+
+        // Native Tyro sorting: sortable headers reload with sort_by/sort_dir
+        document.querySelectorAll('th.sortable[data-sort]').forEach(function (th) {
+            function toggleSort() {
+                const key = th.dataset.sort;
+                const params = new URLSearchParams(window.location.search);
+                const currentSort = '{{ $sort ?? '' }}';
+                const currentDirection = '{{ $sortDirection ?? 'desc' }}';
+                params.set('sort_by', key);
+                params.set('sort_dir', currentSort === key && currentDirection === 'asc' ? 'desc' : 'asc');
+                window.location.search = params.toString();
+            }
+
+            th.addEventListener('click', toggleSort);
+            th.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleSort();
+                }
+            });
+        });
+
         // Highlight sorted column and update sort arrows
         @if($sort)
             const sortedTh = document.querySelector('th[data-col="{{ $sort }}"]');
@@ -308,4 +497,128 @@
         @endif
     });
 </script>
-@endsection
+
+<!-- Lightbox para visualizar imagem em tamanho maior -->
+<div id="image-lightbox" class="lightbox-overlay" role="dialog" aria-modal="true" aria-label="Visualizar imagem" style="display: none;">
+    <div class="lightbox-content">
+        <button type="button" class="lightbox-close" onclick="closeLightbox()" aria-label="Fechar">×</button>
+        <img id="lightbox-img" src="" alt="" class="lightbox-image">
+        <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+</div>
+
+<script>
+    function openLightbox(src, caption) {
+        var overlay = document.getElementById('image-lightbox');
+        var img = document.getElementById('lightbox-img');
+        var cap = document.getElementById('lightbox-caption');
+        if (!overlay || !img) return;
+        img.src = src;
+        img.alt = caption || '';
+        cap.textContent = caption || '';
+        overlay.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        overlay.focus();
+    }
+
+    function closeLightbox() {
+        var overlay = document.getElementById('image-lightbox');
+        if (!overlay) return;
+        overlay.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+
+    // Fechar com ESC
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeLightbox();
+        }
+    });
+
+    // Fechar clicando fora da imagem
+    document.getElementById('image-lightbox')?.addEventListener('click', function (e) {
+        if (e.target === this) {
+            closeLightbox();
+        }
+    });
+</script>
+
+<style>
+    .lightbox-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.85);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 1rem;
+        cursor: pointer;
+    }
+
+    .lightbox-content {
+        position: relative;
+        max-width: 90vw;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: default;
+    }
+
+    .lightbox-image {
+        max-width: 100%;
+        max-height: 75vh;
+        object-fit: contain;
+        border-radius: 0.5rem;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .lightbox-caption {
+        margin-top: 0.75rem;
+        color: #fff;
+        font-size: 0.9375rem;
+        text-align: center;
+        max-width: 80vw;
+    }
+
+    .lightbox-close {
+        position: absolute;
+        top: 0.5rem;
+        right: 1rem;
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        border: none;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 50%;
+        font-size: 1.5rem;
+        line-height: 1;
+        cursor: pointer;
+        z-index: 1001;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .lightbox-close:hover {
+        background: rgba(0, 0, 0, 0.8);
+    }
+
+    .resource-thumb-btn {
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        display: inline-block;
+    }
+
+    .resource-thumb-btn img {
+        width: 48px;
+        height: 48px;
+        object-fit: cover;
+        border-radius: 0.375rem;
+    }
+
+    /* Ajuste para não haver duplo @endsection */
+</style>

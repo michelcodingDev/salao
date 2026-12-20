@@ -3,7 +3,7 @@
         <a href="{{ route($dashboardRoute::name('index')) }}" class="sidebar-logo">
             @php
                 $sidebarLogo = config('tyro-dashboard.branding.sidebar_logo');
-                $sidebarLogoSrc = $sidebarLogo && !str_starts_with($sidebarLogo, 'http://') && !str_starts_with($sidebarLogo, 'https://')
+                $sidebarLogoSrc = $sidebarLogo && !str_starts_with($sidebarLogo, 'http://') && !str_starts_with($sidebarLogo, 'https://') && !str_starts_with($sidebarLogo, '/')
                     ? \Illuminate\Support\Facades\Storage::url($sidebarLogo)
                     : $sidebarLogo;
             @endphp
@@ -43,6 +43,8 @@
         data-sidebar-accordion
         data-sidebar-accordion-compact="{{ config('tyro-dashboard.branding.sidebar_accordion_compact', false) ? 'true' : 'false' }}"
         data-sidebar-accordion-open-sections="{{ config('tyro-dashboard.branding.sidebar_accordion_open_sections', 1) }}">
+        {{-- Perfil somente-conteudo (T125): usuario nao-admin ve apenas o menu Recursos abaixo. --}}
+        @if(false)
         <!-- Main Menu -->
         <div class="sidebar-section">
             <div class="sidebar-section-title">Menu</div>
@@ -108,6 +110,7 @@
                 Biblioteca de Mídia
             </a>
         </div>
+        @endif
 
         @php
             // Filter resources to only those user can access
@@ -147,7 +150,18 @@
         <div class="sidebar-section">
             <div class="sidebar-section-title">Recursos</div>
             @foreach($accessibleResources as $key => $resource)
-                <a href="{{ route($dashboardRoute::name('resources.index'), $key) }}" class="sidebar-link {{ request()->is('*resources/'.$key.'*') ? 'active' : '' }}">
+                @php
+                    // "Configurações do Site" aponta para a página única do app;
+                    // os demais recursos seguem o CRUD padrão do Tyro.
+                    $isSiteSettings = $key === 'site_settings';
+                    $linkUrl = $isSiteSettings
+                        ? route('admin.site-settings.index')
+                        : route($dashboardRoute::name('resources.index'), $key);
+                    $linkActive = $isSiteSettings
+                        ? request()->routeIs('admin.site-settings.*')
+                        : request()->is('*resources/' . $key . '*');
+                @endphp
+                <a href="{{ $linkUrl }}" class="sidebar-link {{ $linkActive ? 'active' : '' }}">
                     @if(isset($resource['icon']))
                         {!! $resource['icon'] !!}
                     @else
