@@ -247,7 +247,7 @@
                 @if($field['readonly'] ?? false)
                 <input type="file" name="{{ $key }}" id="{{ $key }}" class="form-input @error($key) is-invalid @enderror" readonly @if(isset($field['attributes'])) @foreach($field['attributes'] as $attr => $value) {{ $attr }}="{{ $value }}" @endforeach @endif>
                 @else
-                <div class="upload-dropzone" data-upload-dropzone>
+                <div class="upload-dropzone" data-upload-dropzone data-upload-title="{{ $uploadTitle }}">
                     <input type="file" name="{{ $key }}" id="{{ $key }}" class="upload-input @error($key) is-invalid @enderror" accept="{{ $uploadAccept }}" @if(isset($field['attributes'])) @foreach($field['attributes'] as $attr => $value) {{ $attr }}="{{ $value }}" @endforeach @endif>
                     <label for="{{ $key }}" class="upload-dropzone-area">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0-4 4m4-4 4 4"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
@@ -268,10 +268,11 @@
                 </div>
                 @endif
 
-                @elseif($field['type'] === 'boolean')
-                <div class="form-check">
-                    <input type="checkbox" name="{{ $key }}" id="{{ $key }}" value="1" {{ old($key, $item->$key) ? 'checked' : '' }}>
-                    <label for="{{ $key }}">Yes</label>
+                @elseif($field['type'] === 'boolean' || ($field['type'] === 'checkbox' && $field['label'] === 'Ativo'))
+                <div class="toggle-projeto">
+                    <input type="checkbox" name="{{ $key }}" id="{{ $key }}" value="1" class="toggle-input visually-hidden" {{ old($key, $item->$key) ? 'checked' : '' }}>
+                    <span class="toggle-slider {{ old($key, $item->$key) ? 'toggle-slider-success' : 'toggle-slider-warning' }}"></span>
+                    <label for="{{ $key }}" class="toggle-label">{{ old($key, $item->$key) ? 'Ativo' : 'Inativo' }}</label>
                 </div>
 
                 @else
@@ -304,11 +305,29 @@
         if (!input || !filename) return;
 
         function syncFilename() {
-            filename.textContent = input.files && input.files.length ? input.files[0].name : filename.dataset.default;
+            var hasFile = input.files && input.files.length;
+            var hasDefaultFile = (filename.dataset.default || '').startsWith('Atual:');
+            filename.textContent = hasFile ? input.files[0].name : filename.dataset.default;
+
+            // Feedback "Arquivo anexado" (T167/T169)
+            if (hasFile || hasDefaultFile) {
+                zone.classList.add('upload-success');
+                var title = zone.querySelector('.upload-title');
+                if (title) {
+                    title.textContent = hasFile ? ('Arquivo anexado: ' + input.files[0].name) : ('Arquivo anexado: ' + filename.dataset.default.replace('Atual: ', ''));
+                    title.style.color = 'var(--success)';
+                }
+            } else {
+                zone.classList.remove('upload-success');
+                var title = zone.querySelector('.upload-title');
+                if (title) {
+                    title.textContent = zone.dataset.uploadTitle || 'Arraste o arquivo ou clique para enviar';
+                }
+            }
 
             var typeSelect = document.getElementById('type');
             if (typeSelect && input.id === 'video_file') {
-                var hasUploadedFile = (input.files && input.files.length) || (filename.dataset.default || '').startsWith('Atual:');
+                var hasUploadedFile = hasFile || hasDefaultFile;
                 if (hasUploadedFile) {
                     typeSelect.value = 'self';
                 }

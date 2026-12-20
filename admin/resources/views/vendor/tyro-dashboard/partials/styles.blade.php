@@ -1564,6 +1564,26 @@
         color: var(--foreground);
     }
 
+    /* Toggle usado nos formulários de criar/editar (Ativo/Inativo) */
+    .toggle-projeto {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+    }
+
+    .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
     /* Badges - shadcn style */
     .badge {
         display: inline-flex;
@@ -3222,6 +3242,19 @@
     .upload-input:focus-visible + .upload-dropzone-area {
         outline: 2px solid var(--ring);
         outline-offset: 2px;
+    }
+
+    /* Feedback "Arquivo anexado" (T167/T169) */
+    .upload-dropzone.upload-success .upload-dropzone-area {
+        border: 3px solid var(--success);
+        background: color-mix(in srgb, var(--success), transparent 88%);
+        color: var(--success);
+    }
+    .upload-dropzone.upload-success .upload-title {
+        color: var(--success);
+    }
+    .upload-dropzone.upload-success .upload-hint {
+        color: var(--success);
     }
 
     /* Drag to reorder (T139) */

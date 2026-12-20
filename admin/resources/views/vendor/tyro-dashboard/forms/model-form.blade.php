@@ -103,7 +103,7 @@
                     @endforeach
                 </div>
 
-                @elseif($isOptionField && $type === 'checkbox')
+                @elseif($isOptionField && $type === 'checkbox' && $selectOptions)
                 <div class="checkbox-group">
                     @foreach($selectOptions as $optionValue => $optionLabel)
                     <div class="form-check">
@@ -128,10 +128,11 @@
                     @endforeach
                 </select>
 
-                @elseif($type === 'boolean')
+                @elseif($type === 'boolean' || ($type === 'checkbox' && ! $selectOptions && $label === 'Ativo'))
                 <div class="toggle-projeto">
                     <input type="checkbox" name="{{ $key }}" id="{{ $key }}" class="toggle-input visually-hidden" {{ old($key, $fieldValue) ? 'checked' : '' }}>
-                    <label for="{{ $key }}" class="toggle-label">{{ $label }}</label>
+                    <span class="toggle-slider {{ old($key, $fieldValue) ? 'toggle-slider-success' : 'toggle-slider-warning' }}"></span>
+                    <label for="{{ $key }}" class="toggle-label">{{ old($key, $fieldValue) ? 'Ativo' : 'Inativo' }}</label>
                 </div>
 
                 @elseif($type === 'password')
