@@ -75,6 +75,20 @@ class SiteSettingsPageTest extends TestCase
         $this->assertSame('contato@salao.local', SiteSetting::where('key', 'email')->value('value'));
     }
 
+    public function test_whatsapp_number_accepts_international_format(): void
+    {
+        $editor = $this->userWithRole('editor', 'editor-whatsapp-format@salao.com');
+
+        $this->actingAs($editor)
+            ->put('/admin/site-settings', [
+                'whatsapp_number' => '+55 16 99733-3500',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertSame('+55 16 99733-3500', SiteSetting::where('key', 'whatsapp_number')->value('value'));
+    }
+
     public function test_whatsapp_number_rejects_non_numeric_values(): void
     {
         $this->actingAs($this->userWithRole('editor', 'editor-whats@salao.com'))

@@ -209,6 +209,7 @@ return [
         'captcha_answer' => 'resposta de verificação',
         'code' => 'código',
         'otp' => 'código de verificação',
+        'whatsapp_number' => 'WhatsApp',
     ],
 
 ];

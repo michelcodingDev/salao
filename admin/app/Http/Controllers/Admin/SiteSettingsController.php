@@ -74,7 +74,7 @@ class SiteSettingsController extends Controller
         $validated = $request->validate([
             'hero_title' => ['nullable', 'string', 'max:255'],
             'hero_lead' => ['nullable', 'string', 'max:1000'],
-            'whatsapp_number' => ['nullable', 'string', 'max:30', 'regex:/^\d+$/'],
+            'whatsapp_number' => ['nullable', 'string', 'max:30', 'regex:/^\+?[\d\s\-\.\(\)]{7,}$/'],
             'whatsapp_message' => ['nullable', 'string', 'max:1000'],
             'email' => ['nullable', 'email:rfc', 'max:255'],
             'hero_video_file' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm', 'max:102400'],

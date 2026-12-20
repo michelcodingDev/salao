@@ -213,17 +213,17 @@
             <div class="form-group">
                 <label class="form-label" for="whatsapp_number">WhatsApp</label>
                 <input
-                    type="text"
+                    type="tel"
                     id="whatsapp_number"
                     name="whatsapp_number"
                     class="form-input @error('whatsapp_number') is-invalid @enderror"
                     value="{{ old('whatsapp_number', $fields['whatsapp_number']) }}"
                     maxlength="30"
-                    inputmode="numeric"
-                    placeholder="Ex.: 5511999999999"
+                    inputmode="tel"
+                    placeholder="Ex.: +55 16 99733-3500"
                     aria-describedby="whatsapp_number-hint"
                 >
-                <p class="form-hint" id="whatsapp_number-hint">Somente números, com DDD + 55.</p>
+                <p class="form-hint" id="whatsapp_number-hint">Formato livre, ex.: +55 16 99733-3500 ou 5516997333500.</p>
                 @error('whatsapp_number')
                     <p class="form-error">{{ $message }}</p>
                 @enderror
