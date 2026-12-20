@@ -544,15 +544,24 @@
         status.setAttribute('data-cover-status', '');
         coverInput.insertAdjacentElement('afterend', status);
 
+        var previewWrap = document.createElement('div');
+        previewWrap.style.cssText = 'display:none; margin-top: 0.5rem; cursor: pointer;';
+        previewWrap.title = 'Clique para ver a capa em tamanho maior';
+        previewWrap.setAttribute('role', 'button');
+        previewWrap.setAttribute('tabindex', '0');
+        previewWrap.onclick = function () { openCoverLightbox(preview.src); };
+        previewWrap.onkeydown = function (e) { if (e.key === 'Enter') { openCoverLightbox(preview.src); } };
+
         var preview = document.createElement('img');
         preview.alt = 'Pré-visualização da capa gerada';
         preview.loading = 'lazy';
-        preview.style.cssText = 'display:none; max-width: 180px; max-height: 100px; object-fit: cover; border-radius: 0.5rem; border: 1px solid var(--border); margin-top: 0.5rem;';
-        status.insertAdjacentElement('afterend', preview);
+        preview.style.cssText = 'max-width: 180px; max-height: 100px; object-fit: cover; border-radius: 0.5rem; border: 1px solid var(--border);';
+        previewWrap.appendChild(preview);
+        status.insertAdjacentElement('afterend', previewWrap);
 
         function showCover(url) {
             preview.src = url;
-            preview.style.display = 'block';
+            previewWrap.style.display = 'inline-block';
         }
 
         function setStatus(message) {
@@ -719,4 +728,111 @@
         }
     })();
 </script>
+
+<!-- Lightbox para visualizar a capa do vídeo em tamanho maior -->
+<div id="cover-lightbox" class="cover-lightbox-overlay" role="dialog" aria-modal="true" aria-label="Visualizar capa do vídeo" style="display: none;">
+    <div class="cover-lightbox-content">
+        <button type="button" class="cover-lightbox-close" onclick="closeCoverLightbox()" aria-label="Fechar">×</button>
+        <img id="cover-lightbox-img" src="" alt="" class="cover-lightbox-image">
+        <p id="cover-lightbox-caption" class="cover-lightbox-caption"></p>
+    </div>
+</div>
+
+<script>
+    function openCoverLightbox(src) {
+        var overlay = document.getElementById('cover-lightbox');
+        var img = document.getElementById('cover-lightbox-img');
+        var cap = document.getElementById('cover-lightbox-caption');
+        if (!overlay || !img) return;
+        img.src = src;
+        img.alt = 'Capa do vídeo';
+        cap.textContent = 'Capa do vídeo';
+        overlay.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        overlay.focus();
+    }
+
+    function closeCoverLightbox() {
+        var overlay = document.getElementById('cover-lightbox');
+        if (!overlay) return;
+        overlay.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeCoverLightbox();
+        }
+    });
+
+    document.getElementById('cover-lightbox')?.addEventListener('click', function (e) {
+        if (e.target === this) {
+            closeCoverLightbox();
+        }
+    });
+</script>
+
+<style>
+    .cover-lightbox-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.85);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 1rem;
+        cursor: pointer;
+    }
+
+    .cover-lightbox-content {
+        position: relative;
+        max-width: 90vw;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: default;
+    }
+
+    .cover-lightbox-image {
+        max-width: 100%;
+        max-height: 75vh;
+        object-fit: contain;
+        border-radius: 0.5rem;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .cover-lightbox-caption {
+        margin-top: 0.75rem;
+        color: #fff;
+        font-size: 0.9375rem;
+        text-align: center;
+        max-width: 80vw;
+    }
+
+    .cover-lightbox-close {
+        position: absolute;
+        top: 0.5rem;
+        right: 1rem;
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        border: none;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 50%;
+        font-size: 1.5rem;
+        line-height: 1;
+        cursor: pointer;
+        z-index: 1001;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .cover-lightbox-close:hover {
+        background: rgba(0, 0, 0, 0.8);
+    }
+</style>
+
 @endsection
