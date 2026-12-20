@@ -162,10 +162,17 @@
                         {{ $field['options'][$item->$key] ?? $item->$key }}
                         @elseif(isset($field['relationship']))
                         {{ optional($item->{$field['relationship']})->{$field['option_label'] ?? 'name'} ?? '-' }}
-                        @elseif($field['type'] === 'boolean')
-                        <span class="badge {{ $item->$key ? 'badge-success' : 'badge-warning' }}">
-                            {{ $item->$key ? 'Sim' : 'Não' }}
-                        </span>
+                        @elseif($field['type'] === 'boolean' || ($field['type'] === 'checkbox' && ! isset($field['relationship'])))
+                        @php
+                            // Labels verde/amarelo em vez do valor cru (1/""): os campos
+                            // de bool na config do Tyro são do tipo "checkbox". Na coluna
+                            // "Ativo" o rótulo repete o conceito; nos demais, Sim/Não.
+                            $badgeOn = (bool) $item->$key;
+                            $badgeLabel = ($field['label'] ?? '') === 'Ativo'
+                                ? ($badgeOn ? 'Ativo' : 'Inativo')
+                                : ($badgeOn ? 'Sim' : 'Não');
+                        @endphp
+                        <span class="badge {{ $badgeOn ? 'badge-success' : 'badge-warning' }}">{{ $badgeLabel }}</span>
                         @elseif($field['type'] === 'richtext')
                         {{ Str::limit(strip_tags($item->$key), 50) }}
                         @elseif($field['type'] === 'markdown')

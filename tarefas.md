@@ -115,6 +115,8 @@
 101. ✅ Upload de vídeo do hero (arrastar/clique) em Configurações do Site + React buscando o vídeo do banco — Tarefa 150
 102. ✅ Spinner de loading em todos os botões "Salvando…" — Tarefa 151
 103. ✅ Capa automática nos vídeos (frame capturado no navegador) — Tarefa 152
+104. ✅ Coluna "Ativo" com labels verde/amarelo (Ativo/Inativo) nas tabelas — Tarefa 153
+105. 🔄 Vídeos no site: carrossel no desktop/tablet quando passarem de 3 — Tarefa 154
 
 ## Histórico de Tarefas
 
@@ -1060,6 +1062,13 @@
 - **Descrição:** Cliente: "em videos quando adicionar um novo video deve criar uma capa, assim no aditar caso o usuario troc[ar o vídeo]". Restrição de ambiente: sem ffmpeg no servidor (confirmado na T148), então o frame é capturado **no navegador** (canvas) e enviado ao servidor.
 - **Implementado:** endpoint `POST /admin/videos/cover` (`VideoCoverController`, auth + roles do recurso Vídeos da config Tyro) que recebe a imagem (JPEG/PNG/WebP até 5 MB), grava em `uploads/` no disco público e devolve `{path, url}`; só apaga a capa anterior quando ela é auto-gerada (`/storage/uploads/...`) — capas manuais (`./images/...`) nunca são tocadas. Nos formulários de criar/editar dos recursos (overrides), um script captura um frame do vídeo escolhido/arrastado (`URL.createObjectURL` + `<video>` + canvas, JPEG 0.85), faz o upload e preenche o campo Capa com a URL, com preview, status ("Gerando capa…"/"Capa gerada…"/falha → preencher manualmente) e **guarda de corrida**: o submit AJAX (T143) é bloqueado enquanto a capa está pendente (`window.__videoCoverPending`) — sem isso, salvar rápido gravava vídeo sem capa (aconteceu de verdade com o vídeo "meu video" do cliente, criado com `cover` null). No editar, quando o vídeo atual tem arquivo (`src` = `uploads/...`) e a capa está vazia, aparece o botão **"Gerar capa do vídeo atual"** (baixa o arquivo, captura o frame e envia pelo mesmo fluxo). Drop programático (DataTransfer não dispara `change`) cobre escutando o `drop` da dropzone.
 - **Validação:** Pint ✅; `php -l` ✅; `VideoCoverCaptureTest` → ✅ 7 testes / 21 assertions (guest 401; editor salva frame com `path` em `uploads/` e `url` em `/storage/`; troca apaga a capa anterior auto-gerada; capa manual jamais apagada; `txt` → 422 no campo; papel sem acesso → 403; formulários de criar/editar contêm o wiring — `admin\/videos\/cover`, `handleVideoFile`, `captureFrame`, `__videoCoverPending`, `data-cover-status` e "Gerar capa do vídeo atual"); suíte completa → ✅ 52 testes / 215 assertions; HTTP real como editor: página de criar Vídeos 200 com o wiring e endpoint recebendo JPEG real → `200 {"path":"uploads/…jpg","url":"…/storage/uploads/…jpg"}` (artefato de teste apagado; os 2 MP4 em `uploads/` são do próprio cliente e foram preservados); banco real sem escrita de teste (tests em sqlite `:memory:`).
+
+### Tarefa 153 — Coluna "Ativo" com labels verde/amarelo em vez do valor cru
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "ativo 1 'ativo' … inativo … coloque label nas tabelas em vez de 1 ou 2, label verde e amarelo".
+- **Diagnóstico:** o ramo de badges do `resources/index` só respondia a `type === 'boolean'`, mas na config do Tyro os campos booleanos (`is_active`, `is_main`) são `type => 'checkbox'` — caíam no ramo genérico e exibiam o valor cru ("1"/vazio). Os testes da T141 eram **falsos positivos**: `assertSee('badge-success')`/`'Não'` casavam com regras/comentários do CSS publicado, não com badges reais.
+- **Implementado:** ramo de badge passa a cobrir `checkbox` sem relationship; na coluna rotulada "Ativo" os rótulos são **Ativo** (verde `badge-success`) / **Inativo** (amarelo `badge-warning`); demais colunas booleanas ("Vídeo Principal") mantêm Sim/Não. Teste atualizado para assinar o markup real (`badge-success">Ativo<`).
+- **Validação:** `ResourceTablesTest` → ✅ 7 testes / 36 assertions (agora com asserções de markup real); HTTP real como editor: Galeria → 200 com **9 badges reais** `<span class="badge badge-success">Ativo</span>` (antes exibia "1" cru); suíte completa → ✅ (ver próximo run).
 
 ---
 

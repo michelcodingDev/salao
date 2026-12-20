@@ -52,9 +52,10 @@ class ResourceTablesTest extends TestCase
         $response->assertSee('resource-thumb');
         $response->assertSee('images/momentos/teste.webp');
         $response->assertSee('actions-dropdown-toggle');
-        $response->assertSee('badge-success');
-        $response->assertSee('badge-warning');
-        $response->assertSee('Não');
+        // Regressão da T153: os selos reais (markup), não strings soltas —
+        // as anteriores casavam com comentários do CSS e passavam à toa.
+        $response->assertSee('badge-success">Ativo<', false);
+        $response->assertSee('badge-warning">Inativo<', false);
         $response->assertDontSee('Posição X');
         $response->assertDontSee('Ordem');
         $response->assertDontSee('Acento');
