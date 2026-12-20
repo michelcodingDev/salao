@@ -622,4 +622,3 @@
 
     /* Ajuste para não haver duplo @endsection */
 </style>
-@endsection
