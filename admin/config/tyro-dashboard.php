@@ -256,7 +256,7 @@ return [
                 'credit_url' => ['type' => 'url', 'label' => 'URL Crédito', 'hide_in_index' => true],
                 'image' => ['type' => 'file', 'label' => 'Imagem'],
                 'sort_order' => ['type' => 'number', 'label' => 'Ordem', 'default' => 0, 'sortable' => true, 'hide_in_index' => true, 'hide_in_form' => true],
-                'is_active' => ['type' => 'checkbox', 'label' => 'Ativo', 'default' => true, 'sortable' => true],
+                'is_active' => ['type' => 'checkbox', 'label' => 'Ativo', 'default' => true],
             ],
         ],
         'menu_items' => [
@@ -275,7 +275,7 @@ return [
                 'image' => ['type' => 'file', 'label' => 'Imagem'],
                 'packages' => ['type' => 'json', 'label' => 'Pacotes', 'hide_in_index' => true],
                 'sort_order' => ['type' => 'number', 'label' => 'Ordem', 'default' => 0, 'sortable' => true, 'hide_in_index' => true, 'hide_in_form' => true],
-                'is_active' => ['type' => 'checkbox', 'label' => 'Ativo', 'default' => true, 'sortable' => true],
+                'is_active' => ['type' => 'checkbox', 'label' => 'Ativo', 'default' => true],
             ],
         ],
         'gallery_photos' => [
@@ -296,7 +296,7 @@ return [
                 'mobile_y' => ['type' => 'number', 'label' => 'Mobile Y', 'default' => 0, 'hide_in_index' => true, 'hide_in_form' => true],
                 'color' => ['type' => 'text', 'label' => 'Cor', 'hide_in_index' => true, 'hide_in_form' => true],
                 'sort_order' => ['type' => 'number', 'label' => 'Ordem', 'default' => 0, 'sortable' => true, 'hide_in_index' => true, 'hide_in_form' => true],
-                'is_active' => ['type' => 'checkbox', 'label' => 'Ativo', 'default' => true, 'sortable' => true],
+                'is_active' => ['type' => 'checkbox', 'label' => 'Ativo', 'default' => true],
             ],
         ],
         'packages' => [
@@ -314,7 +314,7 @@ return [
                 'prices' => ['type' => 'json', 'label' => 'Preços', 'hide_in_index' => true],
                 'features_repeater' => ['type' => 'feature_list', 'label' => 'O que terá no plano', 'hide_in_index' => true],
                 'sort_order' => ['type' => 'number', 'label' => 'Ordem', 'default' => 0, 'sortable' => true, 'hide_in_index' => true, 'hide_in_form' => true],
-                'is_active' => ['type' => 'checkbox', 'label' => 'Ativo', 'default' => true, 'sortable' => true],
+                'is_active' => ['type' => 'checkbox', 'label' => 'Ativo', 'default' => true],
             ],
             'accent' => ['type' => 'text', 'label' => 'Acento', 'hide_in_index' => true, 'hide_in_form' => true],
             'bg' => ['type' => 'text', 'label' => 'Fundo', 'hide_in_index' => true, 'hide_in_form' => true],
@@ -331,7 +331,7 @@ return [
                 'rating' => ['type' => 'number', 'label' => 'Avaliação', 'default' => 5, 'sortable' => true],
                 'source' => ['type' => 'text', 'label' => 'Fonte', 'hide_in_index' => true],
                 'sort_order' => ['type' => 'number', 'label' => 'Ordem', 'default' => 0, 'sortable' => true, 'hide_in_index' => true, 'hide_in_form' => true],
-                'is_active' => ['type' => 'checkbox', 'label' => 'Ativo', 'default' => true, 'sortable' => true],
+                'is_active' => ['type' => 'checkbox', 'label' => 'Ativo', 'default' => true],
             ],
         ],
         'faqs' => [
@@ -343,7 +343,7 @@ return [
                 'question' => ['type' => 'text', 'label' => 'Pergunta', 'rules' => 'required', 'sortable' => true],
                 'answer' => ['type' => 'textarea', 'label' => 'Resposta', 'rules' => 'required', 'hide_in_index' => true],
                 'sort_order' => ['type' => 'number', 'label' => 'Ordem', 'default' => 0, 'sortable' => true, 'hide_in_index' => true, 'hide_in_form' => true],
-                'is_active' => ['type' => 'checkbox', 'label' => 'Ativo', 'default' => true, 'sortable' => true],
+                'is_active' => ['type' => 'checkbox', 'label' => 'Ativo', 'default' => true],
             ],
         ],
         'videos' => [
@@ -359,7 +359,7 @@ return [
                 'type' => ['type' => 'select', 'label' => 'Tipo', 'options' => ['youtube', 'vimeo', 'self'], 'sortable' => true, 'help_text' => 'É ajustado automaticamente: "self" para arquivo enviado, YouTube/Vimeo pela URL informada.'],
                 'cover' => ['type' => 'text', 'label' => 'Capa', 'help_text' => 'URL ou caminho da imagem de capa (miniatura).'],
                 'sort_order' => ['type' => 'number', 'label' => 'Ordem', 'sortable' => true, 'hide_in_index' => true, 'hide_in_form' => true],
-                'is_active' => ['type' => 'checkbox', 'label' => 'Ativo', 'default' => true, 'sortable' => true],
+                'is_active' => ['type' => 'checkbox', 'label' => 'Ativo', 'default' => true],
                 'is_main' => ['type' => 'checkbox', 'label' => 'Vídeo Principal', 'default' => false, 'sortable' => true, 'hide_in_index' => true],
             ],
         ],
