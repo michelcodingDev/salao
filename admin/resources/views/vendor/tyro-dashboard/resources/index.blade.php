@@ -148,7 +148,9 @@
                             }
                         @endphp
                         @if($thumbSrc)
-                        <a href="{{ $thumbSrc }}" target="_blank" onclick="event.stopPropagation()" title="Ver imagem"><img class="resource-thumb" src="{{ $thumbSrc }}" alt="{{ $item->title ?? $item->name ?? $item->label ?? '' }}" loading="lazy"></a>
+                        <button type="button" class="resource-thumb-btn" onclick="event.stopPropagation(); openLightbox('{{ $thumbSrc }}', '{{ addslashes($item->title ?? $item->name ?? $item->label ?? '') }}')" title="Ver imagem em tamanho maior">
+                            <img class="resource-thumb" src="{{ $thumbSrc }}" alt="{{ $item->title ?? $item->name ?? $item->label ?? '' }}" loading="lazy">
+                        </button>
                         @else
                         <a href="{{ Storage::url($item->$key) }}" target="_blank" style="color: var(--primary); text-decoration: none;" onclick="event.stopPropagation()">Ver</a>
                         @endif
@@ -495,4 +497,129 @@
         @endif
     });
 </script>
+
+<!-- Lightbox para visualizar imagem em tamanho maior -->
+<div id="image-lightbox" class="lightbox-overlay" role="dialog" aria-modal="true" aria-label="Visualizar imagem" style="display: none;">
+    <div class="lightbox-content">
+        <button type="button" class="lightbox-close" onclick="closeLightbox()" aria-label="Fechar">×</button>
+        <img id="lightbox-img" src="" alt="" class="lightbox-image">
+        <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+</div>
+
+<script>
+    function openLightbox(src, caption) {
+        var overlay = document.getElementById('image-lightbox');
+        var img = document.getElementById('lightbox-img');
+        var cap = document.getElementById('lightbox-caption');
+        if (!overlay || !img) return;
+        img.src = src;
+        img.alt = caption || '';
+        cap.textContent = caption || '';
+        overlay.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        overlay.focus();
+    }
+
+    function closeLightbox() {
+        var overlay = document.getElementById('image-lightbox');
+        if (!overlay) return;
+        overlay.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+
+    // Fechar com ESC
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeLightbox();
+        }
+    });
+
+    // Fechar clicando fora da imagem
+    document.getElementById('image-lightbox')?.addEventListener('click', function (e) {
+        if (e.target === this) {
+            closeLightbox();
+        }
+    });
+</script>
+
+<style>
+    .lightbox-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.85);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 1rem;
+        cursor: pointer;
+    }
+
+    .lightbox-content {
+        position: relative;
+        max-width: 90vw;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: default;
+    }
+
+    .lightbox-image {
+        max-width: 100%;
+        max-height: 75vh;
+        object-fit: contain;
+        border-radius: 0.5rem;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .lightbox-caption {
+        margin-top: 0.75rem;
+        color: #fff;
+        font-size: 0.9375rem;
+        text-align: center;
+        max-width: 80vw;
+    }
+
+    .lightbox-close {
+        position: absolute;
+        top: 0.5rem;
+        right: 1rem;
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        border: none;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 50%;
+        font-size: 1.5rem;
+        line-height: 1;
+        cursor: pointer;
+        z-index: 1001;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .lightbox-close:hover {
+        background: rgba(0, 0, 0, 0.8);
+    }
+
+    .resource-thumb-btn {
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        display: inline-block;
+    }
+
+    .resource-thumb-btn img {
+        width: 48px;
+        height: 48px;
+        object-fit: cover;
+        border-radius: 0.375rem;
+    }
+
+    /* Ajuste para não haver duplo @endsection */
+</style>
 @endsection
