@@ -6,9 +6,32 @@ export default function Videos() {
   const { videos, status } = useSite();
   const [activeVideo, setActiveVideo] = useState(null);
   const fecharRef = useRef(null);
+  const gridRef = useRef(null);
 
   const abrirVideo = (video) => {
     if (video?.src) setActiveVideo(video);
+  };
+
+  // Setas do carrossel (T156): rola um cartão por clique.
+  const rolarCarrossel = (direcao) => {
+    const grid = gridRef.current;
+
+    if (!grid) {
+      return;
+    }
+
+    const card = grid.querySelector(".video-card");
+    const passo = card
+      ? card.getBoundingClientRect().width + 24
+      : grid.clientWidth * 0.8;
+    const reduzido =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    grid.scrollBy({
+      left: direcao * passo,
+      behavior: reduzido ? "auto" : "smooth",
+    });
   };
 
   useEffect(() => {
@@ -81,42 +104,72 @@ export default function Videos() {
           <p className="lead">Momentos especiais registrados em nossos salões.</p>
         </div>
 
-        <div className={carousel ? "videos-grid videos-grid--carousel" : "videos-grid"}>
-          {videos.map((video) => (
-            <article
-              className="video-card"
-              key={video.id}
-              onClick={() => abrirVideo(video)}
-            >
+        <div className={carousel ? "videos-carousel" : undefined}>
+          <div
+            className={carousel ? "videos-grid videos-grid--carousel" : "videos-grid"}
+            ref={gridRef}
+          >
+            {videos.map((video) => (
+              <article
+                className="video-card"
+                key={video.id}
+                onClick={() => abrirVideo(video)}
+              >
+                <button
+                  type="button"
+                  className="video-placeholder"
+                  onClick={() => abrirVideo(video)}
+                  aria-label={`Assistir: ${video.title}`}
+                >
+                  <SmartImage
+                    src={video.cover}
+                    alt=""
+                    label={video.title}
+                    className="video-cover"
+                  />
+                  <span className="video-overlay" aria-hidden="true">
+                    <span className="play-icon">
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                    </span>
+                  </span>
+                  <span className="video-tag" aria-hidden="true">
+                    {video.subtitle}
+                  </span>
+                </button>
+                <div className="video-info">
+                  <h3>{video.title}</h3>
+                  <p>{video.subtitle}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {carousel ? (
+            <>
               <button
                 type="button"
-                className="video-placeholder"
-                onClick={() => abrirVideo(video)}
-                aria-label={`Assistir: ${video.title}`}
+                className="videos-seta videos-seta--prev"
+                onClick={() => rolarCarrossel(-1)}
+                aria-label="Mostrar vídeos anteriores"
               >
-                <SmartImage
-                  src={video.cover}
-                  alt=""
-                  label={video.title}
-                  className="video-cover"
-                />
-                <span className="video-overlay" aria-hidden="true">
-                  <span className="play-icon">
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M8 5v14l11-7z" />
-                    </svg>
-                  </span>
-                </span>
-                <span className="video-tag" aria-hidden="true">
-                  {video.subtitle}
-                </span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M15 19l-7-7 7-7" />
+                </svg>
               </button>
-              <div className="video-info">
-                <h3>{video.title}</h3>
-                <p>{video.subtitle}</p>
-              </div>
-            </article>
-          ))}
+              <button
+                type="button"
+                className="videos-seta videos-seta--next"
+                onClick={() => rolarCarrossel(1)}
+                aria-label="Mostrar próximos vídeos"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </>
+          ) : null}
         </div>
       </div>
 

@@ -117,6 +117,8 @@
 103. ✅ Capa automática nos vídeos (frame capturado no navegador) — Tarefa 152
 104. ✅ Coluna "Ativo" com labels verde/amarelo (Ativo/Inativo) nas tabelas — Tarefa 153
 105. ✅ Vídeos no site: carrossel no desktop/tablet quando passarem de 3 — Tarefa 154
+106. ✅ Correção: cache `api.site` não invalidava conteúdo novo (vídeos atrasados no site) — Tarefa 155
+107. ✅ Setas no carrossel de vídeos quando passarem de 3 — Tarefa 156
 
 ## Histórico de Tarefas
 
@@ -1076,6 +1078,19 @@
 - **Contexto:** mobile/tablet (<1024px) já era carrossel horizontal com scroll-snap (T85); desktop (≥1024px) era grid fixo de 3 colunas — com 4+ vídeos quebrava em segunda fileira.
 - **Implementado:** `Videos.jsx` aplica a classe `videos-grid--carousel` quando `videos.length > 3` (até 3 mantém o grid); em `src/index.css`, `.videos-grid--carousel` replica exatamente as regras do carrossel mobile (flex, `overflow-x: auto`, `scroll-snap-type: x mandatory`, scrollbar escondida, `overscroll-behavior-inline: contain`, cartões `flex: 0 0 auto` com snap no início) e no desktop (`min-width: 1024px`) define a largura do cartão como `calc((100% - 3rem) / 3)` — 3 cartões por vez e o resto rola; `prefers-reduced-motion` cobre a nova classe (`scroll-behavior: auto`). Sem JS novo de navegação — igual ao mobile (swipe/trackpad), conforme pedido.
 - **Validação:** `Videos.test.jsx` (novo, padrão `vi.hoisted` + mock do `SiteContext` como no `Plans.test.jsx`) → ✅ 3 testes: até 3 vídeos = `videos-grid` puro; 4+ = `videos-grid videos-grid--carousel` com todos os cartões; sem vídeos = seção não renderiza. Suíte frontend → ✅ 3 arquivos / 6 testes (observação de ambiente: o pool `forks` em paralelo do vitest 5 no Node v25 morria com "Timeout waiting for worker to respond" **inclusive nos testes antigos** — `--no-file-parallelism` roda tudo verde; não é regressão do código). `npm run build` ✅ (8.88s; CSS 64.74 kB). Banco real com 4 vídeos (o cliente adicionou "meu video") → carrossel já ativo no desktop; screenshot headless indisponível (sem puppeteer/playwright no projeto) — conferir visualmente em `localhost:5173` em 1440px e 390px.
+
+### Tarefa 155 — Correção: cache `api.site` não invalidava conteúdo novo
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "tenho 4 videos cadastrados no banco no site só aparece 3 em 'videos'".
+- **Diagnóstico:** a API já devolvia os 4 vídeos (confirmado direto e via proxy do Vite em 5173) — o sintoma visível era o carrossel da T154 mostrar 3 cartões sem seta/indicador (resolvido na T156). Mas existia um bug latente de verdade: os models com `InvalidatesApiCache` invalidavam só a chave própria (Video → `api.videos`), **nunca a `api.site`** — o payload agregado que a landing consome tem TTL de 1h, então vídeo/plano/foto novos só apareciam no site quando o cache expirasse.
+- **Implementado:** os hooks `saved`/`deleted` da trait passam a executar `Cache::forget('api.site')` de forma central — cobre todos os models de conteúdo (Atrações, Cardápio, Galeria, Planos, Depoimentos, FAQs, Configurações, Vídeos).
+- **Validação:** `VideosUploadTest` → ✅ 4/4 (novo: salvar e excluir vídeo invalidam `api.site`); suíte backend completa → ✅ 53 testes / 216 assertions.
+
+### Tarefa 156 — Setas no carrossel de vídeos quando passarem de 3
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "quando aparecer 4 é para ter um carrossel com setas".
+- **Implementado:** com o carrossel ativo (`videos.length > 3`), `Videos.jsx` renderiza duas setas (`.videos-seta--prev/--next`, `aria-label` "Mostrar vídeos anteriores/próximos vídeos") que rolam um cartão por clique (`scrollBy` com largura do cartão + gap de 24px; `prefers-reduced-motion` → `behavior: auto`). CSS replica o vocabulário das setas do cardápio (círculo `var(--ink)`, ícone branco stroke 2.4, hover `var(--green-dark)` + scale 1.08, menores ≤420px). Com ≤3 vídeos: sem wrapper nem setas (grid igual antes).
+- **Validação:** `Videos.test.jsx` → ✅ 5 testes (grid ≤3; carrossel 4+; setas com aria-labels presentes no 4+; sem setas/wrapper no ≤3; vazio não renderiza). Suíte frontend → ✅ 3 arquivos / 8 testes; `npm run build` ✅ (6.57s; CSS 65.52 kB). HTTP real: proxy 5173 devolvendo 4 vídeos no payload.
 
 ---
 

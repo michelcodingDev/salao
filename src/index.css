@@ -3582,6 +3582,69 @@ svg {
   }
 }
 
+/* Setas do carrossel de vídeos (T156) — mesmo vocabulário visual das
+   setas do cardápio (círculo ink, ícone branco, hover green-dark). */
+.videos-carousel {
+  position: relative;
+}
+
+.videos-seta {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--white);
+  cursor: pointer;
+  box-shadow: 0 12px 22px -14px rgba(11, 46, 51, 0.7);
+  transition:
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.videos-seta svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.videos-seta:hover {
+  background: var(--green-dark);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.videos-seta--prev {
+  left: 0.5rem;
+}
+
+.videos-seta--next {
+  right: 0.5rem;
+}
+
+@media (max-width: 420px) {
+  .videos-seta {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .videos-seta {
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .videos-grid,
   .videos-grid--carousel {
