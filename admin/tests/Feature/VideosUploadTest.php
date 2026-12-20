@@ -8,6 +8,7 @@ use App\Models\Video;
 use HasinHayder\Tyro\Models\Role;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -87,6 +88,27 @@ class VideosUploadTest extends TestCase
         $this->assertSame('self', $payload['type']);
         $this->assertSame($video->video_file, $payload['video_file']);
         $this->assertStringContainsString('/storage/uploads/', $payload['src']);
+    }
+
+    public function test_saving_a_video_invalidates_the_site_aggregate_cache(): void
+    {
+        // T155: o payload agregado /api/v1/site (chave `api.site`) precisa
+        // ser invalidado quando um vídeo é salvo/excluído — sem isso, o
+        // vídeo novo só apareceria no site após o TTL de 1h.
+        Cache::put('api.site', ['videos' => []]);
+
+        $video = Video::create([
+            'title' => 'Vídeo do cache',
+            'src' => 'https://www.youtube.com/embed/abc123XYZ09',
+            'type' => 'youtube',
+            'is_active' => true,
+        ]);
+
+        $this->assertFalse(Cache::has('api.site'), 'save should invalidate api.site');
+
+        $video->delete();
+
+        $this->assertFalse(Cache::has('api.site'), 'delete should invalidate api.site');
     }
 
     public function test_video_create_form_shows_upload_dropzone(): void
