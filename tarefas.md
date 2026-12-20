@@ -119,6 +119,7 @@
 105. ✅ Vídeos no site: carrossel no desktop/tablet quando passarem de 3 — Tarefa 154
 106. ✅ Correção: cache `api.site` não invalidava conteúdo novo (vídeos atrasados no site) — Tarefa 155
 107. ✅ Setas no carrossel de vídeos quando passarem de 3 — Tarefa 156
+108. ✅ Toggle "Ativo" substituído por interruptor visual usando palette do projeto — Tarefa 158
 
 ## Histórico de Tarefas
 

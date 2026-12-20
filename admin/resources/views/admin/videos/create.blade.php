@@ -63,11 +63,9 @@
                         <input type="text" name="cover" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500" value="{{ old('cover') }}" placeholder="/images/videos/video.jpg">
                     </div>
                     
-                    <div>
-                        <div class="flex items-center">
-                            <input type="checkbox" name="is_active" value="1" class="w-4 h-4 text-yellow-500 border-gray-300 rounded focus:ring-yellow-500" {{ old('is_active', true) ? 'checked' : '' }}>
-                            <label class="ml-2 text-sm text-gray-700">Vídeo ativo</label>
-                        </div>
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" name="is_active" class="toggle-input visually-hidden" id="video-is-active-{{ $video ? $video->id : '' }}" {{ old('is_active', true) ? 'checked' : '' }}>
+                        <label for="video-is-active-{{ $video ? $video->id : '' }}" class="toggle-label">Ativo</label>
                     </div>
                 </div>
                 
