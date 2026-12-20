@@ -269,11 +269,11 @@
                 @endif
 
                 @elseif($field['type'] === 'boolean' || ($field['type'] === 'checkbox' && $field['label'] === 'Ativo'))
-                <div class="toggle-projeto">
+                <label class="toggle-projeto" for="{{ $key }}">
                     <input type="checkbox" name="{{ $key }}" id="{{ $key }}" value="1" class="toggle-input visually-hidden" {{ old($key, $item->$key) ? 'checked' : '' }}>
                     <span class="toggle-slider {{ old($key, $item->$key) ? 'toggle-slider-success' : 'toggle-slider-warning' }}"></span>
-                    <label for="{{ $key }}" class="toggle-label">{{ old($key, $item->$key) ? 'Ativo' : 'Inativo' }}</label>
-                </div>
+                    <span class="toggle-label">{{ old($key, $item->$key) ? 'Ativo' : 'Inativo' }}</span>
+                </label>
 
                 @else
                 <input type="{{ $field['type'] }}" name="{{ $key }}" id="{{ $key }}" class="form-input @error($key) is-invalid @enderror" value="{{ old($key, $item->$key) }}" placeholder="{{ $field['placeholder'] ?? '' }}" {{ ($field['readonly'] ?? false) ? 'readonly' : '' }} @if(isset($field['attributes'])) @foreach($field['attributes'] as $attr => $value) {{ $attr }}="{{ $value }}" @endforeach @endif>

@@ -129,11 +129,11 @@
                 </select>
 
                 @elseif($type === 'boolean' || ($type === 'checkbox' && ! $selectOptions && $label === 'Ativo'))
-                <div class="toggle-projeto">
+                <label class="toggle-projeto" for="{{ $key }}">
                     <input type="checkbox" name="{{ $key }}" id="{{ $key }}" class="toggle-input visually-hidden" {{ old($key, $fieldValue) ? 'checked' : '' }}>
                     <span class="toggle-slider {{ old($key, $fieldValue) ? 'toggle-slider-success' : 'toggle-slider-warning' }}"></span>
-                    <label for="{{ $key }}" class="toggle-label">{{ old($key, $fieldValue) ? 'Ativo' : 'Inativo' }}</label>
-                </div>
+                    <span class="toggle-label">{{ old($key, $fieldValue) ? 'Ativo' : 'Inativo' }}</span>
+                </label>
 
                 @elseif($type === 'password')
                 <input type="password" name="{{ $key }}" id="{{ $key }}" class="form-input @error($key) is-invalid @enderror" placeholder="{{ $isEdit ? 'Leave blank to keep current' : ($field['placeholder'] ?? '') }}" autocomplete="new-password" {{ ($field['readonly'] ?? false) ? 'readonly' : '' }} {!! $attributeHtml !!}>

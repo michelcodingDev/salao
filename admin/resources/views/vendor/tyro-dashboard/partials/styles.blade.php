@@ -1499,11 +1499,21 @@
     }
 
     /* Toggle Switch - shadcn style */
+    .toggle-projeto {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--foreground);
+        touch-action: manipulation;
+    }
+
     .toggle-label {
         display: flex;
         align-items: center;
         gap: 0.75rem;
-        cursor: pointer;
     }
 
     .toggle-input {
@@ -1515,25 +1525,26 @@
 
     .toggle-slider {
         position: relative;
-        width: 44px;
-        height: 24px;
+        width: 48px;
+        height: 28px;
         background-color: var(--input);
-        border-radius: 24px;
-        transition: 0.2s;
+        border-radius: 28px;
+        transition: background-color 0.2s ease;
         flex-shrink: 0;
+        cursor: pointer;
     }
 
     .toggle-slider:before {
         position: absolute;
         content: "";
-        height: 20px;
-        width: 20px;
+        height: 24px;
+        width: 24px;
         left: 2px;
-        bottom: 2px;
+        top: 2px;
         background-color: white;
-        transition: 0.2s;
+        transition: transform 0.2s ease;
         border-radius: 50%;
-        box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.1);
+        box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.15);
     }
 
     .toggle-input:checked + .toggle-slider {
