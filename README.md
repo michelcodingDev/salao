@@ -156,6 +156,16 @@ Para trocar uma foto, substitua o arquivo mantendo o mesmo nome e a referência 
 - ✅ Dev server — `http://localhost:5173`
 - ✅ Preview produção — `http://localhost:3000`
 
+## Commits e restauração (regra obrigatória)
+
+Sempre que for fazer um ajuste, correção ou criar uma nova feature, **commit antes de começar**. Só assim é possível restaurar o estado anterior com `git checkout` / `git reset` se algo der errado.
+
+- Nunca deixe trabalho solto no working tree ao final de uma sessão.
+- Use Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, `style:`), mensagem curta no imperativo em português.
+- Um commit por tarefa, enxuto.
+- Fluxo: `feature/<slug>` (a partir de `develop`) → merge em `develop` → `release/*` → merge em `main` + tag.
+- Antes de qualquer alteração: `git status` para conferir o working tree.
+
 ## Pendências conhecidas
 - WhatsApp ainda com número placeholder (`CONTACT.whatsappNumber` em `src/data/site.js`).
 - Imagens não referenciadas em `public/images/` (`bebidas-*.jpg`, `gastronomia-*.jpg`,
