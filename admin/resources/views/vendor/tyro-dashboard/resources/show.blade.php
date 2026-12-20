@@ -11,6 +11,9 @@
 @endsection
 
 @section('content')
+@php
+    $singularTitle = $config['singular_title'] ?? Str::singular($config['title']);
+@endphp
 <div class="page-header">
     <div class="page-header-row">
         <div style="display: flex; align-items: center; gap: 1rem;">
@@ -19,7 +22,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
             </a>
-            <h1 class="page-title">{{ Str::singular($config['title']) }} Detalhes</h1>
+            <h1 class="page-title">{{ $singularTitle }} Detalhes</h1>
         </div>
         <div>
             @if(!($isReadonly ?? false))

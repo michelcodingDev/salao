@@ -1,6 +1,6 @@
 @extends('tyro-dashboard::layouts.app')
 
-@section('title', 'Create ' . Str::singular($config['title']))
+@section('title', 'Create ' . ($config['singular_title'] ?? Str::singular($config['title'])))
 
 @section('breadcrumb')
 <a href="{{ route($dashboardRoute::name('index')) }}">Dashboard</a>
@@ -45,8 +45,11 @@
 @endpush
 
 @section('content')
+@php
+    $singularTitle = $config['singular_title'] ?? Str::singular($config['title']);
+@endphp
 <div class="page-header">
-    <h1 class="page-title">Criar {{ Str::singular($config['title']) }}</h1>
+    <h1 class="page-title">Criar {{ $singularTitle }}</h1>
 </div>
 
 <div class="card">
@@ -246,7 +249,7 @@
 
             <div class="form-actions" style="margin-top: 1.5rem;">
                 <a href="{{ route($dashboardRoute::name('resources.index'), $resource) }}" class="btn btn-secondary">Cancelar</a>
-                <button type="submit" class="btn btn-primary">Criar {{ Str::singular($config['title']) }}</button>
+                <button type="submit" class="btn btn-primary">Criar {{ $singularTitle }}</button>
             </div>
         </form>
     </div>

@@ -22,6 +22,9 @@
 @endpush
 
 @section('content')
+@php
+    $singularTitle = $config['singular_title'] ?? Str::singular($config['title']);
+@endphp
 <div class="page-header">
     <div class="page-header-row">
         <div>
@@ -223,9 +226,9 @@
             </svg>
         </div>
         <h3>Nenhum {{ strtolower($config['title']) }} encontrado</h3>
-        <p>Comece criando um novo {{ Str::singular(strtolower($config['title'])) }}.</p>
+        <p>Comece criando um novo {{ strtolower($singularTitle) }}.</p>
         @if(!($isReadonly ?? false))
-        <a href="{{ route($dashboardRoute::name('resources.create'), $resource) }}" class="btn btn-primary">Criar {{ Str::singular($config['title']) }}</a>
+        <a href="{{ route($dashboardRoute::name('resources.create'), $resource) }}" class="btn btn-primary">Criar {{ $singularTitle }}</a>
         @endif
     </div>
     @endif

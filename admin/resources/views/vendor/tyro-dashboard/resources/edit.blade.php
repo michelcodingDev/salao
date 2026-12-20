@@ -1,6 +1,6 @@
 @extends('tyro-dashboard::layouts.app')
 
-@section('title', 'Editar ' . Str::singular($config['title']))
+@section('title', 'Editar ' . ($config['singular_title'] ?? Str::singular($config['title'])))
 
 @section('breadcrumb')
 <a href="{{ route($dashboardRoute::name('index')) }}">Dashboard</a>
@@ -45,6 +45,9 @@
 @endpush
 
 @section('content')
+@php
+    $singularTitle = $config['singular_title'] ?? Str::singular($config['title']);
+@endphp
 <div class="page-header">
     <div style="display: flex; align-items: center; gap: 1rem;">
         <a href="{{ route($dashboardRoute::name('resources.index'), $resource) }}" class="btn btn-ghost" title="Back to {{ $config['title'] }}">
@@ -52,7 +55,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
         </a>
-        <h1 class="page-title">Editar {{ Str::singular($config['title']) }}</h1>
+        <h1 class="page-title">Editar {{ $singularTitle }}</h1>
     </div>
 </div>
 
@@ -293,7 +296,7 @@
 
             <div class="form-actions" style="margin-top: 1.5rem;">
                 <a href="{{ route($dashboardRoute::name('resources.index'), $resource) }}" class="btn btn-secondary">Cancelar</a>
-                <button type="submit" class="btn btn-primary">Atualizar {{ Str::singular($config['title']) }}</button>
+                <button type="submit" class="btn btn-primary">Atualizar {{ $singularTitle }}</button>
             </div>
         </form>
     </div>
