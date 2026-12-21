@@ -121,6 +121,8 @@
 107. ✅ Setas no carrossel de vídeos quando passarem de 3 — Tarefa 156
 108. ✅ Toggle "Ativo" substituído por interruptor visual usando palette do projeto — Tarefa 158
 109. ✅ Toggle "Ativo" agora aplica nos recursos Tyro (atrações, cardápio, galeria, planos, depoimentos) via `model-form.blade.php` — Tarefa 159
+110. ✅ Corrigir drag and drop de upload de vídeo no admin (videos/create) — arrastar não funciona, só clica ao selecionar — Tarefa 160
+111. ⬜ Gerar novo site-admin-raiz.zip com as alterações atuais do front (React build) + núcleo do Laravel (admin/) para deploy na raiz do htdocs — Tarefa 161
 
 ## Histórico de Tarefas
 
@@ -1109,3 +1111,4 @@
 - [ ] Remover código morto (`Packages.jsx`, `Details.jsx`, `Gallery.jsx`) e o CSS órfão do Espaço antigo (`.gastro-grid`, `.gastro-photo`)
 - [ ] Remover imagens não referenciadas em `public/images/` (`bebidas-*.jpg`, `gastronomia-*.jpg`, `espaco-*.jpg`, `espaco-hero-*.jpg`, `cardapio/carne.jpg`)
 - [ ] Renomear as imagens do slider (`espaco/*.jpg`) para `.webp` e reduzir o peso (~1 MB no total)
+- [x] Corrigir galeria do site: imagens não apareciam todas (posições 0/0 faziam sobrepor). Posições auto-preenchidas para existentes via migration e para novas via `creating` observer no modelo. Campos de posição ocultados do formulário admin. Label "Label" → "Título".
