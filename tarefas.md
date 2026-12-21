@@ -122,7 +122,8 @@
 108. ✅ Toggle "Ativo" substituído por interruptor visual usando palette do projeto — Tarefa 158
 109. ✅ Toggle "Ativo" agora aplica nos recursos Tyro (atrações, cardápio, galeria, planos, depoimentos) via `model-form.blade.php` — Tarefa 159
 110. ✅ Corrigir drag and drop de upload de vídeo no admin (videos/create) — arrastar não funciona, só clica ao selecionar — Tarefa 160
-111. ⬜ Gerar novo site-admin-raiz.zip com as alterações atuais do front (React build) + núcleo do Laravel (admin/) para deploy na raiz do htdocs — Tarefa 161
+111. ✅ Gerar novo site-admin-raiz.zip com as alterações atuais do front (React build) + núcleo do Laravel (admin/) para deploy na raiz do htdocs — Tarefa 161
+- **Resultado:** ZIP reconstruído a partir do site-admin-raiz.zip existente, sobrescrevendo os 4 arquivos alterados do admin/ (app/Models/GalleryPhoto.php, resources/views/vendor/tyro-dashboard/forms/model-form.blade.php, resources/views/vendor/tyro-dashboard/resources/create.blade.php, resources/views/vendor/tyro-dashboard/resources/edit.blade.php). Front (React build, assets/, images/, videos/) mantido do ZIP original (sem alterações no src/). `npm run build` passou (49 módulos · CSS 66,80 kB · JS 270,67 kB). ZIP não contém .env nem database-export.sql (conforme README). Pronto para extrair na raiz do htdocs (estrutura: front em /, painel em /dashboard, API em /api/v1 relativo).
 
 ## Histórico de Tarefas
 
