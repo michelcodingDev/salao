@@ -78,6 +78,44 @@ class GalleryPhoto extends Model
                 'var(--purple)', 'var(--pink)', 'var(--yellow)',
             ])];
         });
+
+        static::saved(function ($photo) {
+            // Se o caminho da imagem não aponta para um arquivo real, tenta
+            // resgatar o upload mais recente em uploads/ e movê-lo para o
+            // caminho esperado em images/momentos/.
+            if (blank($photo->image) || file_exists(public_path($photo->image))) {
+                return;
+            }
+
+            $uploadsDir = public_path('uploads');
+            if (! is_dir($uploadsDir)) {
+                return;
+            }
+
+            $arquivos = array_filter(scandir($uploadsDir), function ($a) {
+                return $a !== '.' && $a !== '..' && is_file($uploadsDir.'/'.$a);
+            });
+
+            if (empty($arquivos)) {
+                return;
+            }
+
+            // Pega o arquivo mais recente (último modificação)
+            usort($arquivos, fn ($a, $b) => filemtime($uploadsDir.'/'.$b) <=> filemtime($uploadsDir.'/'.$a));
+            $maisRecente = $arquivos[0];
+            $origem = $uploadsDir.'/'.$maisRecente;
+            $destinoDir = public_path('images/momentos');
+            $destino = $destinoDir.'/'.$maisRecente;
+
+            if (! is_dir($destinoDir)) {
+                mkdir($destinoDir, 0755, true);
+            }
+
+            if (rename($origem, $destino)) {
+                // Atualiza o banco com o nome do arquivo movido
+                self::where('id', $photo->id)->update(['image' => 'images/momentos/'.$maisRecente]);
+            }
+        });
     }
 
     /**
