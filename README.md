@@ -151,6 +151,50 @@ Para trocar uma foto, substitua o arquivo mantendo o mesmo nome e a referência 
   API em `/api/v1` relativo). O zip **não** contém `.env` (o do servidor é preservado; `APP_URL` sem `/admin`
   nessa estrutura) nem o dump do banco. Passo a passo na variante raiz em `deploy-infinityfree/INSTRUCOES.txt`.
 
+## Arquivos para upload via FTP
+
+Ao publicar/atualizar no host (InfinityFree ou similar), envie via FTP os seguintes arquivos e pastas da raiz do projeto:
+
+```
+htdocs/                            ← raiz do site (front React)
+├── index.html
+├── assets/                        ← JS/CSS gerados pelo `npm run build`
+├── images/                        ← imagens do site (hero.jpg, cardapio/, espaco/, momentos/)
+│   ├── hero.jpg
+│   ├── hero-poster.jpg
+│   ├── cardapio/
+│   ├── espaco/
+│   └── momentos/                  ← fotos da galeria (inclui torre-de-brinquedo.jpeg)
+├── videos/                        ← vídeos (hero.mp4 etc.)
+├── sitemap.xml
+├── robots.txt
+├── favicon.ico                    ← e outros favicons
+└── ...outros arquivos estáticos da raiz
+
+admin/                             ← Laravel adaptado (public/ do Laravel)
+├── index.php                      ← aponta para ../painel
+├── .htaccess                      ← RewriteBase /admin/
+└── ...demais arquivos do public/
+
+painel/                            ← núcleo do Laravel (sem public/)
+├── app/, config/, database/, resources/, routes/, lang/
+├── artisan, composer.json, etc.
+├── .htaccess                      ← deny-all (sem acesso web ao código/.env)
+└── ...demais pastas do Laravel
+```
+
+**Não enviar via FTP:**
+- `.env` (o do servidor já está configurado; nunca sobrescrever)
+- `vendor/`, `node_modules/`, `dist/`, `storage/` (exceto se for reimportar o banco)
+- `database-export.sql` (contém dados sensíveis — importar manualmente no MySQL do host)
+- Arquivos de teste/debug (`teste-env.php`, `teste-upload.php`, scripts/)
+
+**Após o upload:**
+1. Importar `admin/database-export.sql` no MySQL do host (se for instalação limpa)
+2. Verificar `APP_URL` no `.env` do servidor
+3. Acessar `/admin/dashboard` para confirmar que o painel carregou
+4. Acessar o site e conferir que a API responde em `/api/v1/site`
+
 ## Validação
 - ✅ `npm run build` — passa sem erros (49 módulos · CSS ~54 kB · JS ~265 kB)
 - ✅ Dev server — `http://localhost:5173`
