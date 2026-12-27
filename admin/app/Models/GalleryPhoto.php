@@ -80,6 +80,48 @@ class GalleryPhoto extends Model
         });
     }
 
+    /**
+     * Quando a imagem vem de um upload temporário (caminho em uploads/),
+     * move o arquivo para a pasta definitiva da galeria e armazena o
+     * caminho correto no banco. Assim o site consegue carregar a foto.
+     */
+    public function setImageAttribute($value): void
+    {
+        if (blank($value)) {
+            $this->attributes['image'] = $value;
+
+            return;
+        }
+
+        // Já é um caminho definitivo da galeria: mantém como está
+        if (str_starts_with($value, 'images/momentos/')) {
+            $this->attributes['image'] = $value;
+
+            return;
+        }
+
+        // Caminho de upload temporário: move para a galeria
+        if (str_starts_with($value, 'uploads/')) {
+            $nomeArquivo = basename($value);
+            $origem = public_path($value);                 // admin/public/uploads/xxx
+            $destinoDir = public_path('images/momentos');  // admin/public/images/momentos
+            $destino = $destinoDir.'/'.$nomeArquivo;
+
+            if (file_exists($origem) && ! file_exists($destino)) {
+                if (! is_dir($destinoDir)) {
+                    mkdir($destinoDir, 0755, true);
+                }
+                rename($origem, $destino);
+            }
+
+            $this->attributes['image'] = 'images/momentos/'.$nomeArquivo;
+
+            return;
+        }
+
+        $this->attributes['image'] = $value;
+    }
+
     protected function invalidateCache(): void
     {
         Cache::forget('api.gallery_photos');
