@@ -2145,12 +2145,13 @@ svg {
     scroll-snap-align: start;
   }
 
+  /* 2 fotos por página (uma sozinha no último slide não estica) */
   .lembranca {
     position: static;
     left: auto;
     top: auto;
     width: auto;
-    flex: 1 1 0;
+    flex: 0 0 calc((100% - 1.5rem) / 2);
     transform: none;
     translate: none;
   }
