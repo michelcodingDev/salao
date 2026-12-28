@@ -20,7 +20,7 @@ class PackageResource extends JsonResource
             'accent' => $this->accent,
             'bg' => $this->bg,
             'featured' => $this->featured,
-            'prices' => $this->prices,
+            'prices' => $this->pricesArray(),
             'sort_order' => $this->sort_order,
             'is_active' => $this->is_active,
             'features' => PackageFeatureResource::collection($this->features),

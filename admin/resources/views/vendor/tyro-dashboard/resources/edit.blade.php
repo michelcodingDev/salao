@@ -375,6 +375,7 @@
         });
 
         zone.addEventListener('drop', function (e) {
+            e.preventDefault();
             var files = Array.from(e.dataTransfer.files || []).filter(accepts);
             if (!files.length) return;
             var transfer = new DataTransfer();
@@ -384,6 +385,29 @@
         });
 
         syncFilename();
+    });
+</script>
+<script>
+    // Toggle Ativo/Inativo: alterna classes verde/amarelo dinamicamente ao clicar
+    document.querySelectorAll('.toggle-projeto').forEach(function (toggle) {
+        var input = toggle.querySelector('.toggle-input');
+        var slider = toggle.querySelector('.toggle-slider');
+        var label = toggle.querySelector('.toggle-label');
+
+        function updateToggle() {
+            if (input.checked) {
+                slider.classList.remove('toggle-slider-warning');
+                slider.classList.add('toggle-slider-success');
+                if (label) label.textContent = 'Ativo';
+            } else {
+                slider.classList.remove('toggle-slider-success');
+                slider.classList.add('toggle-slider-warning');
+                if (label) label.textContent = 'Inativo';
+            }
+        }
+
+        input.addEventListener('change', updateToggle);
+        updateToggle(); // estado inicial
     });
 </script>
 <script>

@@ -66,8 +66,10 @@ export const PACKAGES = [
 ];
 
 export function formatPrice(value) {
-  if (value === undefined || value === null) return "R$ 0,00";
-  return value.toLocaleString("pt-BR", {
+  if (value === undefined || value === null || value === "") return "R$ 0,00";
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return "R$ 0,00";
+  return amount.toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL",
   });

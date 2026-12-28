@@ -1170,6 +1170,91 @@ svg {
   }
 }
 
+/* ============ Plans carousel ============ */
+.plans-carousel {
+  display: none;
+  position: relative;
+}
+
+.plans-carousel .carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--ink);
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+  padding: 0;
+}
+
+.plans-carousel .carousel-btn.carousel-prev {
+  left: 0.75rem;
+}
+
+.plans-carousel .carousel-btn.carousel-next {
+  right: 0.75rem;
+}
+
+.plans-carousel .carousel-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.plans-carousel .plans-track {
+  display: flex;
+  transition: transform 500ms ease;
+}
+
+.plans-carousel .plans-viewport {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.plans-carousel .plans-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 100%;
+}
+
+.plans-carousel .plan-card.featured {
+  transform: none;
+  box-shadow: var(--shadow-hard);
+  border-color: var(--white);
+  z-index: auto;
+  position: static;
+}
+
+.carousel-pagination {
+  text-align: center;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 899px) {
+  .plans-grid {
+    display: none;
+  }
+
+  .plans-carousel {
+    display: block;
+  }
+
+  .package-badge {
+    top: -0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plans-carousel .plans-track {
+    transition: none;
+  }
+}
+
 .plan-card {
   position: relative;
   display: flex;

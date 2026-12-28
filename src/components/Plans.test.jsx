@@ -41,17 +41,27 @@ vi.mock("../lib/SiteContext", () => ({
 }));
 
 describe("Plans", () => {
-  it("renderiza os três pacotes", () => {
+  it("renderiza os três pacotes (na grade e no carrossel)", () => {
     render(<Plans guests={30} onGuestsChange={() => undefined} />);
 
-    expect(screen.getByText("Básico")).toBeInTheDocument();
-    expect(screen.getByText("Intermediário")).toBeInTheDocument();
-    expect(screen.getByText("Premium")).toBeInTheDocument();
+    expect(screen.getAllByText("Básico")).toHaveLength(2);
+    expect(screen.getAllByText("Intermediário")).toHaveLength(2);
+    expect(screen.getAllByText("Premium")).toHaveLength(2);
   });
 
   it("renderiza o seletor de convidados", () => {
     render(<Plans guests={30} onGuestsChange={() => undefined} />);
 
     expect(screen.getByRole("group", { name: "Selecionar número de convidados" })).toBeInTheDocument();
+  });
+
+  it("renderiza o carrossel mobile com um slide por página", () => {
+    const { container } = render(<Plans guests={30} onGuestsChange={() => undefined} />);
+
+    expect(container.querySelector(".plans-carousel")).toBeInTheDocument();
+    expect(container.querySelectorAll(".plans-slide")).toHaveLength(3);
+    expect(screen.getByText("1 de 3")).toBeInTheDocument();
+    expect(screen.getByLabelText("Pacote anterior")).toBeDisabled();
+    expect(screen.getByLabelText("Próximo pacote")).toBeEnabled();
   });
 });
