@@ -1080,155 +1080,12 @@ svg {
     font-size: clamp(1.9rem, 7vw, 2.6rem);
   }
 
-  /* Mobile (T173): card único com a foto de fundo, texto sobreposto na base,
-     indicadores dentro do card e abas com miniatura abaixo — layout inspirado
-     na referência do cliente, com as cores e os textos do site. O skeleton
-     mantém o layout antigo (por isso o :not(.skeleton)). */
-  .palco-slider:not(.skeleton) {
-    display: flex;
-    flex-direction: column;
-    min-height: clamp(27rem, 114vw, 34rem);
-  }
-
-  .palco-slider:not(.skeleton) .palco-foto {
-    position: absolute;
-    inset: 0;
-    aspect-ratio: auto;
-    background: var(--ink);
-  }
-
-  .palco-slider:not(.skeleton) .palco-foto::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    background: linear-gradient(
-      180deg,
-      rgba(11, 46, 51, 0.62) 0%,
-      rgba(11, 46, 51, 0.22) 30%,
-      rgba(11, 46, 51, 0.66) 58%,
-      rgba(11, 46, 51, 0.94) 100%
-    );
-    pointer-events: none;
-  }
-
-  .palco-slider:not(.skeleton) .palco-credito {
-    top: 3.5rem;
-    bottom: auto;
-    left: 1.15rem;
-    z-index: 6;
-  }
-
-  .palco-slider:not(.skeleton) .palco-painel {
-    position: relative;
-    z-index: 3;
-    flex: 1;
-    gap: 0.85rem;
-    padding: 1.15rem 1.15rem 3.3rem;
-    background: none;
-    color: var(--white);
-  }
-
-  .palco-slider:not(.skeleton) .palco-contador strong {
-    color: var(--white);
-  }
-
-  .palco-slider:not(.skeleton) .palco-contador span {
-    color: color-mix(in srgb, var(--white) 78%, transparent);
-  }
-
-  .palco-slider:not(.skeleton) .palco-selo {
-    border-color: color-mix(in srgb, var(--white) 70%, transparent);
-    background: rgba(11, 46, 51, 0.45);
-    color: var(--white);
-    backdrop-filter: blur(3px);
-  }
-
-  .palco-slider:not(.skeleton) .palco-selo::before {
-    border-color: var(--ink);
-  }
-
-  .palco-slider:not(.skeleton) .palco-texto {
-    margin-top: auto;
-    margin-bottom: 0;
-  }
-
-  .palco-slider:not(.skeleton) .palco-texto h3 {
-    color: var(--white);
-    font-size: clamp(2.1rem, 8.6vw, 2.8rem);
-  }
-
-  .palco-slider:not(.skeleton) .palco-texto p {
-    color: color-mix(in srgb, var(--white) 90%, transparent);
-  }
-
-  .palco-slider:not(.skeleton) .palco-rodape {
-    justify-content: flex-start;
-  }
-
-  .palco-slider:not(.skeleton) .palco-nav {
+  /* Mobile: a foto fica limpa (sem texto, botões nem overlay por cima — o
+     painel com contador, selo, título, descrição e CTA fica abaixo dela) e as
+     abas com miniatura trocam a atração. As setas verticais dão lugar às
+     abas/dots. */
+  .palco-nav {
     display: none;
-  }
-
-  .palco-slider:not(.skeleton) .palco-rodape .btn-gold {
-    background: var(--white);
-    border-color: var(--white);
-    color: var(--ink);
-    box-shadow: 0 6px 0 rgba(11, 46, 51, 0.55);
-  }
-
-  .palco-slider:not(.skeleton) .palco-rodape .btn-gold::after {
-    content: "\2192";
-    font-size: 1.1em;
-    line-height: 1;
-    transition: transform 160ms ease;
-  }
-
-  .palco-slider:not(.skeleton) .palco-rodape .btn-gold:hover {
-    background: var(--white);
-    box-shadow: 0 8px 0 rgba(11, 46, 51, 0.55);
-  }
-
-  .palco-slider:not(.skeleton) .palco-rodape .btn-gold:hover::after {
-    transform: translateX(3px);
-  }
-
-  /* Indicadores sobre o card: bolinhas brancas, a ativa preenchida. */
-  .palco-slider:not(.skeleton) .palco-pontos {
-    position: absolute;
-    top: auto;
-    bottom: 0.95rem;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 4;
-    flex-direction: row;
-    margin-top: 0;
-    padding: 0.15rem 0.3rem;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    box-shadow: none;
-  }
-
-  .palco-slider:not(.skeleton) .palco-ponto {
-    width: 34px;
-    height: 34px;
-  }
-
-  .palco-slider:not(.skeleton) .palco-ponto > span {
-    width: 9px;
-    height: 9px;
-    border-color: color-mix(in srgb, var(--white) 80%, transparent);
-    background: transparent;
-  }
-
-  .palco-slider:not(.skeleton) .palco-ponto:not(.is-ativo):hover > span {
-    background: var(--white);
-  }
-
-  .palco-slider:not(.skeleton) .palco-ponto.is-ativo > span {
-    background: var(--white);
-    transform: scale(1.45);
   }
 
   /* Abas de atração: miniatura + nome; a ativa vira um cartão branco com a
@@ -1325,8 +1182,7 @@ svg {
     animation: none;
   }
 
-  .palco-aba,
-  .palco-slider:not(.skeleton) .palco-rodape .btn-gold::after {
+  .palco-aba {
     transition: none;
   }
 }
