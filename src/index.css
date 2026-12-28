@@ -1177,9 +1177,6 @@ svg {
 }
 
 .plans-carousel .carousel-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
   width: 46px;
   height: 46px;
   display: grid;
@@ -1191,15 +1188,14 @@ svg {
   font-size: 1.75rem;
   line-height: 1;
   cursor: pointer;
-  z-index: 2;
 }
 
-.plans-carousel .carousel-btn.carousel-prev {
-  left: 0.75rem;
-}
-
-.plans-carousel .carousel-btn.carousel-next {
-  right: 0.75rem;
+.plans-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
 }
 
 .plans-carousel .carousel-btn:disabled {
@@ -1210,11 +1206,11 @@ svg {
 .plans-carousel .plans-track {
   display: flex;
   transition: transform 500ms ease;
-  overflow: hidden;
 }
 
 .plans-carousel .plans-viewport {
   position: relative;
+  overflow: hidden;
 }
 
 .plans-carousel .plans-slide {
@@ -1223,9 +1219,16 @@ svg {
   max-width: 100%;
 }
 
+.plans-carousel .plan-card.featured {
+  transform: none;
+  box-shadow: var(--shadow-hard);
+  border-color: var(--white);
+  z-index: auto;
+  position: static;
+}
+
 .carousel-pagination {
   text-align: center;
-  margin-top: 1rem;
   font-size: 0.85rem;
   color: var(--ink-soft);
 }
