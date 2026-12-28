@@ -130,6 +130,14 @@ export default function Plans({ guests, onGuestsChange }) {
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
           >
+            <button
+              className="carousel-btn carousel-prev"
+              onClick={prev}
+              disabled={carouselIndex === 0}
+              aria-label="Pacote anterior"
+            >
+              ‹
+            </button>
             <div
               className="plans-track"
               style={{ transform: `translateX(${-carouselIndex * 100}%)` }}
@@ -140,19 +148,6 @@ export default function Plans({ guests, onGuestsChange }) {
                 </div>
               ))}
             </div>
-          </div>
-          <div className="plans-carousel-controls">
-            <button
-              className="carousel-btn carousel-prev"
-              onClick={prev}
-              disabled={carouselIndex === 0}
-              aria-label="Pacote anterior"
-            >
-              ‹
-            </button>
-            <div className="carousel-pagination" aria-live="polite">
-              {carouselIndex + 1} de {PACKAGES.length}
-            </div>
             <button
               className="carousel-btn carousel-next"
               onClick={next}
@@ -161,6 +156,9 @@ export default function Plans({ guests, onGuestsChange }) {
             >
               ›
             </button>
+          </div>
+          <div className="carousel-pagination" aria-live="polite">
+            {carouselIndex + 1} de {PACKAGES.length}
           </div>
         </div>
       </div>

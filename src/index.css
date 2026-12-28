@@ -1177,6 +1177,10 @@ svg {
 }
 
 .plans-carousel .carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 0.75rem;
   width: 46px;
   height: 46px;
   display: grid;
@@ -1188,14 +1192,11 @@ svg {
   font-size: 1.75rem;
   line-height: 1;
   cursor: pointer;
+  z-index: 2;
 }
 
-.plans-carousel-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 1rem;
+.plans-carousel .carousel-btn.carousel-next {
+  right: 0.75rem;
 }
 
 .plans-carousel .carousel-btn:disabled {
@@ -1230,6 +1231,7 @@ svg {
 
 .carousel-pagination {
   text-align: center;
+  margin-top: 1rem;
   font-size: 0.85rem;
   color: var(--ink-soft);
 }
