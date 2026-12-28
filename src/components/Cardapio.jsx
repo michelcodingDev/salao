@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { useSite } from "../lib/SiteContext";
 import SmartImage from "./SmartImage";
 
@@ -56,23 +56,15 @@ function CardapioSkeleton() {
     <div className="cardapio-grid skeleton">
       <div className="cardapio-principal skeleton">
         <p className="eyebrow skeleton-text short"></p>
-        <div className="cardapio-palco skeleton">
-          <div className="cardapio-circulo skeleton"></div>
-        </div>
-        <h2 className="cardapio-titulo skeleton-text"></h2>
-        <p className="lead cardapio-lead skeleton-text"></p>
-        <div className="cardapio-links skeleton">
-          <div className="skeleton-text short"></div>
-          <div className="skeleton-text short"></div>
-        </div>
-        <div className="cardapio-carrossel skeleton">
-          <div className="cardapio-trilho skeleton">
-            {[...Array(5)].map((_, i) => (
-              <button key={i} type="button" className="cardapio-item skeleton" aria-hidden="true">
-                <div className="cardapio-item-foto skeleton"></div>
-                <span className="cardapio-item-label skeleton-text short"></span>
-              </button>
-            ))}
+        <div className="cardapio-hero">
+          <div className="cardapio-palco skeleton">
+            <div className="cardapio-circulo skeleton"></div>
+          </div>
+          <h2 className="cardapio-titulo skeleton-text"></h2>
+          <p className="lead cardapio-lead skeleton-text"></p>
+          <div className="cardapio-links skeleton">
+            <div className="skeleton-text short"></div>
+            <div className="skeleton-text short"></div>
           </div>
         </div>
         <nav className="cardapio-categorias skeleton" aria-label="Atalhos do cardápio">
@@ -83,47 +75,16 @@ function CardapioSkeleton() {
           ))}
         </nav>
       </div>
-
-      <aside className="cardapio-painel skeleton" aria-label="Detalhes do item">
-        <div className="cardapio-abas skeleton">
-          <button type="button" className="cardapio-aba skeleton-text short" aria-hidden="true" />
-          <button type="button" className="cardapio-aba skeleton-text short" aria-hidden="true" />
-        </div>
-        <div className="cardapio-nota skeleton">
-          <div className="cardapio-nota-badge skeleton-text short"></div>
-        </div>
-        <div className="cardapio-painel-corpo skeleton">
-          <h3 className="cardapio-item-nome skeleton-text"></h3>
-          <p className="cardapio-item-cat skeleton-text short"></p>
-          <p className="cardapio-item-desc skeleton-text"></p>
-          <ul className="cardapio-tags skeleton">
-            {[...Array(3)].map((_, i) => (
-              <li key={i} className="cardapio-tag skeleton-text short"></li>
-            ))}
-          </ul>
-        </div>
-        <div className="cardapio-acoes skeleton">
-          <div className="skeleton-text short"></div>
-          <div className="skeleton-text short"></div>
-        </div>
-      </aside>
     </div>
   );
 }
 
 export default function Cardapio() {
-  const { menuItems: CARDAPIO_ITENS, packages: PACKAGES, contact, status } = useSite();
+  const { menuItems: CARDAPIO_ITENS, contact, status } = useSite();
   const TOTAL = CARDAPIO_ITENS.length;
   const [ativo, setAtivo] = useState(0);
-  const [aba, setAba] = useState("geral");
-  const trilhoRef = useRef(null);
-  const abaGeralRef = useRef(null);
-  const abaPacoteRef = useRef(null);
   // O índice pode ficar fora da faixa se a API atualizar a lista após a seleção
   const item = CARDAPIO_ITENS[Math.min(ativo, TOTAL - 1)];
-  const inclusos = item
-    ? PACKAGES.filter((pacote) => item.packages?.includes(pacote.id))
-    : [];
 
   if (status === "loading") {
     return <CardapioSkeleton />;
@@ -140,42 +101,8 @@ export default function Cardapio() {
   }
 
   const irPara = useCallback((indice) => {
-    const alvo = ((indice % TOTAL) + TOTAL) % TOTAL;
-    setAtivo(alvo);
-
-    const trilho = trilhoRef.current;
-    const elemento = trilho?.children?.[alvo];
-    if (!trilho || !elemento) return;
-
-    const trilhoRect = trilho.getBoundingClientRect();
-    const itemRect = elemento.getBoundingClientRect();
-    const esquerda =
-      trilho.scrollLeft +
-      itemRect.left -
-      trilhoRect.left -
-      (trilhoRect.width - itemRect.width) / 2;
-    trilho.scrollTo({ left: esquerda, behavior: "smooth" });
-  }, []);
-
-  const mover = (passo) => irPara(ativo + passo);
-
-  const onCarrosselKeyDown = (event) => {
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      mover(-1);
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      mover(1);
-    }
-  };
-
-  const onAbasKeyDown = (event) => {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-    event.preventDefault();
-    const proxima = aba === "geral" ? "pacote" : "geral";
-    setAba(proxima);
-    (proxima === "geral" ? abaGeralRef : abaPacoteRef).current?.focus();
-  };
+    setAtivo(((indice % TOTAL) + TOTAL) % TOTAL);
+  }, [TOTAL]);
 
   const numeroWhatsapp = contact?.whatsappNumber ?? "0";
   const whatsappUrl = `https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent(
@@ -187,100 +114,52 @@ export default function Cardapio() {
       <div className="cardapio-principal">
         <p className="eyebrow">Gastronomia</p>
 
-        <div className="cardapio-palco">
-          <div className="cardapio-circulo">
-            <SmartImage
-              key={item.id}
-              src={item.src}
-              alt={item.name}
-              label={item.name}
-              className="cardapio-circulo-foto"
-            />
-          </div>
-          <h2 className="cardapio-titulo">
-            <span>Um buffet</span>
-            <strong>que faz a festa</strong>
-          </h2>
-        </div>
-
-        <p className="lead cardapio-lead">
-          Frituras, hotdogs, pipoca e algodão doce — o coração dos nossos pacotes.
-        </p>
-
-        <div className="cardapio-links">
-          <a className="cardapio-link" href="#planos">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M7 3v7a2 2 0 0 0 4 0V3" />
-              <path d="M9 10v11" />
-              <path d="M17 3c-1.4 2-2 3.8-2 5.8 0 1.6.6 2.7 2 2.7s2-1.1 2-2.7C19 6.8 18.4 5 17 3Z" />
-              <path d="M17 11.5V21" />
-            </svg>
-            Ver pacotes
-          </a>
-          <a
-            className="cardapio-link"
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d={WHATSAPP_PATH} />
-            </svg>
-            Chamar no WhatsApp
-          </a>
-        </div>
-
-        <div
-          className="cardapio-carrossel"
-          role="region"
-          aria-roledescription="carrossel"
-          aria-label="Itens do cardápio"
-          tabIndex={0}
-          onKeyDown={onCarrosselKeyDown}
-        >
-          <button
-            type="button"
-            className="cardapio-seta"
-            aria-label="Item anterior"
-            onClick={() => mover(-1)}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M15 5l-7 7 7 7" />
-            </svg>
-          </button>
-
-          <div className="cardapio-trilho" ref={trilhoRef}>
-            {CARDAPIO_ITENS.map((produto, index) => (
-              <button
-                key={produto.id}
-                type="button"
-                className="cardapio-item"
-                style={{ "--accent": produto.accent }}
-                aria-current={index === ativo ? "true" : undefined}
-                aria-label={`Ver ${produto.name}`}
-                onClick={() => irPara(index)}
-              >
-                <SmartImage
-                  src={produto.src}
-                  alt={produto.name}
-                  label={produto.name}
-                  className="cardapio-item-foto"
-                />
-                <span className="cardapio-item-label">{produto.short || produto.name}</span>
-              </button>
-            ))}
+        <div className="cardapio-hero">
+          <div className="cardapio-palco">
+            <div className="cardapio-circulo">
+              <SmartImage
+                key={item.id}
+                src={item.src}
+                alt={item.name}
+                label={item.name}
+                className="cardapio-circulo-foto"
+              />
+            </div>
+            <h2 className="cardapio-titulo">
+              <span>Um buffet</span>
+              <strong>
+                <span className="cardapio-linha">que faz</span>{" "}
+                <span className="cardapio-linha">a festa</span>
+              </strong>
+            </h2>
           </div>
 
-          <button
-            type="button"
-            className="cardapio-seta"
-            aria-label="Próximo item"
-            onClick={() => mover(1)}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
+          <p className="lead cardapio-lead">
+            Frituras, hotdogs, pipoca e algodão doce — o coração dos nossos pacotes.
+          </p>
+
+          <div className="cardapio-links">
+            <a className="cardapio-link" href="#planos">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 3v7a2 2 0 0 0 4 0V3" />
+                <path d="M9 10v11" />
+                <path d="M17 3c-1.4 2-2 3.8-2 5.8 0 1.6.6 2.7 2 2.7s2-1.1 2-2.7C19 6.8 18.4 5 17 3Z" />
+                <path d="M17 11.5V21" />
+              </svg>
+              Ver pacotes
+            </a>
+            <a
+              className="cardapio-link"
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d={WHATSAPP_PATH} />
+              </svg>
+              Chamar no WhatsApp
+            </a>
+          </div>
         </div>
 
         <nav className="cardapio-categorias" aria-label="Atalhos do cardápio">
@@ -305,127 +184,6 @@ export default function Cardapio() {
           {item.name} selecionado
         </p>
       </div>
-
-      <aside className="cardapio-painel" aria-label={`Detalhes de ${item.name}`}>
-        <div
-          className="cardapio-abas"
-          role="tablist"
-          aria-label="Detalhes do item"
-          onKeyDown={onAbasKeyDown}
-        >
-          <button
-            ref={abaGeralRef}
-            type="button"
-            role="tab"
-            id="cardapio-aba-geral"
-            className="cardapio-aba"
-            aria-selected={aba === "geral"}
-            aria-controls="cardapio-painel"
-            tabIndex={aba === "geral" ? 0 : -1}
-            onClick={() => setAba("geral")}
-          >
-            Visão geral
-          </button>
-          <button
-            ref={abaPacoteRef}
-            type="button"
-            role="tab"
-            id="cardapio-aba-pacote"
-            className="cardapio-aba"
-            aria-selected={aba === "pacote"}
-            aria-controls="cardapio-painel"
-            tabIndex={aba === "pacote" ? 0 : -1}
-            onClick={() => setAba("pacote")}
-          >
-            No pacote
-          </button>
-        </div>
-
-        <div className="cardapio-nota">
-          <div className="cardapio-nota-badge">
-            <b>4,6</b>
-            <span aria-hidden="true">★</span>
-          </div>
-          <small>no Google</small>
-        </div>
-
-        <div
-          key={`${item.id}-${aba}`}
-          id="cardapio-painel"
-          className="cardapio-painel-corpo"
-          role="tabpanel"
-          aria-labelledby={aba === "geral" ? "cardapio-aba-geral" : "cardapio-aba-pacote"}
-        >
-          <h3 className="cardapio-item-nome">{item.name}</h3>
-          <p className="cardapio-item-cat">{item.category}</p>
-
-          {aba === "geral" ? (
-            <>
-              <p className="cardapio-item-desc">{item.description}</p>
-              <ul className="cardapio-tags">
-                {item.tags.map((tag) => (
-                  <li key={tag} className="cardapio-tag">
-                    {tag}
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <>
-              <p className="cardapio-item-desc">
-                {inclusos.length === PACKAGES.length
-                  ? "Este item faz parte do buffet de todos os pacotes:"
-                  : "Este item faz parte do buffet dos pacotes:"}
-              </p>
-              {inclusos.length > 0 ? (
-                <ul className="cardapio-pacote-lista">
-                  {inclusos.map((pacote) => (
-                    <li key={pacote.id}>
-                      <span className="cardapio-check" aria-hidden="true">
-                        ✓
-                      </span>
-                      {pacote.name}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="cardapio-item-desc">
-                  Item servido como adicional, sob consulta.
-                </p>
-              )}
-              <p className="cardapio-pacote-nota">
-                Valores e brinquedos variam conforme o pacote escolhido.
-              </p>
-            </>
-          )}
-        </div>
-
-        <div className="cardapio-acoes">
-          <a
-            className="cardapio-acao"
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Chamar no WhatsApp sobre ${item.name}`}
-            title="Chamar no WhatsApp"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d={WHATSAPP_PATH} />
-            </svg>
-          </a>
-          <a
-            className="cardapio-acao"
-            href="#planos"
-            aria-label={`Ver pacotes que incluem ${item.name}`}
-            title="Ver pacotes"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h14" />
-              <path d="M13 6l6 6-6 6" />
-            </svg>
-          </a>
-        </div>
-      </aside>
     </div>
   );
 }
