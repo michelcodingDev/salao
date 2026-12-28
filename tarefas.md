@@ -124,6 +124,7 @@
 110. ✅ Corrigir drag and drop de upload de vídeo no admin (videos/create) — arrastar não funciona, só clica ao selecionar — Tarefa 160
 111. ✅ Gerar novo site-admin-raiz.zip com as alterações atuais do front (React build) + núcleo do Laravel (admin/) para deploy na raiz do htdocs — Tarefa 161
 112. ✅ Carrossel de 1 slide por página na seção Planos no mobile (grade de 3 colunas mantida no desktop) — Tarefa 162
+113. ✅ Corrigir preço "R$ 0,00" no Básico no site (cache `api.site` com JSON duplo-encoded) e normalização de `prices` no admin — Tarefa 163
 - **Resultado:** ZIP reconstruído do zero a partir do site-admin-raiz.zip existente + TODO o conteúdo do admin/ local (exceto vendor/, node_modules/, storage/, .env, .env.*, database-export.sql, criar-usuario-admin.sql, testes/debug, configs locais). Inclui: front React (index.html, assets/, images/, videos/, favicons, sitemap.xml, robots.txt) + núcleo Laravel completo (app/, config/, database/, resources/, routes/, lang/, public/, artisan, composer.json, etc.) + entrypoints da raiz (index.php, .htaccess). Customizações de login incluídas: resources/views/vendor/tyro-login/login.blade.php (PT-BR, logo Espaço Vila Renata, toggle mostrar senha), layouts/auth.blade.php, config/tyro-login.php (cores da marca, redirect /dashboard), lang/pt_BR/{auth,passwords,validation}.php. `npm run build` passou (49 módulos · CSS 66,80 kB · JS 270,67 kB). ZIP ~22,8 MB. Não contém .env nem database-export.sql (conforme README). Pronto para extrair direto na raiz do htdocs (site em /, painel em /dashboard, API em /api/v1 relativo — mesmos domínio, sem CORS).
 
 ## Histórico de Tarefas
@@ -1103,6 +1104,13 @@
 - **Descrição:** Cliente: "em plano no mobile está um plano em baixo do outro e repetindo o 'basico'". Queria 1 slide por página no carrossel mobile, mantendo a grade de 3 colunas no desktop.
 - **Implementado:** `Plans.jsx` reescrito: extração de `planCard` e adição de estado `carouselIndex` com navegação ‹ › e paginação "1 de 3"; carrossel `.plans-carousel` com viewport `.plans-viewport` (botões dentro dele), slides de 100% da largura (1 card por tela) e track com `transform: translateX(-carouselIndex * 100%)`; `Plans.test.jsx` atualizado (pacotes aparecem 2×: grade + carrossel; 3 slides; paginação "1 de 3"; seta anterior desabilitada no índice 0).
 - **Validação:** `npm run build` passou (49 módulos; CSS 67,78 kB; JS 271,45 kB). Testes frontend não executados neste ambiente (vitest indisponível).
+
+### Tarefa 163 — Preço do Básico aparecendo "R$ 0,00" no site e normalização de `prices` no admin
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "só no front do site aparece '0,00' no básico". Também relatou antes que editar o plano no admin gravava `prices` com barras (`"{\"30\": 1699, ...}"`).
+- **Diagnóstico:** o banco estava correto nos 3 planos, mas o cache `api.site` (TTL 1h) ainda guardava o Básico com JSON duplo-encoded. A API devolvia `prices` como string; no Básico o `JSON.parse` do front resultava em string (não objeto) → `prices[30]` undefined → `formatPrice(null)` = "R$ 0,00". A causa do duplo-encode no admin era o acessor `getPricesAttribute()` (que sobrescreve o cast `array` e retorna string) combinado com o cast `array` ao gravar a string vinda do formulário (JSON re-codificado).
+- **Implementado:** `Package` ganhou mutator `setPricesAttribute()` (decodifica string JSON antes de gravar, gravando JSON válido) e acessor/`pricesArray()` normalizam codificações duplas legadas; `SiteController`, `PackageController` e `PackageResource` passam a usar `pricesArray()` (corrige também o campo `price`); `src/lib/SiteContext.jsx` aceita `prices` como objeto ou string (até 3 níveis). Cache `api.site` limpo (`php artisan cache:forget api.site`).
+- **Validação:** `php -l` ✅ nos arquivos alterados; Pint ✅; `UpdatePackageTest` → ✅ 3 testes / 8 assertions (novos: editar com string JSON grava JSON válido; leitura de duplo-encoded normaliza); `npm run build` ✅ (JS 272,08 kB); API real `/api/v1/site` → ✅ Básico `{"30":1699,...}` / `price=1699`, Intermediário e Premium corretos.
 
 ---
 
