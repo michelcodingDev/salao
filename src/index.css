@@ -1180,18 +1180,14 @@ svg {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 46px;
-  height: 46px;
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: var(--white);
+  background: none;
+  border: none;
   color: var(--ink);
   font-size: 1.75rem;
   line-height: 1;
   cursor: pointer;
   z-index: 2;
+  padding: 0;
 }
 
 .plans-carousel .carousel-btn.carousel-prev {
