@@ -132,6 +132,7 @@
 118. ✅ Cardápio: grade com todos os cards no desktop e carrossel com scroll-snap/setas apenas no mobile — Tarefa 168
 119. ✅ Cardápio mobile: 1 card por página, sem overflow horizontal e contador de páginas (print `cardapiobug.png`) — Tarefa 169
 120. ✅ Vídeos mobile: setas simétricas sobre as bordas do card (a da esquerda igual à da direita) e 1 vídeo por página — Tarefa 170
+121. ✅ Planos mobile: setas no meio do card, meio para fora do box (estilo das setas de vídeos), com o contador abaixo — Tarefa 171
 - **Resultado:** ZIP reconstruído do zero a partir do site-admin-raiz.zip existente + TODO o conteúdo do admin/ local (exceto vendor/, node_modules/, storage/, .env, .env.*, database-export.sql, criar-usuario-admin.sql, testes/debug, configs locais). Inclui: front React (index.html, assets/, images/, videos/, favicons, sitemap.xml, robots.txt) + núcleo Laravel completo (app/, config/, database/, resources/, routes/, lang/, public/, artisan, composer.json, etc.) + entrypoints da raiz (index.php, .htaccess). Customizações de login incluídas: resources/views/vendor/tyro-login/login.blade.php (PT-BR, logo Espaço Vila Renata, toggle mostrar senha), layouts/auth.blade.php, config/tyro-login.php (cores da marca, redirect /dashboard), lang/pt_BR/{auth,passwords,validation}.php. `npm run build` passou (49 módulos · CSS 66,80 kB · JS 270,67 kB). ZIP ~22,8 MB. Não contém .env nem database-export.sql (conforme README). Pronto para extrair direto na raiz do htdocs (site em /, painel em /dashboard, API em /api/v1 relativo — mesmos domínio, sem CORS).
 
 ## Histórico de Tarefas
@@ -1178,6 +1179,14 @@
   - `src/index.css`: novo bloco `@media (max-width: 719px)` — `.videos-grid--carousel` full-bleed (`width: calc(100% + 2.5rem); margin-inline: -1.25rem; padding: 0.5rem 1.25rem 0.9rem; scroll-padding-inline: 1.25rem; gap: 0.85rem`), `.video-card` com `flex: 0 0 100%; width: 100%` (1 vídeo por página, largura útil do container, mesmo padrão do cardápio) e setas com `left: -0.4rem` / `right: -0.4rem` — as duas cruzam a borda do card na mesma medida (6px para fora de cada lado), simétricas.
   - `src/components/Videos.jsx`: `rolarCarrossel` passou a ler o `columnGap` computado (antes fixo em 24px) para o passo do `scrollBy` acompanhar o gap do breakpoint.
 - **Validação:** `npm run build` ✅ (49 módulos · CSS 61,10 kB · JS 267,94 kB). Conferido via CDP em 390×844 (`mobile: true`): `scrollWidth == innerWidth == 390`; setas em `x 14–52` e `338–376` (card em `20–370` → 6px de sobra para fora de cada lado); rolagem next/prev funcionando (scrollLeft 0 → 364 → 0).
+
+### Tarefa 171 — Planos mobile: setas no meio do card e para fora do box (estilo vídeos)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "coloque aquele tipo de seta no meio do conteudo do plano deixando mais para fora do box igual ficou em vídeos".
+- **Implementado:**
+  - `src/components/Plans.jsx`: novo wrapper `.plans-palco` em volta de `.plans-viewport` e das setas; as duas (`.plans-seta--prev`/`--next`, mesmos `aria-label` e `disabled`) saíram da linha `.plans-nav`, que agora contém só o contador `.carousel-pagination` ("X de 3").
+  - `src/index.css`: `.plans-palco { position: relative }`; `.plans-seta` virou `position: absolute; top: 50%; transform: translateY(-50%); z-index: 2` com 2.4rem; `--prev { left: -1.2rem }` e `--next { right: -1.2rem }` — metade da seta fica para fora de cada borda do card (19px), no meio da altura do conteúdo; hover/active atualizados para manter o `translateY(-50%)`; `:disabled` continua visível e idêntica à outra seta (só sem cursor de clique), como nas setas de vídeos (sem o antigo `opacity: 0.35`).
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 61,29 kB · JS 267,98 kB). CDP em 390×844 (`mobile: true`): `scrollWidth == innerWidth == 390`; card em `x 20–370`, setas em `x 1–39` e `351–389` (19px para fora de cada lado, simétricas), centro vertical no meio do card (card 289–937, setas 594–632); contador "1 de 3" abaixo centralizado. Testes de `Plans.test.jsx` preservados (mesmos labels/disabled/contador).
 
 ---
 
