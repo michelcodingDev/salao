@@ -127,6 +127,7 @@
 113. ✅ Corrigir preço "R$ 0,00" no Básico no site (cache `api.site` com JSON duplo-encoded) e normalização de `prices` no admin — Tarefa 163
 114. ✅ Gastronomia mobile e desktop no layout do print `buffet_mobile.png` (hero com foto de fundo + barra de categorias), mantendo as cores e os textos do site — Tarefa 164
 115. ✅ Corrigir sombra do card do plano anterior vazando no carrossel de Planos no mobile (print `plan1.png`) — Tarefa 165
+116. ✅ Melhorar as setas do carrossel de Planos no mobile (botões circulares com ícone SVG, mesmo estilo das setas de vídeos) — Tarefa 166
 - **Resultado:** ZIP reconstruído do zero a partir do site-admin-raiz.zip existente + TODO o conteúdo do admin/ local (exceto vendor/, node_modules/, storage/, .env, .env.*, database-export.sql, criar-usuario-admin.sql, testes/debug, configs locais). Inclui: front React (index.html, assets/, images/, videos/, favicons, sitemap.xml, robots.txt) + núcleo Laravel completo (app/, config/, database/, resources/, routes/, lang/, public/, artisan, composer.json, etc.) + entrypoints da raiz (index.php, .htaccess). Customizações de login incluídas: resources/views/vendor/tyro-login/login.blade.php (PT-BR, logo Espaço Vila Renata, toggle mostrar senha), layouts/auth.blade.php, config/tyro-login.php (cores da marca, redirect /dashboard), lang/pt_BR/{auth,passwords,validation}.php. `npm run build` passou (49 módulos · CSS 66,80 kB · JS 270,67 kB). ZIP ~22,8 MB. Não contém .env nem database-export.sql (conforme README). Pronto para extrair direto na raiz do htdocs (site em /, painel em /dashboard, API em /api/v1 relativo — mesmos domínio, sem CORS).
 
 ## Histórico de Tarefas
@@ -1130,6 +1131,14 @@
 - **Diagnóstico:** a faixa é a `box-shadow: 10px 12px 0` do card do slide anterior (Básico, que tem 7 itens e é ~90px mais alto que o Intermediário, com 3). Os slides são flex items sem clip horizontal; a sombra do slide 1 entrava ~10px no slide 2 e ficava visível na área transparente abaixo do card mais curto.
 - **Correção:** `.plans-carousel .plans-slide` ganhou `overflow-x: clip; overflow-y: visible` — cada slide recorta o conteúdo/sombra na horizontal (a sombra do slide vizinho não entra), mantendo a sombra vertical do próprio card visível.
 - **Validação:** `npm run build` ✅ (49 módulos · CSS 62,75 kB · JS 266,46 kB). Conferência visual no mobile (390px) pendente com Ctrl+F5.
+
+### Tarefa 166 — Setas mais bonitas no carrossel de Planos (mobile)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "melhore as setinha para ficar mais bonito".
+- **Implementado:**
+  - `src/components/Plans.jsx`: as setas saíram de dentro do `.plans-viewport` (onde eram glifos `‹`/`›` sobrepostos ao card, sem fundo) e viraram uma linha `.plans-nav` abaixo do card: botão circular (SVG chevron) — contador "X de 3" — botão circular. `type="button"` explícito; `aria-label` mantidos ("Pacote anterior" / "Próximo pacote").
+  - `src/index.css`: removidas as regras de `.plans-carousel .carousel-btn`; novos `.plans-carousel .plans-nav` (flex centralizado, gap 1rem) e `.plans-seta` (círculo 2.75rem `--ink` com ícone branco stroke 2.4, shadow leve, hover `--green-dark` + scale 1.08, active 0.96, disabled opacity 0.35 sem sombra); `.carousel-pagination` com `min-width` e negrito; `prefers-reduced-motion` desliga a transição da seta. Mesmo vocabulário visual das setas de vídeos (T156).
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 63,23 kB · JS 266,73 kB). Testes do vitest seguem travando por timeout de workers no ambiente (`--pool=threads` também); os seletores dos testes (`aria-label`/texto) não mudaram. Conferência visual no mobile (390px) pendente com Ctrl+F5.
 
 ---
 
