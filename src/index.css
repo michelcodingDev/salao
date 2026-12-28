@@ -1170,6 +1170,82 @@ svg {
   }
 }
 
+/* ============ Plans carousel ============ */
+.plans-carousel {
+  display: none;
+  position: relative;
+}
+
+.plans-carousel .carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.plans-carousel .carousel-btn.carousel-prev {
+  left: 0.75rem;
+}
+
+.plans-carousel .carousel-btn.carousel-next {
+  right: 0.75rem;
+}
+
+.plans-carousel .carousel-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.plans-carousel .plans-track {
+  display: flex;
+  transition: transform 500ms ease;
+  overflow: hidden;
+}
+
+.plans-carousel .plans-viewport {
+  position: relative;
+}
+
+.plans-carousel .plans-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 100%;
+}
+
+.carousel-pagination {
+  text-align: center;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 899px) {
+  .plans-grid {
+    display: none;
+  }
+
+  .plans-carousel {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plans-carousel .plans-track {
+    transition: none;
+  }
+}
+
 .plan-card {
   position: relative;
   display: flex;
