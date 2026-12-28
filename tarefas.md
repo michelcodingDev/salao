@@ -135,8 +135,9 @@
 121. ✅ Planos mobile: setas no meio do card, meio para fora do box (estilo das setas de vídeos), com o contador abaixo — Tarefa 171
 122. ✅ Galeria: 2 fotos por página no carrossel mobile/tablet — Tarefa 172
 123. ✅ Espaço mobile: layout igual à imagem `buffet_mobile.png` (card com foto de fundo, texto sobreposto, CTA, indicadores e abas com miniaturas embaixo), mantendo cores do layout e textos — Tarefa 173
-124. ⬜ Cardápio: melhorar a aba de escolher convidados com melhor usabilidade (usar skills de design) — Tarefa 174
+124. ✅ Cardápio/Pacotes: seletor de convidados redesenhado (valor atual em destaque + controle segmentado de 4 colunas) — Tarefa 174
 125. ✅ Espaço mobile (revisão da T173): foto limpa, sem texto/botões/overlay por cima; painel com textos e CTA abaixo da foto e abas de miniaturas — Tarefa 175
+126. ✅ Espaço: remover a animação/classe `palco-texto-inner` do texto do palco — Tarefa 176
 - **Resultado:** ZIP reconstruído do zero a partir do site-admin-raiz.zip existente + TODO o conteúdo do admin/ local (exceto vendor/, node_modules/, storage/, .env, .env.*, database-export.sql, criar-usuario-admin.sql, testes/debug, configs locais). Inclui: front React (index.html, assets/, images/, videos/, favicons, sitemap.xml, robots.txt) + núcleo Laravel completo (app/, config/, database/, resources/, routes/, lang/, public/, artisan, composer.json, etc.) + entrypoints da raiz (index.php, .htaccess). Customizações de login incluídas: resources/views/vendor/tyro-login/login.blade.php (PT-BR, logo Espaço Vila Renata, toggle mostrar senha), layouts/auth.blade.php, config/tyro-login.php (cores da marca, redirect /dashboard), lang/pt_BR/{auth,passwords,validation}.php. `npm run build` passou (49 módulos · CSS 66,80 kB · JS 270,67 kB). ZIP ~22,8 MB. Não contém .env nem database-export.sql (conforme README). Pronto para extrair direto na raiz do htdocs (site em /, painel em /dashboard, API em /api/v1 relativo — mesmos domínio, sem CORS).
 
 ## Histórico de Tarefas
@@ -1213,6 +1214,20 @@
 - **Descrição:** Cliente: "tire o texto e os botões na imagens, sem background transparente por cima em espaço" — ajuste sobre a T173.
 - **Implementado:** `src/index.css`, bloco `@media (max-width: 900px)` do palco: removidas todas as regras `:not(.skeleton)` que faziam o texto sobreposto, o overlay em gradiente (`--ink`), o CTA branco com seta, os dots absolutos sobre o card e o crédito no topo. A `.palco-foto` volta ao fluxo normal (`aspect-ratio: 4/3`, sem camada por cima), o `.palco-painel` volta ao fundo branco com contador/selo/título/descrição/CTA `btn-gold` originais e os `.palco-pontos` à barra horizontal entre foto e painel. Permanecem só as abas `.palco-abas` (miniaturas + nome, ativa em cartão branco) e as setas verticais `.palco-nav` ficam ocultas no mobile (as abas, os dots e o swipe navegam). No `prefers-reduced-motion` fica só `.palco-aba { transition: none }`.
 - **Validação:** `npm run build` ✅ (49 módulos · CSS 62,71 kB · JS 268,88 kB). CDP mobile 390×844: `scrollWidth == innerWidth == 390`; foto sem sobreposição (só o crédito CC BY no canto, como antes), painel branco abaixo e abas com miniaturas. Desktop 1440×900 inalterado.
+
+### Tarefa 174 — Cardápio/Pacotes: seletor de convidados com melhor usabilidade
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "em cardapio deixa a aba de escolher convidados melhor, com usabilidade melhor use todas skill de design pra isso". O seletor é o `GuestsPicker` da seção "Cardápios / Nossos Pacotes" (o `eyebrow` da seção é "Cardápios"); antes era um bloco de pills com `flex-wrap` que quebrava em duas linhas desalinhadas no mobile e não mostrava o valor escolhido.
+- **Implementado:**
+  - `src/components/GuestsPicker.jsx`: mantidos `role="group"` + `aria-label="Selecionar número de convidados"` e os botões com `aria-pressed` (contrato de `Plans.test.jsx`). Novo cabeçalho `.guests-topo` com o rótulo "Convidados" e o valor atual em destaque (`<p className="guests-atual" aria-live="polite">` → "50 convidados", feedback imediato ao trocar). Os 4 tiers agora ficam dentro de um trilho `.guests-trilho` (controle segmentado), cada botão com `aria-label="{tier} convidados"`.
+  - `src/index.css`: `.guests-picker` virou cartão branco com borda `--ink` (raio 22px, sombra curta), `max-width: 32rem`, centralizado; `.guests-trilho` em grid de 4 colunas iguais (`repeat(4, minmax(0, 1fr))`) com fundo `--mint` misturado ao branco e borda `--ink`; `.guests-pill` transparente com altura mínima 2.9rem (alvo ~71×46px em 390px, acima dos 44px recomendados), número em `--display`; ativo `[aria-pressed="true"]` em `--ink` com texto `--white` e sombra curta; hover só nos não selecionados; `:active` com leve escala; ajuste de fonte em `≤359px`; `prefers-reduced-motion` desliga a transição.
+- **Validação:** build conjunto com a T176: `npm run build` ✅ (49 módulos · CSS 63,40 kB · JS 269,14 kB). CDP mobile 390×844: pills 71×46px em uma única linha (sem wrap), clique em 60 → valor "60 convidados" e 1º preço R$ 2.299,00; em 30 → "30 convidados" e R$ 1.699,00; `overflow 0`.
+
+### Tarefa 176 — Espaço: remover `palco-texto-inner`
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "palco-texto-inner remova."
+- **Implementado:** `src/components/Espaco.jsx`: removida a div `.palco-texto-inner` (com `key={item.id}`) — `h3` e `p` agora ficam direto dentro de `.palco-texto`. `src/index.css`: removidos `.palco-texto-inner { animation: palco-texto-in ... }`, o `@keyframes palco-texto-in` e a referência no bloco `prefers-reduced-motion`.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 63,40 kB · JS 269,14 kB); CDP mobile 390×844: painel com título/descrição intactos e sem animação de entrada; nenhuma ocorrência restante de `palco-texto-inner` no `src/`.
 
 ---
 
