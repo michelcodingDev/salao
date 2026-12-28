@@ -1437,6 +1437,9 @@ svg {
   position: relative;
   z-index: 1;
   display: grid;
+  /* minmax(0, 1fr) impede que o min-content do carrossel alargue o grid
+     além do container (causava overflow horizontal no mobile). */
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.75rem, 3.5vw, 2.75rem);
 }
 
@@ -1479,6 +1482,7 @@ svg {
 .cardapio-carrossel {
   position: relative;
   z-index: 1;
+  min-width: 0;
 }
 
 /* Desktop: grade com todos os cards à vista (sem carrossel) */
@@ -1687,6 +1691,17 @@ svg {
   pointer-events: none;
 }
 
+/* Contador de páginas: só aparece no carrossel mobile */
+.cardapio-paginacao {
+  display: none;
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
 /* Mobile: carrossel full-bleed, cards mais estreitos */
 @media (max-width: 719px) {
   .cardapio-topo {
@@ -1722,14 +1737,21 @@ svg {
     display: none;
   }
 
+  /* 1 card por página: ocupa toda a largura útil do container */
   .cardapio-card {
-    flex: 0 0 min(74vw, 17rem);
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+
+  .cardapio-paginacao {
+    display: block;
   }
 
   .cardapio-seta {
     display: grid;
     width: 2.4rem;
     height: 2.4rem;
+    top: calc(50% - 1.1rem);
   }
 
   .cardapio-seta--prev {

@@ -47,6 +47,7 @@ export default function Cardapio() {
   const trilhoRef = useRef(null);
   const [podeAnterior, setPodeAnterior] = useState(false);
   const [podeProximo, setPodeProximo] = useState(false);
+  const [indiceAtivo, setIndiceAtivo] = useState(0);
 
   const atualizarSetas = useCallback(() => {
     const trilho = trilhoRef.current;
@@ -54,6 +55,16 @@ export default function Cardapio() {
     const maximo = trilho.scrollWidth - trilho.clientWidth;
     setPodeAnterior(trilho.scrollLeft > 4);
     setPodeProximo(trilho.scrollLeft < maximo - 4);
+
+    // Página atual do carrossel mobile: posição do scroll / largura de um card.
+    const cartao = trilho.firstElementChild;
+    const espacamento = parseFloat(getComputedStyle(trilho).columnGap) || 0;
+    const passo = (cartao?.getBoundingClientRect().width || trilho.clientWidth) + espacamento;
+    const total = trilho.children.length;
+    if (passo > 0 && total > 0) {
+      const indice = Math.round(trilho.scrollLeft / passo);
+      setIndiceAtivo(Math.min(Math.max(indice, 0), total - 1));
+    }
   }, []);
 
   useEffect(() => {
@@ -214,6 +225,10 @@ export default function Cardapio() {
             <path d={SETA_NEXT} />
           </svg>
         </button>
+
+        <div className="cardapio-paginacao" aria-live="polite">
+          {indiceAtivo + 1} de {CARDAPIO_ITENS.length}
+        </div>
       </div>
     </div>
   );
