@@ -177,10 +177,8 @@ export default function Espaco() {
             </div>
 
             <div className="palco-texto" aria-live="polite">
-              <div className="palco-texto-inner" key={item.id}>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-              </div>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
             </div>
 
             <div className="palco-rodape">

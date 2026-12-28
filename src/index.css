@@ -959,10 +959,6 @@ svg {
   margin-block: auto;
 }
 
-.palco-texto-inner {
-  animation: palco-texto-in 420ms ease both;
-}
-
 .palco-texto h3 {
   font-size: clamp(2rem, 3.6vw, 3.1rem);
   max-width: 15ch;
@@ -1033,17 +1029,6 @@ svg {
 .palco-seta:active {
   transform: translate(2px, 2px);
   box-shadow: 1px 2px 0 rgba(11, 46, 51, 0.9);
-}
-
-@keyframes palco-texto-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* Abas de atração (T173): visíveis só no mobile, onde substituem as setas
@@ -1176,10 +1161,6 @@ svg {
 @media (prefers-reduced-motion: reduce) {
   .palco-foto-slide {
     transition: none;
-  }
-
-  .palco-texto-inner {
-    animation: none;
   }
 
   .palco-aba {
@@ -1443,8 +1424,8 @@ svg {
 }
 
 /* ============ Guests picker (T174) ============ */
-/* Cart├úo com o valor escolhido em destaque e um controle segmentado de 4
-   colunas iguais ÔÇö n├úo quebra linha no mobile e deixa claro o que est├í
+/* Cartão com o valor escolhido em destaque e um controle segmentado de 4
+   colunas iguais — não quebra linha no mobile e deixa claro o que está
    selecionado. */
 .guests-picker {
   max-width: 32rem;
