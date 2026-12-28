@@ -1176,31 +1176,58 @@ svg {
   position: relative;
 }
 
-.plans-carousel .carousel-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  color: var(--ink);
-  font-size: 1.75rem;
-  line-height: 1;
-  cursor: pointer;
-  z-index: 2;
+/* Navegação do carrossel: setas circulares + contador, abaixo do card.
+   Mesmo vocabulário das setas de vídeos (círculo --ink, ícone branco,
+   hover --green-dark). */
+.plans-carousel .plans-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.plans-carousel .plans-seta {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--white);
+  cursor: pointer;
+  box-shadow: 0 12px 22px -14px rgba(11, 46, 51, 0.7);
+  transition:
+    background-color 180ms ease,
+    transform 180ms ease,
+    opacity 180ms ease;
 }
 
-.plans-carousel .carousel-btn.carousel-prev {
-  left: 0.75rem;
+.plans-carousel .plans-seta svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.plans-carousel .carousel-btn.carousel-next {
-  right: 0.75rem;
+.plans-carousel .plans-seta:hover:not(:disabled) {
+  background: var(--green-dark);
+  transform: scale(1.08);
 }
 
-.plans-carousel .carousel-btn:disabled {
-  opacity: 0.4;
+.plans-carousel .plans-seta:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.plans-carousel .plans-seta:disabled {
+  opacity: 0.35;
   cursor: default;
+  box-shadow: none;
 }
 
 .plans-carousel .plans-track {
@@ -1234,9 +1261,10 @@ svg {
 }
 
 .carousel-pagination {
+  min-width: 4.5rem;
   text-align: center;
-  margin-top: 1rem;
   font-size: 0.85rem;
+  font-weight: 800;
   color: var(--ink-soft);
 }
 
@@ -1256,6 +1284,10 @@ svg {
 
 @media (prefers-reduced-motion: reduce) {
   .plans-carousel .plans-track {
+    transition: none;
+  }
+
+  .plans-carousel .plans-seta {
     transition: none;
   }
 }
