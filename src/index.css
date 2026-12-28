@@ -1243,6 +1243,10 @@ svg {
   .plans-carousel {
     display: block;
   }
+
+  .package-badge {
+    top: -0.7rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
