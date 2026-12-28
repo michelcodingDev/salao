@@ -1218,6 +1218,11 @@ svg {
   flex: 0 0 100%;
   width: 100%;
   max-width: 100%;
+  /* Impede a sombra do card do slide vizinho de vazar para este slide
+     quando os cards têm alturas diferentes (ex.: Básico mais alto que
+     Intermediário). O eixo Y fica visível para manter a sombra do card. */
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .plans-carousel .plan-card.featured {
