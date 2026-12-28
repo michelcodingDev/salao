@@ -1442,54 +1442,115 @@ svg {
   padding-top: 1.75rem;
 }
 
-/* ============ Guests pills ============ */
+/* ============ Guests picker (T174) ============ */
+/* Cart├úo com o valor escolhido em destaque e um controle segmentado de 4
+   colunas iguais ÔÇö n├úo quebra linha no mobile e deixa claro o que est├í
+   selecionado. */
 .guests-picker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-top: 2.5rem;
-  margin-bottom: 3rem;
-  padding: 1.25rem 1.5rem;
-  background: rgba(255, 255, 255, 0.6);
-  border-radius: var(--radius);
-  border: 2px solid var(--line);
-  box-shadow: 0 4px 12px rgba(11, 46, 51, 0.08);
+  max-width: 32rem;
+  margin: 2rem auto 2.75rem;
+  padding: 0.9rem 0.95rem 0.95rem;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  background: var(--white);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--ink) 16%, transparent);
 }
 
-.guests-picker > span {
-  font-size: 0.9rem;
+.guests-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-inline: 0.35rem;
+  margin-bottom: 0.7rem;
+}
+
+.guests-rotulo {
+  font-size: 0.7rem;
   font-weight: 800;
-  color: var(--ink-soft);
-  margin-right: 0.5rem;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+}
+
+.guests-atual {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.guests-atual strong {
+  font-family: var(--display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.guests-atual span {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.guests-trilho {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mint) 55%, var(--white));
 }
 
 .guests-pill {
-  min-width: 4.5rem;
-  min-height: 3rem;
-  padding: 0.5rem 1rem;
+  min-width: 0;
+  min-height: 2.9rem;
+  padding: 0.35rem 0.25rem;
+  border: 0;
   border-radius: 999px;
-  border: 2px solid var(--ink);
-  background: var(--white);
+  background: transparent;
   color: var(--ink);
-  font-size: 0.95rem;
-  font-weight: 800;
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
   transition:
     background-color 160ms ease,
     color 160ms ease,
-    transform 160ms ease;
+    transform 120ms ease;
 }
 
-.guests-pill:hover {
-  transform: translateY(-2px);
+.guests-pill:hover:not([aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--white) 72%, transparent);
+}
+
+.guests-pill:active {
+  transform: scale(0.96);
 }
 
 .guests-pill[aria-pressed="true"] {
   background: var(--ink);
   color: var(--white);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+@media (max-width: 359px) {
+  .guests-pill {
+    font-size: 1.05rem;
+  }
+
+  .guests-atual strong {
+    font-size: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guests-pill {
+    transition: none;
+  }
 }
 
 /* ============ Lightbox ============ */
