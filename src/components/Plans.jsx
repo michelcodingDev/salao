@@ -81,34 +81,30 @@ export default function Plans({ guests, onGuestsChange }) {
     dragRef.current = null;
   };
 
-  const planCard = (pkg) => {
-    const rawPrice = pkg.prices[guests];
-    const price = typeof rawPrice === "number" ? rawPrice : null;
-    return (
-      <article
-        key={pkg.id}
-        className="plan-card"
-        style={{ "--accent": pkg.accent, background: pkg.bg, borderTop: `6px solid ${pkg.accent}` }}
-      >
-        {pkg.featured ? <span className="package-badge" style={{ background: pkg.accent }}>Mais escolhido</span> : null}
-        <h3 style={{ color: pkg.accent }}>{pkg.name}</h3>
-        <p>{pkg.tagline}</p>
-        <ul className="package-features">
-          {pkg.features.map((feature) => (
-            <li key={feature}>
-              <span className="check" style={{ background: pkg.accent }} aria-hidden="true"></span>
-              {feature}
-            </li>
-          ))}
-        </ul>
-        <div className="package-price">
-          <strong style={{ color: pkg.accent }}>{formatPrice(price)}</strong>
-          <span>para {guests} convidado{guests > 1 ? "s" : ""} · valor do pacote</span>
-        </div>
-        <a className="btn btn-gold" href={whatsappFor(pkg)} target="_blank" rel="noopener noreferrer" style={{ background: pkg.accent, boxShadow: `0 6px 0 ${pkg.accent}99` }}>Escolher {pkg.name}</a>
-      </article>
-    );
-  };
+  const planCard = (pkg) => (
+    <article
+      key={pkg.id}
+      className="plan-card"
+      style={{ "--accent": pkg.accent, background: pkg.bg, borderTop: `6px solid ${pkg.accent}` }}
+    >
+      {pkg.featured ? <span className="package-badge" style={{ background: pkg.accent }}>Mais escolhido</span> : null}
+      <h3 style={{ color: pkg.accent }}>{pkg.name}</h3>
+      <p>{pkg.tagline}</p>
+      <ul className="package-features">
+        {pkg.features.map((feature) => (
+          <li key={feature}>
+            <span className="check" style={{ background: pkg.accent }} aria-hidden="true"></span>
+            {feature}
+          </li>
+        ))}
+      </ul>
+      <div className="package-price">
+        <strong style={{ color: pkg.accent }}>{formatPrice(pkg.prices[guests])}</strong>
+        <span>para {guests} convidado{guests > 1 ? "s" : ""} · valor do pacote</span>
+      </div>
+      <a className="btn btn-gold" href={whatsappFor(pkg)} target="_blank" rel="noopener noreferrer" style={{ background: pkg.accent, boxShadow: `0 6px 0 ${pkg.accent}99` }}>Escolher {pkg.name}</a>
+    </article>
+  );
 
   return (
     <section className="section section-planos" id="planos">
