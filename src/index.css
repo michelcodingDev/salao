@@ -1176,9 +1176,14 @@ svg {
   position: relative;
 }
 
-/* Navegação do carrossel: setas circulares + contador, abaixo do card.
-   Mesmo vocabulário das setas de vídeos (círculo --ink, ícone branco,
-   hover --green-dark). */
+/* Palco do card (viewport + setas): as setas ficam no meio da altura do
+   card, sobre as bordas laterais, meio para fora do box — mesmo
+   vocabulário das setas de vídeos (círculo --ink, ícone branco, hover
+   --green-dark). O contador fica abaixo, centralizado. */
+.plans-carousel .plans-palco {
+  position: relative;
+}
+
 .plans-carousel .plans-nav {
   display: flex;
   align-items: center;
@@ -1188,10 +1193,14 @@ svg {
 }
 
 .plans-carousel .plans-seta {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.4rem;
+  height: 2.4rem;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -1201,8 +1210,15 @@ svg {
   box-shadow: 0 12px 22px -14px rgba(11, 46, 51, 0.7);
   transition:
     background-color 180ms ease,
-    transform 180ms ease,
-    opacity 180ms ease;
+    transform 180ms ease;
+}
+
+.plans-carousel .plans-seta--prev {
+  left: -1.2rem;
+}
+
+.plans-carousel .plans-seta--next {
+  right: -1.2rem;
 }
 
 .plans-carousel .plans-seta svg {
@@ -1217,17 +1233,17 @@ svg {
 
 .plans-carousel .plans-seta:hover:not(:disabled) {
   background: var(--green-dark);
-  transform: scale(1.08);
+  transform: translateY(-50%) scale(1.08);
 }
 
 .plans-carousel .plans-seta:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: translateY(-50%) scale(0.96);
 }
 
+/* Nos limites do carrossel a seta continua visível e idêntica à outra
+   (como nas setas de vídeos), só não responde ao clique. */
 .plans-carousel .plans-seta:disabled {
-  opacity: 0.35;
   cursor: default;
-  box-shadow: none;
 }
 
 .plans-carousel .plans-track {
