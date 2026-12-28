@@ -130,6 +130,7 @@
 116. ✅ Melhorar as setas do carrossel de Planos no mobile (botões circulares com ícone SVG, mesmo estilo das setas de vídeos) — Tarefa 166
 117. ✅ Seção Cardápio no layout do print `cardapio.png` (carrossel de cards com foto, selo, nome, descrição e ação), mantendo os textos e as cores do site — Tarefa 167
 118. ✅ Cardápio: grade com todos os cards no desktop e carrossel com scroll-snap/setas apenas no mobile — Tarefa 168
+119. ✅ Cardápio mobile: 1 card por página, sem overflow horizontal e contador de páginas (print `cardapiobug.png`) — Tarefa 169
 - **Resultado:** ZIP reconstruído do zero a partir do site-admin-raiz.zip existente + TODO o conteúdo do admin/ local (exceto vendor/, node_modules/, storage/, .env, .env.*, database-export.sql, criar-usuario-admin.sql, testes/debug, configs locais). Inclui: front React (index.html, assets/, images/, videos/, favicons, sitemap.xml, robots.txt) + núcleo Laravel completo (app/, config/, database/, resources/, routes/, lang/, public/, artisan, composer.json, etc.) + entrypoints da raiz (index.php, .htaccess). Customizações de login incluídas: resources/views/vendor/tyro-login/login.blade.php (PT-BR, logo Espaço Vila Renata, toggle mostrar senha), layouts/auth.blade.php, config/tyro-login.php (cores da marca, redirect /dashboard), lang/pt_BR/{auth,passwords,validation}.php. `npm run build` passou (49 módulos · CSS 66,80 kB · JS 270,67 kB). ZIP ~22,8 MB. Não contém .env nem database-export.sql (conforme README). Pronto para extrair direto na raiz do htdocs (site em /, painel em /dashboard, API em /api/v1 relativo — mesmos domínio, sem CORS).
 
 ## Histórico de Tarefas
@@ -1158,6 +1159,15 @@
   - Mobile (`max-width: 719px`): `.cardapio-trilho` volta a ser carrossel horizontal full-bleed com `overflow-x: auto`, `scroll-snap-type: x mandatory`, `scroll-padding-inline: 1.25rem`, scrollbar oculta; cards `flex: 0 0 min(74vw, 17rem)` (próximo card aparecendo ~25%); `.cardapio-seta { display: grid }` com 2.4rem dentro das bordas.
   - `prefers-reduced-motion` mantém transições desligadas.
 - **Validação:** `npm run build` ✅ (49 módulos · CSS 60,56 kB · JS 267,51 kB). Conferência visual (1440px e 390px) pendente com Ctrl+F5.
+
+### Tarefa 169 — Cardápio mobile: 1 card por página e fim do overflow horizontal
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "veja como aparece para mim no mobile cardapiobug.png não está um carrosel e tem que ser 1 por página". No print (283×453) o lead e os botões aparecem cortados à direita, as setas somem fora da tela e os cards ficam lado a lado sem rolagem de carrossel.
+- **Diagnóstico:** `.cardapio-grid` é grid de coluna implícita `auto`; o min-content de `.cardapio-carrossel`/`.cardapio-trilho` (flex com 5 cards) é maior que o `.container`, então o grid inteiro crescia além da viewport — todo o conteúdo ficava mais largo que a tela e o trilho não se comportava como carrossel.
+- **Correção:**
+  - `src/index.css`: `.cardapio-grid { grid-template-columns: minmax(0, 1fr) }` e `.cardapio-carrossel { min-width: 0 }` (impedem o grid de expandir pelo min-content); no mobile `.cardapio-card { flex: 0 0 100%; min-width: 0 }` — 1 card por página ocupando a largura útil do container (com os gutters de 1.25rem do trilho); `.cardapio-seta` verticalmente recentralizada (`top: calc(50% - 1.1rem)`) por causa do contador; novo `.cardapio-paginacao` (oculto no desktop, visível no mobile, centralizado, 0.85rem/800 `--ink-soft`).
+  - `src/components/Cardapio.jsx`: estado `indiceAtivo` calculado em `atualizarSetas` (`Math.round(scrollLeft / (largura do card + gap))`, com clamp a `0..total-1`) e contador `<div className="cardapio-paginacao" aria-live="polite">{indiceAtivo + 1} de {CARDAPIO_ITENS.length}</div>` dentro de `.cardapio-carrossel`.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 60,80 kB · JS 267,89 kB). Conferência visual no mobile (390px/280px) pendente com Ctrl+F5.
 
 ---
 
