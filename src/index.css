@@ -1427,7 +1427,7 @@ svg {
   line-height: 1;
 }
 
-/* ============ Cardápio interativo — "Um buffet que faz a festa." ============ */
+/* ============ Cardápio — carrossel de cards "Um buffet que faz a festa." ============ */
 .section-gastronomia {
   overflow: clip;
   background: color-mix(in srgb, var(--orange) 14%, var(--white));
@@ -1436,189 +1436,31 @@ svg {
 .cardapio-grid {
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.cardapio-principal {
-  display: contents;
-}
-
-.cardapio-principal > .eyebrow {
-  order: 0;
-  margin-bottom: 1rem;
-}
-
-/* --- Hero: foto de fundo + título display (mesmo desenho no mobile e no desktop) --- */
-.cardapio-hero {
-  order: 1;
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  min-height: clamp(30rem, 46vw, 40rem);
-  padding: clamp(1.75rem, 4vw, 3.5rem);
-  border-radius: 2rem 2rem 0 0;
-  background: var(--ink);
-  overflow: hidden;
-}
-
-.cardapio-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--ink) 30%, transparent) 0%,
-      color-mix(in srgb, var(--ink) 14%, transparent) 30%,
-      color-mix(in srgb, var(--ink) 88%, transparent) 100%
-    ),
-    linear-gradient(
-      95deg,
-      color-mix(in srgb, var(--ink) 72%, transparent) 0%,
-      color-mix(in srgb, var(--ink) 30%, transparent) 55%,
-      transparent 100%
-    );
-  pointer-events: none;
-}
-
-.cardapio-palco {
-  position: static;
-  display: contents;
-}
-
-.cardapio-circulo {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: auto;
-  height: auto;
-  border-radius: 0;
-}
-
-.cardapio-circulo-foto {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  border-radius: 0;
-  object-fit: cover;
-  background: linear-gradient(135deg, var(--mint), var(--green));
-  box-shadow: none;
-  animation: cardapio-foto 0.6s ease both;
-}
-
-.cardapio-circulo-foto.photo-empty {
   display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 0.15rem;
-  padding: 0.5rem;
-  background: linear-gradient(135deg, var(--mint), color-mix(in srgb, var(--green) 35%, var(--white)));
-  color: var(--ink-soft);
-  font-size: 0.85rem;
-  font-weight: 800;
-  line-height: 1.15;
-  text-align: center;
-  overflow: hidden;
+  gap: clamp(1.75rem, 3.5vw, 2.75rem);
 }
 
-.cardapio-circulo-foto.photo-empty small {
-  display: none;
+/* Cabeçalho: título à esquerda, CTAs à direita */
+.cardapio-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
 }
 
-.cardapio-titulo {
-  position: relative;
-  z-index: 2;
-  margin: 0;
-  font-family: var(--display);
-  font-size: clamp(2.75rem, 5.5vw, 5rem);
-  font-weight: 600;
-  line-height: 0.94;
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
-  color: var(--white);
-}
-
-.cardapio-titulo > span,
-.cardapio-titulo > strong {
-  display: block;
-  color: var(--white);
-  text-shadow: 0 2px 24px color-mix(in srgb, var(--ink) 70%, transparent);
-}
-
-.cardapio-titulo > strong {
-  font-weight: 700;
-}
-
-.cardapio-titulo .cardapio-linha {
-  display: block;
-}
-
-.cardapio-lead {
-  margin-top: 1.1rem;
-  max-width: 38ch;
-  color: color-mix(in srgb, var(--white) 92%, transparent);
-  font-size: clamp(0.98rem, 1.2vw, 1.08rem);
-  text-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 55%, transparent);
+.cardapio-topo .section-head {
+  margin-bottom: 0;
+  max-width: 34rem;
 }
 
 .cardapio-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: auto;
-  padding-top: 1.75rem;
 }
 
-.cardapio-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 3.1rem;
-  padding: 0.75rem 1.5rem;
-  border: 2px solid transparent;
-  border-radius: 999px;
-  font-size: 0.9rem;
-  font-weight: 800;
-  text-decoration: none;
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease,
-    transform 180ms ease;
-}
-
-.cardapio-link:first-child {
-  background: var(--white);
-  color: var(--ink);
-  box-shadow: 0 18px 30px -20px rgba(11, 46, 51, 0.85);
-}
-
-.cardapio-link:last-child {
-  background: color-mix(in srgb, var(--ink) 28%, transparent);
-  border-color: color-mix(in srgb, var(--white) 72%, transparent);
-  color: var(--white);
-}
-
-.cardapio-link:hover {
-  transform: translateY(-2px);
-}
-
-.cardapio-link:first-child:hover {
-  background: var(--mint);
-  color: var(--ink);
-}
-
-.cardapio-link:last-child:hover {
-  background: var(--white);
-  border-color: var(--white);
-  color: var(--ink);
-}
-
-.cardapio-link svg {
+.cardapio-links svg {
   width: 1.05rem;
   height: 1.05rem;
   fill: none;
@@ -1628,170 +1470,284 @@ svg {
   stroke-linejoin: round;
 }
 
-.cardapio-link svg[fill="currentColor"] {
+.cardapio-links svg[fill="currentColor"] {
   fill: currentColor;
   stroke: none;
 }
 
-/* --- Barra de categorias (ícone + rótulo), colada ao hero --- */
-.cardapio-categorias {
-  order: 2;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0.75rem 0.85rem 0.85rem;
-  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
-  border-top: 0;
-  border-radius: 0 0 2rem 2rem;
-  background: var(--white);
-  box-shadow: 0 32px 64px -48px rgba(11, 46, 51, 0.55);
+/* --- Carrossel: um card por item, no estilo do print --- */
+.cardapio-carrossel {
+  position: relative;
+  z-index: 1;
 }
 
-.cardapio-categoria {
+.cardapio-trilho {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.5rem 0.25rem 1.4rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.25rem;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cardapio-trilho::-webkit-scrollbar {
+  display: none;
+}
+
+.cardapio-card {
+  flex: 0 0 clamp(14.5rem, 24vw, 16.5rem);
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  min-width: 0;
-  min-height: 3.75rem;
-  padding: 0.5rem 0.35rem;
-  border: 0;
-  border-radius: 1rem;
-  background: transparent;
+  padding: 0.7rem 0.7rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 1.85rem;
+  background: var(--white);
+  box-shadow: 0 28px 48px -36px color-mix(in srgb, var(--ink) 65%, transparent);
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.cardapio-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 38px 56px -36px color-mix(in srgb, var(--ink) 70%, transparent);
+}
+
+.cardapio-card-foto {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--accent, var(--green)) 24%, var(--white));
+}
+
+.cardapio-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 420ms ease;
+}
+
+.cardapio-card:hover .cardapio-card-img {
+  transform: scale(1.05);
+}
+
+.cardapio-card-img.photo-empty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  padding: 0.5rem;
+  background: linear-gradient(135deg, var(--mint), color-mix(in srgb, var(--green) 35%, var(--white)));
   color: var(--ink-soft);
-  font-size: clamp(0.68rem, 1.1vw, 0.8rem);
+  font-size: 0.72rem;
   font-weight: 800;
   line-height: 1.15;
   text-align: center;
-  white-space: normal;
+}
+
+.cardapio-card-img.photo-empty small {
+  display: none;
+}
+
+.cardapio-card-selo {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  max-width: calc(100% - 1.3rem);
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--white) 92%, transparent);
+  color: var(--ink);
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.2;
+  box-shadow: 0 8px 14px -10px color-mix(in srgb, var(--ink) 60%, transparent);
+}
+
+.cardapio-card-corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.95rem 0.4rem 0;
+  text-align: center;
+}
+
+.cardapio-card-nome {
+  font-size: 1.05rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.cardapio-card-sub {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  min-height: 2.6em;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.cardapio-card-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.9rem;
+  text-align: left;
+}
+
+.cardapio-card-nota {
+  color: color-mix(in srgb, var(--accent, var(--green)) 55%, var(--ink));
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.cardapio-card-mais {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 2px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
   transition:
     background-color 180ms ease,
+    border-color 180ms ease,
     color 180ms ease,
     transform 180ms ease;
 }
 
-.cardapio-categoria:hover {
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
-  color: var(--ink);
-  transform: translateY(-2px);
+.cardapio-card-mais:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+  transform: scale(1.06);
 }
 
-.cardapio-categoria[aria-current="true"] {
-  background: color-mix(in srgb, var(--accent, var(--green)) 20%, var(--white));
-  color: var(--ink);
-  box-shadow: none;
+.cardapio-card-mais svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: currentColor;
 }
 
-.cardapio-categoria svg {
-  flex: none;
-  width: clamp(1.45rem, 2.1vw, 1.85rem);
-  height: clamp(1.45rem, 2.1vw, 1.85rem);
+/* Setas circulares sobre as bordas do carrossel (mesmo vocabulário de vídeos/planos) */
+.cardapio-seta {
+  position: absolute;
+  top: calc(50% - 0.5rem);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 14px 26px -16px rgba(11, 46, 51, 0.55);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease,
+    opacity 180ms ease;
+}
+
+.cardapio-seta svg {
+  width: 1.15rem;
+  height: 1.15rem;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.cardapio-categoria[aria-current="true"] svg {
-  color: color-mix(in srgb, var(--accent, var(--green)) 55%, var(--ink));
+.cardapio-seta--prev {
+  left: -0.6rem;
 }
 
-.cardapio-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
+.cardapio-seta--next {
+  right: -0.6rem;
 }
 
-@keyframes cardapio-foto {
-  from {
-    opacity: 0.35;
-    transform: scale(1.06);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.cardapio-seta:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--white);
+  transform: scale(1.08);
 }
 
-/* Mobile: hero e barra de categorias full-bleed (T164) */
+.cardapio-seta:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Mobile: carrossel full-bleed, cards mais estreitos */
 @media (max-width: 719px) {
-  .cardapio-hero {
-    width: calc(100% + 2.5rem);
-    margin-inline: -1.25rem;
-    min-height: clamp(27rem, 108vw, 32rem);
-    padding: 1.5rem 1.25rem 1.75rem;
-    border-radius: 0;
-  }
-
-  .cardapio-principal > .eyebrow {
-    margin-bottom: 0.85rem;
-  }
-
-  .cardapio-titulo {
-    font-size: clamp(2.5rem, 12vw, 3.5rem);
-    line-height: 0.94;
-  }
-
-  .cardapio-lead {
-    max-width: 32ch;
-    font-size: 0.96rem;
+  .cardapio-topo {
+    align-items: flex-start;
   }
 
   .cardapio-links {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.65rem;
-    padding-top: 1.4rem;
-  }
-
-  .cardapio-link {
     width: 100%;
-    font-size: 0.88rem;
+    grid-template-columns: 1fr;
   }
 
-  .cardapio-categorias {
+  .cardapio-links .btn {
+    width: 100%;
+  }
+
+  .cardapio-trilho {
+    gap: 0.85rem;
     width: calc(100% + 2.5rem);
-    margin: 0 -1.25rem;
-    gap: 0.1rem;
-    padding: 0.55rem 0.5rem calc(0.65rem + env(safe-area-inset-bottom, 0px));
-    border: 0;
-    border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
-    border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
-    border-radius: 0;
-    box-shadow: none;
+    margin-inline: -1.25rem;
+    padding: 0.5rem 1.25rem 1.4rem;
+    scroll-padding-inline: 1.25rem;
   }
 
-  .cardapio-categoria {
-    min-height: 0;
-    padding: 0.35rem 0.15rem;
-    border-radius: 0.85rem;
-    font-size: 0.64rem;
+  .cardapio-card {
+    flex-basis: min(72vw, 16.5rem);
   }
 
-  .cardapio-categoria svg {
-    width: 1.5rem;
-    height: 1.5rem;
+  .cardapio-seta {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+
+  .cardapio-seta--prev {
+    left: 0.4rem;
+  }
+
+  .cardapio-seta--next {
+    right: 0.4rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cardapio-circulo-foto {
-    animation: none;
+  .cardapio-card,
+  .cardapio-card-img,
+  .cardapio-card-mais,
+  .cardapio-seta {
+    transition: none;
   }
 
-  .cardapio-link,
-  .cardapio-categoria {
-    transition: none;
+  .cardapio-card:hover,
+  .cardapio-card:hover .cardapio-card-img {
+    transform: none;
   }
 }
 
@@ -3766,95 +3722,6 @@ svg {
   width: 120px;
 }
 
-/* Cardapio skeleton */
-.cardaio-grid.skeleton .cardapio-principal {
-  background: var(--white);
-  border-radius: var(--radius);
-  padding: 1.5rem;
-}
-
-.cardaio-grid.skeleton .cardapio-palco .cardapio-circulo {
-  width: 200px;
-  height: 200px;
-  border-radius: 50%;
-  background: linear-gradient(90deg, var(--line) 25%, var(--mint) 50%, var(--line) 75%);
-  background-size: 200% 100%;
-  animation: skeleton-loading 1.5s infinite;
-  margin: 0 auto 1rem;
-}
-
-.cardaio-grid.skeleton .cardapio-carrossel .cardapio-trilho {
-  display: flex;
-  gap: 1rem;
-}
-
-.cardaio-grid.skeleton .cardapio-item {
-  width: 100px;
-  flex-shrink: 0;
-}
-
-.cardaio-grid.skeleton .cardapio-item-foto {
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: linear-gradient(90deg, var(--line) 25%, var(--mint) 50%, var(--line) 75%);
-  background-size: 200% 100%;
-  animation: skeleton-loading 1.5s infinite;
-}
-
-.cardaio-grid.skeleton .cardapio-categorias {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.cardaio-grid.skeleton .cardapio-categoria {
-  padding: 0.5rem 1rem;
-}
-
-.cardaio-grid.skeleton .cardapio-painel {
-  background: var(--white);
-  border-radius: var(--radius);
-  padding: 1.5rem;
-}
-
-.cardaio-grid.skeleton .cardapio-abas {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.cardaio-grid.skeleton .cardapio-aba {
-  padding: 0.5rem 1rem;
-}
-
-.cardaio-grid.skeleton .cardapio-nota .skeleton-text.short {
-  width: 100px;
-}
-
-.cardaio-grid.skeleton .cardapio-painel-corpo .skeleton-text {
-  width: 100%;
-}
-
-.cardaio-grid.skeleton .cardapio-painel-corpo .skeleton-text.short {
-  width: 60%;
-}
-
-.cardaio-grid.skeleton .cardapio-tags {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.cardaio-grid.skeleton .cardapio-tag {
-  padding: 0.25rem 0.75rem;
-}
-
-.cardaio-grid.skeleton .cardapio-acoes {
-  display: flex;
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
 /* Momentos skeleton */
 .mural.skeleton .mural-palco {
   background: var(--white);
@@ -4002,8 +3869,6 @@ svg {
   .video-card.skeleton .video-placeholder,
   .palco-slider.skeleton .palco-foto,
   .palco-slider.skeleton .palco-ponto.skeleton,
-  .cardapio-grid.skeleton .cardapio-circulo,
-  .cardapio-grid.skeleton .cardapio-item-foto,
   .mural.skeleton .lembranca-balanco .quadro,
   .plans-grid.skeleton .plan-card,
   .roda.skeleton .depoimento,
