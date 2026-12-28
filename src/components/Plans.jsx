@@ -124,41 +124,51 @@ export default function Plans({ guests, onGuestsChange }) {
 
         {/* Mobile: carrossel com 1 card por slide (tela cheia) */}
         <div className="plans-carousel" aria-label="Pacotes em carrossel">
-          <div
-            className="plans-viewport"
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-          >
+          <div className="plans-palco">
+            <div
+              className="plans-viewport"
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+            >
+              <div
+                className="plans-track"
+                style={{ transform: `translateX(${-carouselIndex * 100}%)` }}
+              >
+                {PACKAGES.map((pkg) => (
+                  <div className="plans-slide" key={pkg.id}>
+                    {planCard(pkg)}
+                  </div>
+                ))}
+              </div>
+            </div>
             <button
-              className="carousel-btn carousel-prev"
+              type="button"
+              className="plans-seta plans-seta--prev"
               onClick={prev}
               disabled={carouselIndex === 0}
               aria-label="Pacote anterior"
             >
-              ‹
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15 19l-7-7 7-7" />
+              </svg>
             </button>
-            <div
-              className="plans-track"
-              style={{ transform: `translateX(${-carouselIndex * 100}%)` }}
-            >
-              {PACKAGES.map((pkg) => (
-                <div className="plans-slide" key={pkg.id}>
-                  {planCard(pkg)}
-                </div>
-              ))}
-            </div>
             <button
-              className="carousel-btn carousel-next"
+              type="button"
+              className="plans-seta plans-seta--next"
               onClick={next}
               disabled={carouselIndex === PACKAGES.length - 1}
               aria-label="Próximo pacote"
             >
-              ›
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 5l7 7-7 7" />
+              </svg>
             </button>
           </div>
-          <div className="carousel-pagination" aria-live="polite">
-            {carouselIndex + 1} de {PACKAGES.length}
+          <div className="plans-nav">
+            <div className="carousel-pagination" aria-live="polite">
+              {carouselIndex + 1} de {PACKAGES.length}
+            </div>
           </div>
         </div>
       </div>

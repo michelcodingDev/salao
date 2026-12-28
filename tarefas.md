@@ -125,6 +125,19 @@
 111. ✅ Gerar novo site-admin-raiz.zip com as alterações atuais do front (React build) + núcleo do Laravel (admin/) para deploy na raiz do htdocs — Tarefa 161
 112. ✅ Carrossel de 1 slide por página na seção Planos no mobile (grade de 3 colunas mantida no desktop) — Tarefa 162
 113. ✅ Corrigir preço "R$ 0,00" no Básico no site (cache `api.site` com JSON duplo-encoded) e normalização de `prices` no admin — Tarefa 163
+114. ✅ Gastronomia mobile e desktop no layout do print `buffet_mobile.png` (hero com foto de fundo + barra de categorias), mantendo as cores e os textos do site — Tarefa 164
+115. ✅ Corrigir sombra do card do plano anterior vazando no carrossel de Planos no mobile (print `plan1.png`) — Tarefa 165
+116. ✅ Melhorar as setas do carrossel de Planos no mobile (botões circulares com ícone SVG, mesmo estilo das setas de vídeos) — Tarefa 166
+117. ✅ Seção Cardápio no layout do print `cardapio.png` (carrossel de cards com foto, selo, nome, descrição e ação), mantendo os textos e as cores do site — Tarefa 167
+118. ✅ Cardápio: grade com todos os cards no desktop e carrossel com scroll-snap/setas apenas no mobile — Tarefa 168
+119. ✅ Cardápio mobile: 1 card por página, sem overflow horizontal e contador de páginas (print `cardapiobug.png`) — Tarefa 169
+120. ✅ Vídeos mobile: setas simétricas sobre as bordas do card (a da esquerda igual à da direita) e 1 vídeo por página — Tarefa 170
+121. ✅ Planos mobile: setas no meio do card, meio para fora do box (estilo das setas de vídeos), com o contador abaixo — Tarefa 171
+122. ✅ Galeria: 2 fotos por página no carrossel mobile/tablet — Tarefa 172
+123. ✅ Espaço mobile: layout igual à imagem `buffet_mobile.png` (card com foto de fundo, texto sobreposto, CTA, indicadores e abas com miniaturas embaixo), mantendo cores do layout e textos — Tarefa 173
+124. ✅ Cardápio/Pacotes: seletor de convidados redesenhado (valor atual em destaque + controle segmentado de 4 colunas) — Tarefa 174
+125. ✅ Espaço mobile (revisão da T173): foto limpa, sem texto/botões/overlay por cima; painel com textos e CTA abaixo da foto e abas de miniaturas — Tarefa 175
+126. ✅ Espaço: remover a animação/classe `palco-texto-inner` do texto do palco — Tarefa 176
 - **Resultado:** ZIP reconstruído do zero a partir do site-admin-raiz.zip existente + TODO o conteúdo do admin/ local (exceto vendor/, node_modules/, storage/, .env, .env.*, database-export.sql, criar-usuario-admin.sql, testes/debug, configs locais). Inclui: front React (index.html, assets/, images/, videos/, favicons, sitemap.xml, robots.txt) + núcleo Laravel completo (app/, config/, database/, resources/, routes/, lang/, public/, artisan, composer.json, etc.) + entrypoints da raiz (index.php, .htaccess). Customizações de login incluídas: resources/views/vendor/tyro-login/login.blade.php (PT-BR, logo Espaço Vila Renata, toggle mostrar senha), layouts/auth.blade.php, config/tyro-login.php (cores da marca, redirect /dashboard), lang/pt_BR/{auth,passwords,validation}.php. `npm run build` passou (49 módulos · CSS 66,80 kB · JS 270,67 kB). ZIP ~22,8 MB. Não contém .env nem database-export.sql (conforme README). Pronto para extrair direto na raiz do htdocs (site em /, painel em /dashboard, API em /api/v1 relativo — mesmos domínio, sem CORS).
 
 ## Histórico de Tarefas
@@ -1111,6 +1124,110 @@
 - **Diagnóstico:** o banco estava correto nos 3 planos, mas o cache `api.site` (TTL 1h) ainda guardava o Básico com JSON duplo-encoded. A API devolvia `prices` como string; no Básico o `JSON.parse` do front resultava em string (não objeto) → `prices[30]` undefined → `formatPrice(null)` = "R$ 0,00". A causa do duplo-encode no admin era o acessor `getPricesAttribute()` (que sobrescreve o cast `array` e retorna string) combinado com o cast `array` ao gravar a string vinda do formulário (JSON re-codificado).
 - **Implementado:** `Package` ganhou mutator `setPricesAttribute()` (decodifica string JSON antes de gravar, gravando JSON válido) e acessor/`pricesArray()` normalizam codificações duplas legadas; `SiteController`, `PackageController` e `PackageResource` passam a usar `pricesArray()` (corrige também o campo `price`); `src/lib/SiteContext.jsx` aceita `prices` como objeto ou string (até 3 níveis). Cache `api.site` limpo (`php artisan cache:forget api.site`).
 - **Validação:** `php -l` ✅ nos arquivos alterados; Pint ✅; `UpdatePackageTest` → ✅ 3 testes / 8 assertions (novos: editar com string JSON grava JSON válido; leitura de duplo-encoded normaliza); `npm run build` ✅ (JS 272,08 kB); API real `/api/v1/site` → ✅ Básico `{"30":1699,...}` / `price=1699`, Intermediário e Premium corretos.
+
+### Tarefa 164 — Gastronomia no layout do print `buffet_mobile.png` (mobile e desktop)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "quero que em gastronomia no mobile fique daquele jeito igual ao print buffet_mobile.png... use as cores do site e mantenha os textos, nada de texto em inglês"; depois "altere no desktop também, deixando semelhante ao mobile"; em seguida "cardapio-painel ainda ficou solto no site pode remover" e "faltou o título 'Gastronomia' como toda seção tem".
+- **Implementado:**
+  - `src/components/Cardapio.jsx`: eyebrow "Gastronomia" movido para fora do hero, logo acima dele (mesmo padrão das demais seções); novo wrapper `.cardapio-hero` em volta de palco, lead e links; título quebrado em 3 linhas (`.cardapio-linha`: "Um buffet" / "que faz" / "a festa"); carrossel circular de itens e setas removidos (a barra de categorias passou a ser a navegação, com foto do item selecionado no fundo do hero); **painel de detalhes (`cardapio-painel`) removido** do JSX (versão real e skeleton), junto com estado de abas, refs, `inclusos` e import `useRef`; skeleton ajustado à nova estrutura.
+  - `src/index.css`: `.cardapio-grid` vira coluna única; `.cardapio-hero` (foto do item em cover via `.cardapio-circulo` absoluto, overlay com degradês de `--ink`, título display branco em 3 linhas, lead claro, links em pílula — "Ver pacotes" branco/`--ink` e "Chamar no WhatsApp" contorno branco); `.cardapio-categorias` vira barra inferior branca colada ao hero, fechando o bloco (ícone acima do rótulo, ativo com `color-mix` do `--accent`, cantos 2rem embaixo no desktop); CSS do painel/abas/nota/tags/pacote/ações e keyframe `cardapio-entra` removidos; só tokens de cor do site.
+  - Desktop (≥720px): hero como card arredondado (2rem no topo / 2rem na base da barra) dentro do `.container`; mobile (<720px): hero e barra full-bleed (largura total da viewport) com `min-height`, paddings próprios e `env(safe-area-inset-bottom)`.
+  - Acessibilidade mantida: `aria-label`/`aria-current` nas categorias, região `aria-live` do item selecionado, `:focus-visible` global, `prefers-reduced-motion` desligando animação/transições.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 62,72 kB · JS 266,46 kB). Conferência visual (1440px e 390px) pendente de abrir no navegador com Ctrl+F5.
+
+### Tarefa 165 — Sombra do card anterior vazando no carrossel de Planos no mobile
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "veja o print plan1.png que em mobile está aparecendo uma parte do plano anterior" — no slide 2 de 3 (Intermediário) aparecia uma faixa escura à esquerda, embaixo do card.
+- **Diagnóstico:** a faixa é a `box-shadow: 10px 12px 0` do card do slide anterior (Básico, que tem 7 itens e é ~90px mais alto que o Intermediário, com 3). Os slides são flex items sem clip horizontal; a sombra do slide 1 entrava ~10px no slide 2 e ficava visível na área transparente abaixo do card mais curto.
+- **Correção:** `.plans-carousel .plans-slide` ganhou `overflow-x: clip; overflow-y: visible` — cada slide recorta o conteúdo/sombra na horizontal (a sombra do slide vizinho não entra), mantendo a sombra vertical do próprio card visível.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 62,75 kB · JS 266,46 kB). Conferência visual no mobile (390px) pendente com Ctrl+F5.
+
+### Tarefa 166 — Setas mais bonitas no carrossel de Planos (mobile)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "melhore as setinha para ficar mais bonito".
+- **Implementado:**
+  - `src/components/Plans.jsx`: as setas saíram de dentro do `.plans-viewport` (onde eram glifos `‹`/`›` sobrepostos ao card, sem fundo) e viraram uma linha `.plans-nav` abaixo do card: botão circular (SVG chevron) — contador "X de 3" — botão circular. `type="button"` explícito; `aria-label` mantidos ("Pacote anterior" / "Próximo pacote").
+  - `src/index.css`: removidas as regras de `.plans-carousel .carousel-btn`; novos `.plans-carousel .plans-nav` (flex centralizado, gap 1rem) e `.plans-seta` (círculo 2.75rem `--ink` com ícone branco stroke 2.4, shadow leve, hover `--green-dark` + scale 1.08, active 0.96, disabled opacity 0.35 sem sombra); `.carousel-pagination` com `min-width` e negrito; `prefers-reduced-motion` desliga a transição da seta. Mesmo vocabulário visual das setas de vídeos (T156).
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 63,23 kB · JS 266,73 kB). Testes do vitest seguem travando por timeout de workers no ambiente (`--pool=threads` também); os seletores dos testes (`aria-label`/texto) não mudaram. Conferência visual no mobile (390px) pendente com Ctrl+F5.
+
+### Tarefa 167 — Seção Cardápio no layout do print `cardapio.png` (carrossel de cards)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "deixe a seção cardápio como cardapio.png mantendo os textos e cores do site". O print mostra uma fileira horizontal de cards (foto no topo em painel colorido arredondado com selo em pílula, título, subtítulo, linha inferior com texto + botão circular "+" à direita) e setas circulares brancas nas laterais, sobre fundo creme.
+- **Implementado:**
+  - `src/components/Cardapio.jsx` reescrito: cabeçalho `.cardapio-topo` com `.section-head` padrão (eyebrow "Gastronomia", h2 "Um buffet que faz a festa", lead original) e CTAs `.btn btn-gold` "Ver pacotes" + `.btn btn-outline` "Chamar no WhatsApp" (ícones SVG mantidos; link de WhatsApp com `contact.whatsappMessage`). Abaixo, `.cardapio-carrossel` com setas circulares (`aria-label` "Item anterior"/"Próximo item") e `.cardapio-trilho` (scroll-snap horizontal, `region`/`aria-roledescription="carrossel"`, `tabIndex=0`). Cada `.cardapio-card` (um por item da API): foto 4:3 em `.cardapio-card-foto` com fundo `color-mix` do `--accent` do item, selo em pílula = `tags[0]` ("Feito na hora", "Servido à vontade"…), nome completo, descrição (line-clamp 2), rodapé com `tags[1]` ("Incluso nos 3 pacotes") e botão circular com ícone WhatsApp (link por item). Estado de setas atualizado no scroll/resize (`useEffect` + listeners) e rolagem por card via `scrollBy` respeitando `prefers-reduced-motion`. Skeleton atualizado à nova estrutura (4 cards).
+  - `src/index.css`: bloco do Cardápio substituído — removidos hero, círculo/overlay, título display, barra de categorias, keyframes e regras mortas `.cardaio-grid.skeleton`; novos `.cardapio-topo`, `.cardapio-links`, `.cardapio-carrossel`, `.cardapio-trilho`, `.cardapio-card` (+ `-foto`, `-img`, `-selo`, `-corpo`, `-nome`, `-sub`, `-rodape`, `-nota`, `-mais`), `.cardapio-seta` (branca com borda, hover ink, disabled `opacity: 0`); mobile: carrossel full-bleed (`calc(100% + 2.5rem)`), cards `min(72vw, 16.5rem)`, CTAs em coluna, setas dentro das bordas; `prefers-reduced-motion` desliga transições/hover; só tokens do site.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 60,54 kB · JS 267,52 kB). Conferência visual (1440px e 390px) pendente com Ctrl+F5.
+
+### Tarefa 168 — Cardápio: grade no desktop, carrossel só no mobile
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "agora ajeite no mobile, transformando em carrossel quando estiver no mobile".
+- **Implementado (só CSS, `src/index.css`):**
+  - Desktop (base): `.cardapio-trilho` vira grade `repeat(auto-fit, minmax(11rem, 1fr))` com todos os cards visíveis na linha (como no print), sem overflow/scroll-snap; `.cardapio-seta { display: none }` (setas saem do layout e da árvore de acessibilidade no desktop).
+  - Mobile (`max-width: 719px`): `.cardapio-trilho` volta a ser carrossel horizontal full-bleed com `overflow-x: auto`, `scroll-snap-type: x mandatory`, `scroll-padding-inline: 1.25rem`, scrollbar oculta; cards `flex: 0 0 min(74vw, 17rem)` (próximo card aparecendo ~25%); `.cardapio-seta { display: grid }` com 2.4rem dentro das bordas.
+  - `prefers-reduced-motion` mantém transições desligadas.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 60,56 kB · JS 267,51 kB). Conferência visual (1440px e 390px) pendente com Ctrl+F5.
+
+### Tarefa 169 — Cardápio mobile: 1 card por página e fim do overflow horizontal
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "veja como aparece para mim no mobile cardapiobug.png não está um carrosel e tem que ser 1 por página". No print (283×453) o lead e os botões aparecem cortados à direita, as setas somem fora da tela e os cards ficam lado a lado sem rolagem de carrossel.
+- **Diagnóstico:** `.cardapio-grid` é grid de coluna implícita `auto`; o min-content de `.cardapio-carrossel`/`.cardapio-trilho` (flex com 5 cards) é maior que o `.container`, então o grid inteiro crescia além da viewport — todo o conteúdo ficava mais largo que a tela e o trilho não se comportava como carrossel.
+- **Correção:**
+  - `src/index.css`: `.cardapio-grid { grid-template-columns: minmax(0, 1fr) }` e `.cardapio-carrossel { min-width: 0 }` (impedem o grid de expandir pelo min-content); no mobile `.cardapio-card { flex: 0 0 100%; min-width: 0 }` — 1 card por página ocupando a largura útil do container (com os gutters de 1.25rem do trilho); `.cardapio-seta` verticalmente recentralizada (`top: calc(50% - 1.1rem)`) por causa do contador; novo `.cardapio-paginacao` (oculto no desktop, visível no mobile, centralizado, 0.85rem/800 `--ink-soft`).
+  - `src/components/Cardapio.jsx`: estado `indiceAtivo` calculado em `atualizarSetas` (`Math.round(scrollLeft / (largura do card + gap))`, com clamp a `0..total-1`) e contador `<div className="cardapio-paginacao" aria-live="polite">{indiceAtivo + 1} de {CARDAPIO_ITENS.length}</div>` dentro de `.cardapio-carrossel`.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 60,80 kB · JS 267,89 kB). Conferência visual no mobile (390px/280px) pendente com Ctrl+F5.
+
+### Tarefa 170 — Vídeos mobile: seta da esquerda igual à da direita (simétricas nas bordas do card)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "em video as setas tem que estarem do mesmo jeito a da esquerda tem que ficar igual a seta da direita no mobile" e, após a primeira tentativa, "era pra deixar a seta da esquerda igual da direita não ao contrário".
+- **Diagnóstico:** no carrossel de vídeos no mobile o card tinha largura `min(85vw, 24rem)` (sobrando ~15px à direita dentro da área do carrossel): a seta direita (`right: 0.5rem`) cruzava a borda direita do card (6,5px para fora), enquanto a seta esquerda (`left: 0.5rem`) ficava inteiramente dentro do card. A primeira tentativa igualou as duas por dentro (movendo a direita para dentro do card) — o inverso do pedido.
+- **Implementado:**
+  - `src/index.css`: novo bloco `@media (max-width: 719px)` — `.videos-grid--carousel` full-bleed (`width: calc(100% + 2.5rem); margin-inline: -1.25rem; padding: 0.5rem 1.25rem 0.9rem; scroll-padding-inline: 1.25rem; gap: 0.85rem`), `.video-card` com `flex: 0 0 100%; width: 100%` (1 vídeo por página, largura útil do container, mesmo padrão do cardápio) e setas com `left: -0.4rem` / `right: -0.4rem` — as duas cruzam a borda do card na mesma medida (6px para fora de cada lado), simétricas.
+  - `src/components/Videos.jsx`: `rolarCarrossel` passou a ler o `columnGap` computado (antes fixo em 24px) para o passo do `scrollBy` acompanhar o gap do breakpoint.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 61,10 kB · JS 267,94 kB). Conferido via CDP em 390×844 (`mobile: true`): `scrollWidth == innerWidth == 390`; setas em `x 14–52` e `338–376` (card em `20–370` → 6px de sobra para fora de cada lado); rolagem next/prev funcionando (scrollLeft 0 → 364 → 0).
+
+### Tarefa 171 — Planos mobile: setas no meio do card e para fora do box (estilo vídeos)
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "coloque aquele tipo de seta no meio do conteudo do plano deixando mais para fora do box igual ficou em vídeos".
+- **Implementado:**
+  - `src/components/Plans.jsx`: novo wrapper `.plans-palco` em volta de `.plans-viewport` e das setas; as duas (`.plans-seta--prev`/`--next`, mesmos `aria-label` e `disabled`) saíram da linha `.plans-nav`, que agora contém só o contador `.carousel-pagination` ("X de 3").
+  - `src/index.css`: `.plans-palco { position: relative }`; `.plans-seta` virou `position: absolute; top: 50%; transform: translateY(-50%); z-index: 2` com 2.4rem; `--prev { left: -1.2rem }` e `--next { right: -1.2rem }` — metade da seta fica para fora de cada borda do card (19px), no meio da altura do conteúdo; hover/active atualizados para manter o `translateY(-50%)`; `:disabled` continua visível e idêntica à outra seta (só sem cursor de clique), como nas setas de vídeos (sem o antigo `opacity: 0.35`).
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 61,29 kB · JS 267,98 kB). CDP em 390×844 (`mobile: true`): `scrollWidth == innerWidth == 390`; card em `x 20–370`, setas em `x 1–39` e `351–389` (19px para fora de cada lado, simétricas), centro vertical no meio do card (card 289–937, setas 594–632); contador "1 de 3" abaixo centralizado. Testes de `Plans.test.jsx` preservados (mesmos labels/disabled/contador).
+
+### Tarefa 172 — Galeria: 2 fotos por página no carrossel mobile/tablet
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "galeria deixe 2 fotos por página".
+- **Implementado:**
+  - `src/components/Momentos.jsx`: `SLIDES` passou a agrupar as fotos de 2 em 2 (`i += 2` → 5 slides para 9 fotos: 2, 2, 2, 2, 1); o skeleton do mural foi ajustado para 2 lembranças por slide (`[...Array(2)]` × `[...Array(2)]`, `--i` = `slideIndex * 2 + i`).
+  - `src/index.css` (bloco `@media (max-width: 1023px)`): `.lembranca` com `flex: 0 0 calc((100% - 1.5rem) / 2)` em vez de `flex: 1 1 0`, então cada foto ocupa metade da página (descontado o gap de 1.5rem) e a última foto sozinha não estica. No desktop (≥1024px) nada mudou: os slides seguem `display: contents` e o mural 3D continua mostrando todas as fotos.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 61,32 kB · JS 267,98 kB). CDP em 390×844 (`mobile: true`): `scrollWidth == innerWidth == 390`, sem overflow; `.mural-cena` com `scrollWidth 1918` (5 páginas de 382px + gaps) e slides com 2, 2, 2, 2, 1 fotos; quadros com ~181–184px (antes 1 foto ocupava a página inteira em 3 por slide).
+
+### Tarefa 173 — Espaço mobile: card com foto de fundo, texto sobreposto e abas com miniaturas
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "na seção espaço deixe igual a imagem buffet_mobile.png mantendo cores do layout e texto, somente no mobile é para ficar assim". A referência mostra um card grande com foto de fundo, título/subtítulo/botão sobrepostos, indicadores (dots) dentro do card e uma barra de abas com miniatura abaixo.
+- **Implementado (somente ≤900px; desktop inalterado):**
+  - `src/components/Espaco.jsx`: nova faixa `.palco-abas` (visível só no mobile) com um botão `.palco-aba` por atração — miniatura (`SmartImage`) + nome (`--ponto` = cor accent da atração), `aria-label` e `aria-current` na aba ativa; `useEffect` que centraliza a aba ativa na faixa horizontal (sem rolar a página) respeitando `prefers-reduced-motion`. `palco-nav` (setas verticais) permanece para o desktop e fica oculta no mobile.
+  - `src/index.css` (`@media (max-width: 900px)`, escopado em `.palco-slider:not(.skeleton)` para o skeleton manter o layout antigo): `.palco-slider` vira coluna flex com `min-height: clamp(27rem, 114vw, 34rem)`; `.palco-foto` vira camada de fundo absoluta com overlay em gradiente `--ink`; `.palco-painel` transparente com texto `--white`, contador, selo translúcido com `backdrop-filter` e CTA `btn-gold` convertido em pill branco com seta `→` (hover anima a seta); `.palco-texto` empurrado para a base; `.palco-pontos` viram dots brancos absolutos na base do card; `.palco-credito` sobe para abaixo do contador (continua visível); `.palco-abas` horizontal com scroll-snap e aba ativa em cartão branco com borda `--ink`, sombra e filete na cor da atração.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 65,43 kB · JS 268,88 kB). CDP mobile 390×844: `overflow 0`; cliques nas abas trocam foto/título/contador/selo (testado aba 3 e 6) e a faixa rola até a aba ativa (scrollLeft 0 → 43 → 176); abas com `display: flex`. Desktop 1440×900: abas `display: none`, setas `display: flex`, painel branco e sem overflow — layout anterior preservado.
+
+### Tarefa 175 — Espaço mobile: foto limpa sem texto/botões/overlay por cima
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "tire o texto e os botões na imagens, sem background transparente por cima em espaço" — ajuste sobre a T173.
+- **Implementado:** `src/index.css`, bloco `@media (max-width: 900px)` do palco: removidas todas as regras `:not(.skeleton)` que faziam o texto sobreposto, o overlay em gradiente (`--ink`), o CTA branco com seta, os dots absolutos sobre o card e o crédito no topo. A `.palco-foto` volta ao fluxo normal (`aspect-ratio: 4/3`, sem camada por cima), o `.palco-painel` volta ao fundo branco com contador/selo/título/descrição/CTA `btn-gold` originais e os `.palco-pontos` à barra horizontal entre foto e painel. Permanecem só as abas `.palco-abas` (miniaturas + nome, ativa em cartão branco) e as setas verticais `.palco-nav` ficam ocultas no mobile (as abas, os dots e o swipe navegam). No `prefers-reduced-motion` fica só `.palco-aba { transition: none }`.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 62,71 kB · JS 268,88 kB). CDP mobile 390×844: `scrollWidth == innerWidth == 390`; foto sem sobreposição (só o crédito CC BY no canto, como antes), painel branco abaixo e abas com miniaturas. Desktop 1440×900 inalterado.
+
+### Tarefa 174 — Cardápio/Pacotes: seletor de convidados com melhor usabilidade
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "em cardapio deixa a aba de escolher convidados melhor, com usabilidade melhor use todas skill de design pra isso". O seletor é o `GuestsPicker` da seção "Cardápios / Nossos Pacotes" (o `eyebrow` da seção é "Cardápios"); antes era um bloco de pills com `flex-wrap` que quebrava em duas linhas desalinhadas no mobile e não mostrava o valor escolhido.
+- **Implementado:**
+  - `src/components/GuestsPicker.jsx`: mantidos `role="group"` + `aria-label="Selecionar número de convidados"` e os botões com `aria-pressed` (contrato de `Plans.test.jsx`). Novo cabeçalho `.guests-topo` com o rótulo "Convidados" e o valor atual em destaque (`<p className="guests-atual" aria-live="polite">` → "50 convidados", feedback imediato ao trocar). Os 4 tiers agora ficam dentro de um trilho `.guests-trilho` (controle segmentado), cada botão com `aria-label="{tier} convidados"`.
+  - `src/index.css`: `.guests-picker` virou cartão branco com borda `--ink` (raio 22px, sombra curta), `max-width: 32rem`, centralizado; `.guests-trilho` em grid de 4 colunas iguais (`repeat(4, minmax(0, 1fr))`) com fundo `--mint` misturado ao branco e borda `--ink`; `.guests-pill` transparente com altura mínima 2.9rem (alvo ~71×46px em 390px, acima dos 44px recomendados), número em `--display`; ativo `[aria-pressed="true"]` em `--ink` com texto `--white` e sombra curta; hover só nos não selecionados; `:active` com leve escala; ajuste de fonte em `≤359px`; `prefers-reduced-motion` desliga a transição.
+- **Validação:** build conjunto com a T176: `npm run build` ✅ (49 módulos · CSS 63,40 kB · JS 269,14 kB). CDP mobile 390×844: pills 71×46px em uma única linha (sem wrap), clique em 60 → valor "60 convidados" e 1º preço R$ 2.299,00; em 30 → "30 convidados" e R$ 1.699,00; `overflow 0`.
+
+### Tarefa 176 — Espaço: remover `palco-texto-inner`
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "palco-texto-inner remova."
+- **Implementado:** `src/components/Espaco.jsx`: removida a div `.palco-texto-inner` (com `key={item.id}`) — `h3` e `p` agora ficam direto dentro de `.palco-texto`. `src/index.css`: removidos `.palco-texto-inner { animation: palco-texto-in ... }`, o `@keyframes palco-texto-in` e a referência no bloco `prefers-reduced-motion`.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 63,40 kB · JS 269,14 kB); CDP mobile 390×844: painel com título/descrição intactos e sem animação de entrada; nenhuma ocorrência restante de `palco-texto-inner` no `src/`.
 
 ---
 

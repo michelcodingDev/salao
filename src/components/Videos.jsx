@@ -21,8 +21,9 @@ export default function Videos() {
     }
 
     const card = grid.querySelector(".video-card");
+    const espacamento = parseFloat(getComputedStyle(grid).columnGap) || 0;
     const passo = card
-      ? card.getBoundingClientRect().width + 24
+      ? card.getBoundingClientRect().width + espacamento
       : grid.clientWidth * 0.8;
     const reduzido =
       typeof window !== "undefined" &&

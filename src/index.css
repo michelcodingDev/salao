@@ -959,10 +959,6 @@ svg {
   margin-block: auto;
 }
 
-.palco-texto-inner {
-  animation: palco-texto-in 420ms ease both;
-}
-
 .palco-texto h3 {
   font-size: clamp(2rem, 3.6vw, 3.1rem);
   max-width: 15ch;
@@ -1035,15 +1031,10 @@ svg {
   box-shadow: 1px 2px 0 rgba(11, 46, 51, 0.9);
 }
 
-@keyframes palco-texto-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/* Abas de atração (T173): visíveis só no mobile, onde substituem as setas
+   verticais do painel. */
+.palco-abas {
+  display: none;
 }
 
 @media (max-width: 900px) {
@@ -1073,6 +1064,98 @@ svg {
   .palco-texto h3 {
     font-size: clamp(1.9rem, 7vw, 2.6rem);
   }
+
+  /* Mobile: a foto fica limpa (sem texto, botões nem overlay por cima — o
+     painel com contador, selo, título, descrição e CTA fica abaixo dela) e as
+     abas com miniatura trocam a atração. As setas verticais dão lugar às
+     abas/dots. */
+  .palco-nav {
+    display: none;
+  }
+
+  /* Abas de atração: miniatura + nome; a ativa vira um cartão branco com a
+     cor da atração na base. */
+  .palco-abas {
+    display: flex;
+    gap: 0.45rem;
+    margin-top: 0.8rem;
+    margin-inline: -0.25rem;
+    padding: 0.3rem 0.25rem 0.55rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .palco-abas::-webkit-scrollbar {
+    display: none;
+  }
+
+  .palco-aba {
+    flex: 0 0 auto;
+    width: 5.1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.3rem 0.45rem;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    cursor: pointer;
+    scroll-snap-align: center;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 160ms ease;
+  }
+
+  .palco-aba-thumb {
+    display: block;
+    width: 3.1rem;
+    height: 3.1rem;
+    border: 2px solid color-mix(in srgb, var(--ink) 30%, transparent);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--mint);
+  }
+
+  .palco-aba-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .palco-aba-nome {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .palco-aba.is-ativa {
+    background: var(--white);
+    border-color: var(--ink);
+    color: var(--ink);
+    box-shadow:
+      0 4px 0 color-mix(in srgb, var(--ink) 22%, transparent),
+      inset 0 -4px 0 var(--ponto, var(--green));
+  }
+
+  .palco-aba.is-ativa .palco-aba-thumb {
+    border-color: var(--ink);
+  }
+
+  .palco-aba:active {
+    transform: scale(0.97);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1080,8 +1163,8 @@ svg {
     transition: none;
   }
 
-  .palco-texto-inner {
-    animation: none;
+  .palco-aba {
+    transition: none;
   }
 }
 
@@ -1176,30 +1259,73 @@ svg {
   position: relative;
 }
 
-.plans-carousel .carousel-btn {
+/* Palco do card (viewport + setas): as setas ficam no meio da altura do
+   card, sobre as bordas laterais, meio para fora do box — mesmo
+   vocabulário das setas de vídeos (círculo --ink, ícone branco, hover
+   --green-dark). O contador fica abaixo, centralizado. */
+.plans-carousel .plans-palco {
+  position: relative;
+}
+
+.plans-carousel .plans-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.plans-carousel .plans-seta {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: none;
-  border: none;
-  color: var(--ink);
-  font-size: 1.75rem;
-  line-height: 1;
-  cursor: pointer;
   z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
   padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--white);
+  cursor: pointer;
+  box-shadow: 0 12px 22px -14px rgba(11, 46, 51, 0.7);
+  transition:
+    background-color 180ms ease,
+    transform 180ms ease;
 }
 
-.plans-carousel .carousel-btn.carousel-prev {
-  left: 0.75rem;
+.plans-carousel .plans-seta--prev {
+  left: -1.2rem;
 }
 
-.plans-carousel .carousel-btn.carousel-next {
-  right: 0.75rem;
+.plans-carousel .plans-seta--next {
+  right: -1.2rem;
 }
 
-.plans-carousel .carousel-btn:disabled {
-  opacity: 0.4;
+.plans-carousel .plans-seta svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plans-carousel .plans-seta:hover:not(:disabled) {
+  background: var(--green-dark);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.plans-carousel .plans-seta:active:not(:disabled) {
+  transform: translateY(-50%) scale(0.96);
+}
+
+/* Nos limites do carrossel a seta continua visível e idêntica à outra
+   (como nas setas de vídeos), só não responde ao clique. */
+.plans-carousel .plans-seta:disabled {
   cursor: default;
 }
 
@@ -1218,6 +1344,11 @@ svg {
   flex: 0 0 100%;
   width: 100%;
   max-width: 100%;
+  /* Impede a sombra do card do slide vizinho de vazar para este slide
+     quando os cards têm alturas diferentes (ex.: Básico mais alto que
+     Intermediário). O eixo Y fica visível para manter a sombra do card. */
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .plans-carousel .plan-card.featured {
@@ -1229,9 +1360,10 @@ svg {
 }
 
 .carousel-pagination {
+  min-width: 4.5rem;
   text-align: center;
-  margin-top: 1rem;
   font-size: 0.85rem;
+  font-weight: 800;
   color: var(--ink-soft);
 }
 
@@ -1251,6 +1383,10 @@ svg {
 
 @media (prefers-reduced-motion: reduce) {
   .plans-carousel .plans-track {
+    transition: none;
+  }
+
+  .plans-carousel .plans-seta {
     transition: none;
   }
 }
@@ -1287,54 +1423,115 @@ svg {
   padding-top: 1.75rem;
 }
 
-/* ============ Guests pills ============ */
+/* ============ Guests picker (T174) ============ */
+/* Cartão com o valor escolhido em destaque e um controle segmentado de 4
+   colunas iguais — não quebra linha no mobile e deixa claro o que está
+   selecionado. */
 .guests-picker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-top: 2.5rem;
-  margin-bottom: 3rem;
-  padding: 1.25rem 1.5rem;
-  background: rgba(255, 255, 255, 0.6);
-  border-radius: var(--radius);
-  border: 2px solid var(--line);
-  box-shadow: 0 4px 12px rgba(11, 46, 51, 0.08);
+  max-width: 32rem;
+  margin: 2rem auto 2.75rem;
+  padding: 0.9rem 0.95rem 0.95rem;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  background: var(--white);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--ink) 16%, transparent);
 }
 
-.guests-picker > span {
-  font-size: 0.9rem;
+.guests-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-inline: 0.35rem;
+  margin-bottom: 0.7rem;
+}
+
+.guests-rotulo {
+  font-size: 0.7rem;
   font-weight: 800;
-  color: var(--ink-soft);
-  margin-right: 0.5rem;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+}
+
+.guests-atual {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.guests-atual strong {
+  font-family: var(--display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.guests-atual span {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.guests-trilho {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mint) 55%, var(--white));
 }
 
 .guests-pill {
-  min-width: 4.5rem;
-  min-height: 3rem;
-  padding: 0.5rem 1rem;
+  min-width: 0;
+  min-height: 2.9rem;
+  padding: 0.35rem 0.25rem;
+  border: 0;
   border-radius: 999px;
-  border: 2px solid var(--ink);
-  background: var(--white);
+  background: transparent;
   color: var(--ink);
-  font-size: 0.95rem;
-  font-weight: 800;
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
   transition:
     background-color 160ms ease,
     color 160ms ease,
-    transform 160ms ease;
+    transform 120ms ease;
 }
 
-.guests-pill:hover {
-  transform: translateY(-2px);
+.guests-pill:hover:not([aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--white) 72%, transparent);
+}
+
+.guests-pill:active {
+  transform: scale(0.96);
 }
 
 .guests-pill[aria-pressed="true"] {
   background: var(--ink);
   color: var(--white);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+@media (max-width: 359px) {
+  .guests-pill {
+    font-size: 1.05rem;
+  }
+
+  .guests-atual strong {
+    font-size: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guests-pill {
+    transition: none;
+  }
 }
 
 /* ============ Lightbox ============ */
@@ -1390,7 +1587,7 @@ svg {
   line-height: 1;
 }
 
-/* ============ Cardápio interativo — "Um buffet que faz a festa." ============ */
+/* ============ Cardápio — carrossel de cards "Um buffet que faz a festa." ============ */
 .section-gastronomia {
   overflow: clip;
   background: color-mix(in srgb, var(--orange) 14%, var(--white));
@@ -1400,160 +1597,33 @@ svg {
   position: relative;
   z-index: 1;
   display: grid;
-  gap: clamp(1.75rem, 3.5vw, 3rem);
+  /* minmax(0, 1fr) impede que o min-content do carrossel alargue o grid
+     além do container (causava overflow horizontal no mobile). */
   grid-template-columns: minmax(0, 1fr);
-  align-items: start;
+  gap: clamp(1.75rem, 3.5vw, 2.75rem);
 }
 
-@media (min-width: 980px) {
-  .cardapio-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
-  }
+/* Cabeçalho: título à esquerda, CTAs à direita */
+.cardapio-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
 }
 
-.cardapio-principal {
-  min-width: 0;
-}
-
-.cardapio-principal > .eyebrow {
-  margin-bottom: 0.9rem;
-}
-
-/* --- Palco: foto circular + título display --- */
-.cardapio-palco {
-  position: relative;
-  display: grid;
-  gap: 1rem;
-}
-
-.cardapio-circulo {
-  position: relative;
-  z-index: 1;
-  width: clamp(9.5rem, 46vw, 12rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  justify-self: start;
-}
-
-.cardapio-circulo::before {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    var(--green),
-    var(--cyan),
-    var(--purple),
-    var(--pink),
-    var(--orange),
-    var(--green)
-  );
-  animation: cardapio-aro 22s linear infinite;
-  pointer-events: none;
-}
-
-.cardapio-circulo-foto {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  border: 4px solid var(--white);
-  object-fit: cover;
-  background: linear-gradient(135deg, var(--mint), var(--green));
-  box-shadow: 0 24px 44px -30px rgba(11, 46, 51, 0.7);
-  animation: cardapio-foto 0.5s ease both;
-}
-
-.cardapio-circulo-foto.photo-empty,
-.cardapio-item-foto.photo-empty {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 0.15rem;
-  padding: 0.5rem;
-  background: linear-gradient(135deg, var(--mint), color-mix(in srgb, var(--green) 35%, var(--white)));
-  color: var(--ink-soft);
-  font-size: 0.65rem;
-  font-weight: 800;
-  line-height: 1.15;
-  text-align: center;
-  overflow: hidden;
-}
-
-.cardapio-circulo-foto.photo-empty small,
-.cardapio-item-foto.photo-empty span,
-.cardapio-item-foto.photo-empty small {
-  display: none;
-}
-
-.cardapio-titulo {
-  position: relative;
-  z-index: 2;
-  margin: 0;
-  font-family: var(--display);
-  font-size: clamp(2.2rem, 5.2vw, 4.4rem);
-  font-weight: 600;
-  line-height: 0.88;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-
-.cardapio-titulo span,
-.cardapio-titulo strong {
-  display: block;
-}
-
-.cardapio-titulo span {
-  color: var(--paper);
-  -webkit-text-stroke: 0.035em var(--ink);
-  text-shadow: 0 0.04em 0 color-mix(in srgb, var(--ink) 30%, transparent);
-}
-
-.cardapio-titulo strong {
-  font-weight: 700;
-  text-shadow:
-    0 0 2px var(--paper),
-    0 0 10px var(--paper),
-    0 0 20px var(--paper),
-    0 3px 0 var(--paper);
-}
-
-.cardapio-lead {
-  margin-top: 1.1rem;
-  max-width: 46ch;
+.cardapio-topo .section-head {
+  margin-bottom: 0;
+  max-width: 34rem;
 }
 
 .cardapio-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem;
-  margin-top: 1.1rem;
+  gap: 0.75rem;
 }
 
-.cardapio-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding-bottom: 0.15rem;
-  border-bottom: 2px solid transparent;
-  color: var(--ink);
-  font-size: 0.83rem;
-  font-weight: 800;
-  text-decoration: none;
-  transition:
-    color 180ms ease,
-    border-color 180ms ease;
-}
-
-.cardapio-link:hover {
-  color: var(--green-dark);
-  border-color: var(--green);
-}
-
-.cardapio-link svg {
+.cardapio-links svg {
   width: 1.05rem;
   height: 1.05rem;
   fill: none;
@@ -1563,43 +1633,198 @@ svg {
   stroke-linejoin: round;
 }
 
-.cardapio-link svg[fill="currentColor"] {
+.cardapio-links svg[fill="currentColor"] {
   fill: currentColor;
   stroke: none;
 }
 
-/* --- Carrossel circular de itens --- */
+/* --- Carrossel: um card por item, no estilo do print --- */
 .cardapio-carrossel {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-top: clamp(1.5rem, 3.5vw, 2.25rem);
+  position: relative;
+  z-index: 1;
+  min-width: 0;
 }
 
-.cardapio-seta {
+/* Desktop: grade com todos os cards à vista (sem carrossel) */
+.cardapio-trilho {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0.5rem 0.25rem 1rem;
+}
+
+.cardapio-card {
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  padding: 0.7rem 0.7rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 1.85rem;
+  background: var(--white);
+  box-shadow: 0 28px 48px -36px color-mix(in srgb, var(--ink) 65%, transparent);
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.cardapio-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 38px 56px -36px color-mix(in srgb, var(--ink) 70%, transparent);
+}
+
+.cardapio-card-foto {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--accent, var(--green)) 24%, var(--white));
+}
+
+.cardapio-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 420ms ease;
+}
+
+.cardapio-card:hover .cardapio-card-img {
+  transform: scale(1.05);
+}
+
+.cardapio-card-img.photo-empty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  padding: 0.5rem;
+  background: linear-gradient(135deg, var(--mint), color-mix(in srgb, var(--green) 35%, var(--white)));
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.cardapio-card-img.photo-empty small {
+  display: none;
+}
+
+.cardapio-card-selo {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  max-width: calc(100% - 1.3rem);
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--white) 92%, transparent);
+  color: var(--ink);
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.2;
+  box-shadow: 0 8px 14px -10px color-mix(in srgb, var(--ink) 60%, transparent);
+}
+
+.cardapio-card-corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.95rem 0.4rem 0;
+  text-align: center;
+}
+
+.cardapio-card-nome {
+  font-size: 1.05rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.cardapio-card-sub {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  min-height: 2.6em;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.cardapio-card-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.9rem;
+  text-align: left;
+}
+
+.cardapio-card-nota {
+  color: color-mix(in srgb, var(--accent, var(--green)) 55%, var(--ink));
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.cardapio-card-mais {
   flex: none;
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 0;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 2px solid color-mix(in srgb, var(--ink) 14%, transparent);
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--white);
-  box-shadow: 0 12px 22px -14px rgba(11, 46, 51, 0.7);
+  background: var(--white);
+  color: var(--ink);
   transition:
     background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
     transform 180ms ease;
 }
 
-.cardapio-seta:hover {
-  background: var(--green-dark);
-  transform: scale(1.08);
+.cardapio-card-mais:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+  transform: scale(1.06);
+}
+
+.cardapio-card-mais svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: currentColor;
+}
+
+/* Setas circulares sobre as bordas do carrossel (só no mobile, mesmo
+   vocabulário de vídeos/planos) */
+.cardapio-seta {
+  position: absolute;
+  top: calc(50% - 0.5rem);
+  z-index: 2;
+  display: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 14px 26px -16px rgba(11, 46, 51, 0.55);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease,
+    opacity 180ms ease;
 }
 
 .cardapio-seta svg {
-  width: 1.2rem;
-  height: 1.2rem;
+  width: 1.15rem;
+  height: 1.15rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 2.4;
@@ -1607,502 +1832,108 @@ svg {
   stroke-linejoin: round;
 }
 
-@media (max-width: 420px) {
-  .cardapio-seta {
-    width: 2.4rem;
-    height: 2.4rem;
-  }
+.cardapio-seta--prev {
+  left: -0.6rem;
 }
 
-.cardapio-trilho {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  gap: 0.3rem;
-  overflow-x: auto;
-  padding: 0.5rem 0.25rem;
-  justify-content: safe center;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  overscroll-behavior-inline: contain;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+.cardapio-seta--next {
+  right: -0.6rem;
 }
 
-.cardapio-trilho::-webkit-scrollbar {
-  display: none;
-}
-
-.cardapio-item {
-  flex: 0 0 auto;
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 0.45rem;
-  width: clamp(4.8rem, 10.5vw, 6.5rem);
-  padding: 0.55rem 0.35rem 0.6rem;
-  border: 0;
-  border-radius: 1.15rem;
-  background: transparent;
-  color: var(--ink);
-  scroll-snap-align: center;
-  transition:
-    background-color 220ms ease,
-    box-shadow 220ms ease,
-    transform 220ms ease;
-}
-
-.cardapio-item:hover {
-  background: color-mix(in srgb, var(--white) 60%, transparent);
-}
-
-.cardapio-item[aria-current="true"] {
-  background: var(--white);
-  box-shadow: 0 16px 30px -22px rgba(11, 46, 51, 0.55);
-  transform: translateY(-3px);
-}
-
-.cardapio-item-foto {
-  width: clamp(3.5rem, 7.5vw, 4.4rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--ink) 12%, transparent);
-  object-fit: cover;
-  background: var(--mint);
-  transition:
-    border-color 220ms ease,
-    box-shadow 220ms ease,
-    transform 220ms ease;
-}
-
-.cardapio-item[aria-current="true"] .cardapio-item-foto {
-  border-color: var(--accent, var(--green));
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, var(--green)) 26%, transparent);
-  transform: scale(1.04);
-}
-
-.cardapio-item-label {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  min-height: 2.3em;
-  color: var(--ink-soft);
-  font-size: 0.71rem;
-  font-weight: 800;
-  line-height: 1.15;
-  text-align: center;
-}
-
-.cardapio-item[aria-current="true"] .cardapio-item-label {
-  color: var(--ink);
-}
-
-/* --- Atalhos por categoria --- */
-.cardapio-categorias {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.45rem;
-  margin-top: 0.9rem;
-  padding-top: 1.05rem;
-  border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
-}
-
-.cardapio-categoria {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 2.75rem;
-  padding: 0.45rem 0.8rem;
-  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-  border-radius: 999px;
-  background: var(--white);
-  color: var(--ink-soft);
-  font-size: 0.74rem;
-  font-weight: 800;
-  white-space: nowrap;
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease,
-    transform 180ms ease;
-}
-
-.cardapio-categoria:hover {
-  color: var(--ink);
-  border-color: color-mix(in srgb, var(--accent, var(--green)) 55%, transparent);
-  transform: translateY(-2px);
-}
-
-.cardapio-categoria[aria-current="true"] {
-  background: var(--accent, var(--green));
-  border-color: var(--accent, var(--green));
-  color: var(--ink);
-  box-shadow: 0 10px 20px -14px color-mix(in srgb, var(--accent, var(--green)) 85%, transparent);
-}
-
-.cardapio-categoria svg {
-  flex: none;
-  width: 1.05rem;
-  height: 1.05rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* --- Painel de detalhes --- */
-.cardapio-painel {
-  display: grid;
-  align-content: start;
-  gap: 0.85rem;
-  padding: clamp(1.1rem, 2.5vw, 1.55rem);
-  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
-  border-radius: 1.6rem;
-  background: var(--white);
-  box-shadow: 0 32px 64px -48px rgba(11, 46, 51, 0.6);
-}
-
-.cardapio-abas {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.2rem;
-  padding: 0.25rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--paper) 60%, var(--white));
-}
-
-.cardapio-aba {
-  border: 0;
-  border-radius: 999px;
-  padding: 0.5rem 0.6rem;
-  background: transparent;
-  color: var(--ink-soft);
-  font-size: 0.78rem;
-  font-weight: 800;
-  transition:
-    background-color 180ms ease,
-    color 180ms ease,
-    box-shadow 180ms ease;
-}
-
-.cardapio-aba[aria-selected="true"] {
-  background: var(--white);
-  color: var(--ink);
-  box-shadow: 0 6px 14px -10px rgba(11, 46, 51, 0.45);
-}
-
-.cardapio-nota {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin-top: 0.15rem;
-}
-
-.cardapio-nota-badge {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 0.05rem;
-  width: 3.3rem;
-  height: 3.3rem;
-  border-radius: 1rem;
-  background: var(--orange);
-  color: var(--ink);
-  line-height: 1;
-  box-shadow: 0 12px 22px -14px color-mix(in srgb, var(--orange) 85%, transparent);
-}
-
-.cardapio-nota-badge b {
-  font-family: var(--display);
-  font-size: 1.4rem;
-  font-weight: 700;
-}
-
-.cardapio-nota-badge span {
-  font-size: 0.7rem;
-}
-
-.cardapio-nota small {
-  color: var(--ink-soft);
-  font-size: 0.78rem;
-  font-weight: 800;
-}
-
-.cardapio-painel-corpo {
-  animation: cardapio-entra 0.4s ease both;
-}
-
-.cardapio-item-nome {
-  font-size: 1.5rem;
-  line-height: 1.05;
-}
-
-.cardapio-item-cat {
-  margin-top: 0.3rem;
-  color: var(--ink-soft);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.cardapio-item-desc {
-  margin-top: 0.8rem;
-  color: var(--ink-soft);
-  font-size: 0.92rem;
-  line-height: 1.55;
-}
-
-.cardapio-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.9rem;
-  list-style: none;
-}
-
-.cardapio-tag {
-  padding: 0.3rem 0.55rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--green) 16%, var(--white));
-  color: var(--ink-soft);
-  font-size: 0.68rem;
-  font-weight: 800;
-}
-
-.cardapio-pacote-lista {
-  display: grid;
-  gap: 0.45rem;
-  margin-top: 0.8rem;
-  list-style: none;
-}
-
-.cardapio-pacote-lista li {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: var(--ink);
-  font-size: 0.88rem;
-  font-weight: 700;
-}
-
-.cardapio-check {
-  display: inline-grid;
-  place-items: center;
-  width: 1.35rem;
-  height: 1.35rem;
-  border-radius: 50%;
-  background: var(--green);
-  color: var(--ink);
-  font-size: 0.75rem;
-  font-weight: 900;
-}
-
-.cardapio-pacote-nota {
-  margin-top: 0.8rem;
-  color: var(--ink-soft);
-  font-size: 0.78rem;
-}
-
-.cardapio-acoes {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 0.15rem;
-}
-
-.cardapio-acao {
-  display: grid;
-  place-items: center;
-  width: 2.65rem;
-  height: 2.65rem;
-  border: 2px solid color-mix(in srgb, var(--ink) 12%, transparent);
-  border-radius: 50%;
-  background: var(--white);
-  color: var(--ink);
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease,
-    transform 180ms ease;
-}
-
-.cardapio-acao:hover {
+.cardapio-seta:hover:not(:disabled) {
   background: var(--ink);
-  border-color: var(--ink);
   color: var(--white);
-  transform: translateY(-2px);
+  transform: scale(1.08);
 }
 
-.cardapio-acao svg {
-  width: 1.15rem;
-  height: 1.15rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.cardapio-seta:disabled {
+  opacity: 0;
+  pointer-events: none;
 }
 
-.cardapio-acao svg[fill="currentColor"] {
-  fill: currentColor;
-  stroke: none;
+/* Contador de páginas: só aparece no carrossel mobile */
+.cardapio-paginacao {
+  display: none;
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--ink-soft);
 }
 
-.cardapio-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-@keyframes cardapio-aro {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes cardapio-foto {
-  from {
-    opacity: 0.35;
-    transform: scale(0.92) rotate(-2deg);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes cardapio-entra {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (min-width: 720px) {
-  .cardapio-palco {
-    display: block;
-    min-height: clamp(10rem, 20vw, 15rem);
-  }
-
-  .cardapio-circulo {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: clamp(10rem, 20vw, 15rem);
-    transition: transform 280ms ease;
-  }
-
-  .cardapio-titulo {
-    padding-left: calc(clamp(10rem, 20vw, 15rem) + clamp(1rem, 2vw, 2rem));
-    font-size: clamp(1.9rem, 3.6vw, 3.6rem);
-  }
-}
-
-/* Mobile: detalhes logo após o carrossel; sem duplicar navegação (T108) */
+/* Mobile: carrossel full-bleed, cards mais estreitos */
 @media (max-width: 719px) {
-  .cardapio-grid {
-    display: flex;
-    flex-direction: column;
+  .cardapio-topo {
+    align-items: flex-start;
   }
 
-  .cardapio-principal {
-    display: contents;
-  }
-
-  .cardapio-principal > .eyebrow { order: 1; }
-  .cardapio-palco { order: 2; }
-  .cardapio-lead { order: 3; }
-  .cardapio-carrossel { order: 4; }
-  .cardapio-painel { order: 5; }
   .cardapio-links {
-    order: 6;
-    justify-content: center;
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr;
   }
 
-  .cardapio-categorias,
-  .cardapio-seta {
+  .cardapio-links .btn {
+    width: 100%;
+  }
+
+  /* Mobile: vira carrossel horizontal com scroll-snap */
+  .cardapio-trilho {
+    display: flex;
+    gap: 0.85rem;
+    width: calc(100% + 2.5rem);
+    margin-inline: -1.25rem;
+    padding: 0.5rem 1.25rem 1.4rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cardapio-trilho::-webkit-scrollbar {
     display: none;
   }
 
-  .cardapio-circulo {
-    width: clamp(7.5rem, 40vw, 9.5rem);
+  /* 1 card por página: ocupa toda a largura útil do container */
+  .cardapio-card {
+    flex: 0 0 100%;
+    min-width: 0;
   }
 
-  .cardapio-titulo {
-    font-size: clamp(1.85rem, 8.5vw, 2.6rem);
+  .cardapio-paginacao {
+    display: block;
   }
 
-  .cardapio-trilho {
-    justify-content: flex-start;
-    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
-    mask-image: linear-gradient(90deg, #000 88%, transparent);
-  }
-
-  .cardapio-acoes {
+  .cardapio-seta {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
+    width: 2.4rem;
+    height: 2.4rem;
+    top: calc(50% - 1.1rem);
   }
 
-  .cardapio-acao {
-    width: auto;
-    height: 3rem;
-    border-radius: 999px;
-    display: inline-flex;
-    gap: 0.5rem;
-    padding-inline: 1rem;
-    font-size: 0.82rem;
-    font-weight: 800;
+  .cardapio-seta--prev {
+    left: 0.4rem;
   }
 
-  .cardapio-acao:first-child::after {
-    content: "WhatsApp";
-  }
-
-  .cardapio-acao:last-child::after {
-    content: "Ver pacotes";
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .cardapio-circulo:hover {
-    transform: scale(1.05);
+  .cardapio-seta--next {
+    right: 0.4rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cardapio-circulo {
+  .cardapio-card,
+  .cardapio-card-img,
+  .cardapio-card-mais,
+  .cardapio-seta {
     transition: none;
   }
 
-  .cardapio-circulo::before,
-  .cardapio-circulo-foto,
-  .cardapio-painel-corpo {
-    animation: none;
-  }
-
-  .cardapio-trilho {
-    scroll-behavior: auto;
-  }
-
-  .cardapio-item,
-  .cardapio-seta,
-  .cardapio-categoria,
-  .cardapio-acao {
-    transition: none;
+  .cardapio-card:hover,
+  .cardapio-card:hover .cardapio-card-img {
+    transform: none;
   }
 }
 
@@ -2458,12 +2289,13 @@ svg {
     scroll-snap-align: start;
   }
 
+  /* 2 fotos por página (uma sozinha no último slide não estica) */
   .lembranca {
     position: static;
     left: auto;
     top: auto;
     width: auto;
-    flex: 1 1 0;
+    flex: 0 0 calc((100% - 1.5rem) / 2);
     transform: none;
     translate: none;
   }
@@ -3742,6 +3574,35 @@ svg {
   }
 }
 
+/* Mobile: 1 vídeo por página e carrossel full-bleed (mesmo padrão do
+   cardápio) — o card ocupa toda a largura útil e as setas ficam
+   simétricas, com a mesma margem em relação às duas bordas do card. */
+@media (max-width: 719px) {
+  .videos-grid--carousel {
+    width: calc(100% + 2.5rem);
+    margin-inline: -1.25rem;
+    gap: 0.85rem;
+    padding: 0.5rem 1.25rem 0.9rem;
+    scroll-padding-inline: 1.25rem;
+  }
+
+  .videos-grid--carousel .video-card {
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* As duas setas cruzam a borda do card na mesma medida (mesma sobra
+     para fora em cada lado), como a seta direita já fazia antes. */
+  .videos-seta--prev {
+    left: -0.4rem;
+  }
+
+  .videos-seta--next {
+    right: -0.4rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .videos-seta {
     transition: none;
@@ -4077,95 +3938,6 @@ svg {
   width: 120px;
 }
 
-/* Cardapio skeleton */
-.cardaio-grid.skeleton .cardapio-principal {
-  background: var(--white);
-  border-radius: var(--radius);
-  padding: 1.5rem;
-}
-
-.cardaio-grid.skeleton .cardapio-palco .cardapio-circulo {
-  width: 200px;
-  height: 200px;
-  border-radius: 50%;
-  background: linear-gradient(90deg, var(--line) 25%, var(--mint) 50%, var(--line) 75%);
-  background-size: 200% 100%;
-  animation: skeleton-loading 1.5s infinite;
-  margin: 0 auto 1rem;
-}
-
-.cardaio-grid.skeleton .cardapio-carrossel .cardapio-trilho {
-  display: flex;
-  gap: 1rem;
-}
-
-.cardaio-grid.skeleton .cardapio-item {
-  width: 100px;
-  flex-shrink: 0;
-}
-
-.cardaio-grid.skeleton .cardapio-item-foto {
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: linear-gradient(90deg, var(--line) 25%, var(--mint) 50%, var(--line) 75%);
-  background-size: 200% 100%;
-  animation: skeleton-loading 1.5s infinite;
-}
-
-.cardaio-grid.skeleton .cardapio-categorias {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.cardaio-grid.skeleton .cardapio-categoria {
-  padding: 0.5rem 1rem;
-}
-
-.cardaio-grid.skeleton .cardapio-painel {
-  background: var(--white);
-  border-radius: var(--radius);
-  padding: 1.5rem;
-}
-
-.cardaio-grid.skeleton .cardapio-abas {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.cardaio-grid.skeleton .cardapio-aba {
-  padding: 0.5rem 1rem;
-}
-
-.cardaio-grid.skeleton .cardapio-nota .skeleton-text.short {
-  width: 100px;
-}
-
-.cardaio-grid.skeleton .cardapio-painel-corpo .skeleton-text {
-  width: 100%;
-}
-
-.cardaio-grid.skeleton .cardapio-painel-corpo .skeleton-text.short {
-  width: 60%;
-}
-
-.cardaio-grid.skeleton .cardapio-tags {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.cardaio-grid.skeleton .cardapio-tag {
-  padding: 0.25rem 0.75rem;
-}
-
-.cardaio-grid.skeleton .cardapio-acoes {
-  display: flex;
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
 /* Momentos skeleton */
 .mural.skeleton .mural-palco {
   background: var(--white);
@@ -4313,8 +4085,6 @@ svg {
   .video-card.skeleton .video-placeholder,
   .palco-slider.skeleton .palco-foto,
   .palco-slider.skeleton .palco-ponto.skeleton,
-  .cardapio-grid.skeleton .cardapio-circulo,
-  .cardapio-grid.skeleton .cardapio-item-foto,
   .mural.skeleton .lembranca-balanco .quadro,
   .plans-grid.skeleton .plan-card,
   .roda.skeleton .depoimento,

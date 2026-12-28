@@ -16,8 +16,8 @@ function MomentosSkeleton() {
           <div className="mural-cena skeleton">
             {[...Array(2)].map((_, slideIndex) => (
               <div key={slideIndex} className="mural-slide">
-                {[...Array(3)].map((_, i) => (
-                  <div key={i} className="lembranca skeleton" style={{ "--i": slideIndex * 3 + i }} aria-hidden="true">
+                {[...Array(2)].map((_, i) => (
+                  <div key={i} className="lembranca skeleton" style={{ "--i": slideIndex * 2 + i }} aria-hidden="true">
                     <div className="lembranca-balanco skeleton">
                       <span className="balao skeleton" aria-hidden="true" />
                       <div className="quadro skeleton">
@@ -41,9 +41,11 @@ export default function Momentos() {
   const palcoRef = useRef(null);
 
   const TOTAL = MOMENTOS_PHOTOS.length;
+  // 2 fotos por página no carrossel mobile/tablet (no desktop os slides
+  // usam display: contents e o mural 3D mostra todas as fotos).
   const SLIDES = [];
-  for (let i = 0; i < TOTAL; i += 3) {
-    SLIDES.push(MOMENTOS_PHOTOS.slice(i, i + 3));
+  for (let i = 0; i < TOTAL; i += 2) {
+    SLIDES.push(MOMENTOS_PHOTOS.slice(i, i + 2));
   }
 
   if (status === "loading") {
