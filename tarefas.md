@@ -126,6 +126,7 @@
 112. ✅ Carrossel de 1 slide por página na seção Planos no mobile (grade de 3 colunas mantida no desktop) — Tarefa 162
 113. ✅ Corrigir preço "R$ 0,00" no Básico no site (cache `api.site` com JSON duplo-encoded) e normalização de `prices` no admin — Tarefa 163
 114. ✅ Gastronomia mobile e desktop no layout do print `buffet_mobile.png` (hero com foto de fundo + barra de categorias), mantendo as cores e os textos do site — Tarefa 164
+115. ✅ Corrigir sombra do card do plano anterior vazando no carrossel de Planos no mobile (print `plan1.png`) — Tarefa 165
 - **Resultado:** ZIP reconstruído do zero a partir do site-admin-raiz.zip existente + TODO o conteúdo do admin/ local (exceto vendor/, node_modules/, storage/, .env, .env.*, database-export.sql, criar-usuario-admin.sql, testes/debug, configs locais). Inclui: front React (index.html, assets/, images/, videos/, favicons, sitemap.xml, robots.txt) + núcleo Laravel completo (app/, config/, database/, resources/, routes/, lang/, public/, artisan, composer.json, etc.) + entrypoints da raiz (index.php, .htaccess). Customizações de login incluídas: resources/views/vendor/tyro-login/login.blade.php (PT-BR, logo Espaço Vila Renata, toggle mostrar senha), layouts/auth.blade.php, config/tyro-login.php (cores da marca, redirect /dashboard), lang/pt_BR/{auth,passwords,validation}.php. `npm run build` passou (49 módulos · CSS 66,80 kB · JS 270,67 kB). ZIP ~22,8 MB. Não contém .env nem database-export.sql (conforme README). Pronto para extrair direto na raiz do htdocs (site em /, painel em /dashboard, API em /api/v1 relativo — mesmos domínio, sem CORS).
 
 ## Histórico de Tarefas
@@ -1122,6 +1123,13 @@
   - Desktop (≥720px): hero como card arredondado (2rem no topo / 2rem na base da barra) dentro do `.container`; mobile (<720px): hero e barra full-bleed (largura total da viewport) com `min-height`, paddings próprios e `env(safe-area-inset-bottom)`.
   - Acessibilidade mantida: `aria-label`/`aria-current` nas categorias, região `aria-live` do item selecionado, `:focus-visible` global, `prefers-reduced-motion` desligando animação/transições.
 - **Validação:** `npm run build` ✅ (49 módulos · CSS 62,72 kB · JS 266,46 kB). Conferência visual (1440px e 390px) pendente de abrir no navegador com Ctrl+F5.
+
+### Tarefa 165 — Sombra do card anterior vazando no carrossel de Planos no mobile
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "veja o print plan1.png que em mobile está aparecendo uma parte do plano anterior" — no slide 2 de 3 (Intermediário) aparecia uma faixa escura à esquerda, embaixo do card.
+- **Diagnóstico:** a faixa é a `box-shadow: 10px 12px 0` do card do slide anterior (Básico, que tem 7 itens e é ~90px mais alto que o Intermediário, com 3). Os slides são flex items sem clip horizontal; a sombra do slide 1 entrava ~10px no slide 2 e ficava visível na área transparente abaixo do card mais curto.
+- **Correção:** `.plans-carousel .plans-slide` ganhou `overflow-x: clip; overflow-y: visible` — cada slide recorta o conteúdo/sombra na horizontal (a sombra do slide vizinho não entra), mantendo a sombra vertical do próprio card visível.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 62,75 kB · JS 266,46 kB). Conferência visual no mobile (390px) pendente com Ctrl+F5.
 
 ---
 
