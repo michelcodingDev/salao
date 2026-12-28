@@ -1481,25 +1481,16 @@ svg {
   z-index: 1;
 }
 
+/* Desktop: grade com todos os cards à vista (sem carrossel) */
 .cardapio-trilho {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
   gap: 1rem;
   margin: 0;
-  padding: 0.5rem 0.25rem 1.4rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 0.25rem;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.cardapio-trilho::-webkit-scrollbar {
-  display: none;
+  padding: 0.5rem 0.25rem 1rem;
 }
 
 .cardapio-card {
-  flex: 0 0 clamp(14.5rem, 24vw, 16.5rem);
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
@@ -1643,12 +1634,13 @@ svg {
   fill: currentColor;
 }
 
-/* Setas circulares sobre as bordas do carrossel (mesmo vocabulário de vídeos/planos) */
+/* Setas circulares sobre as bordas do carrossel (só no mobile, mesmo
+   vocabulário de vídeos/planos) */
 .cardapio-seta {
   position: absolute;
   top: calc(50% - 0.5rem);
   z-index: 2;
-  display: grid;
+  display: none;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
@@ -1711,19 +1703,31 @@ svg {
     width: 100%;
   }
 
+  /* Mobile: vira carrossel horizontal com scroll-snap */
   .cardapio-trilho {
+    display: flex;
     gap: 0.85rem;
     width: calc(100% + 2.5rem);
     margin-inline: -1.25rem;
     padding: 0.5rem 1.25rem 1.4rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
     scroll-padding-inline: 1.25rem;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cardapio-trilho::-webkit-scrollbar {
+    display: none;
   }
 
   .cardapio-card {
-    flex-basis: min(72vw, 16.5rem);
+    flex: 0 0 min(74vw, 17rem);
   }
 
   .cardapio-seta {
+    display: grid;
     width: 2.4rem;
     height: 2.4rem;
   }
