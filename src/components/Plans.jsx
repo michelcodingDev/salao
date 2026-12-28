@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { formatPrice } from "../data/packages";
 import { useSite } from "../lib/SiteContext";
 import GuestsPicker from "./GuestsPicker";
@@ -48,6 +48,7 @@ function PlansSkeleton() {
 export default function Plans({ guests, onGuestsChange }) {
   const { packages: PACKAGES, contact, status } = useSite();
   const [carouselIndex, setCarouselIndex] = useState(0);
+  const dragRef = useRef(null);
 
   if (status === "loading") {
     return <PlansSkeleton />;
@@ -60,6 +61,25 @@ export default function Plans({ guests, onGuestsChange }) {
 
   const prev = () => setCarouselIndex((i) => (i > 0 ? i - 1 : i));
   const next = () => setCarouselIndex((i) => (i < PACKAGES.length - 1 ? i + 1 : i));
+
+  const handlePointerDown = (e) => {
+    dragRef.current = { startX: e.clientX, index: carouselIndex };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+
+  const handlePointerMove = (e) => {
+    if (!dragRef.current) return;
+    const dx = e.clientX - dragRef.current.startX;
+    if (!dragRef.current.locked && Math.abs(dx) > 50) {
+      dragRef.current.locked = true;
+      const dir = dx > 0 ? -1 : 1;
+      setCarouselIndex((i) => Math.min(Math.max(i + dir, 0), PACKAGES.length - 1));
+    }
+  };
+
+  const handlePointerUp = () => {
+    dragRef.current = null;
+  };
 
   const planCard = (pkg) => (
     <article
@@ -104,7 +124,12 @@ export default function Plans({ guests, onGuestsChange }) {
 
         {/* Mobile: carrossel com 1 card por slide (tela cheia) */}
         <div className="plans-carousel" aria-label="Pacotes em carrossel">
-          <div className="plans-viewport">
+          <div
+            className="plans-viewport"
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+          >
             <div
               className="plans-track"
               style={{ transform: `translateX(${-carouselIndex * 100}%)` }}

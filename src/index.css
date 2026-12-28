@@ -1211,6 +1211,7 @@ svg {
 .plans-carousel .plans-viewport {
   position: relative;
   overflow: hidden;
+  touch-action: none;
 }
 
 .plans-carousel .plans-slide {
