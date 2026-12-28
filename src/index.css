@@ -1180,7 +1180,6 @@ svg {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  left: 0.75rem;
   width: 46px;
   height: 46px;
   display: grid;
@@ -1193,6 +1192,10 @@ svg {
   line-height: 1;
   cursor: pointer;
   z-index: 2;
+}
+
+.plans-carousel .carousel-btn.carousel-prev {
+  left: 0.75rem;
 }
 
 .plans-carousel .carousel-btn.carousel-next {
