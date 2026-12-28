@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSite } from "../lib/SiteContext";
 import SmartImage from "./SmartImage";
 
@@ -49,8 +49,25 @@ export default function Espaco() {
   const { attractions: ESPACO_ATRACOES, status } = useSite();
   const [ativo, setAtivo] = useState(0);
   const toqueX = useRef(null);
+  const abasRef = useRef([]);
   const TOTAL = ESPACO_ATRACOES.length;
   const item = ESPACO_ATRACOES[ativo];
+
+  // Mobile (T173): mantém a aba ativa visível na faixa (rola horizontal só
+  // dentro do carrossel de abas, sem mexer no scroll vertical da página).
+  useEffect(() => {
+    const aba = abasRef.current[ativo];
+    const faixa = aba?.parentElement;
+    if (!aba || !faixa) return;
+    const faixaRect = faixa.getBoundingClientRect();
+    const abaRect = aba.getBoundingClientRect();
+    const destino =
+      faixa.scrollLeft +
+      (abaRect.left - faixaRect.left) -
+      (faixa.clientWidth - abaRect.width) / 2;
+    const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    faixa.scrollTo({ left: Math.max(0, destino), behavior: reduzir ? "auto" : "smooth" });
+  }, [ativo]);
 
   if (status === "loading") {
     return <EspacoSkeleton />;
@@ -194,6 +211,31 @@ export default function Espaco() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Mobile (T173): abas com miniatura para escolher a atração, como
+            a barra de categorias do layout de referência. No desktop fica
+            oculta — lá quem navega são os pontos e as setas. */}
+        <div className="palco-abas" role="group" aria-label="Atrações do espaço">
+          {ESPACO_ATRACOES.map((atracao, indice) => (
+            <button
+              key={atracao.id}
+              ref={(el) => {
+                abasRef.current[indice] = el;
+              }}
+              type="button"
+              className={`palco-aba${indice === ativo ? " is-ativa" : ""}`}
+              style={{ "--ponto": atracao.accent }}
+              onClick={() => irPara(indice)}
+              aria-label={`Ver ${atracao.title}`}
+              aria-current={indice === ativo ? "true" : undefined}
+            >
+              <span className="palco-aba-thumb" aria-hidden="true">
+                <SmartImage src={atracao.src} alt="" label={atracao.title} className="palco-aba-img" />
+              </span>
+              <span className="palco-aba-nome">{atracao.title}</span>
+            </button>
+          ))}
         </div>
       </div>
     </section>
