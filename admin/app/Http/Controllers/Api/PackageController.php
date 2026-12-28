@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PackageFeatureResource;
-use App\Http\Resources\PackageResource;
 use App\Models\Package;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -34,6 +33,8 @@ class PackageController extends Controller
      */
     private function format(Package $package, int $guests): array
     {
+        $prices = $package->pricesArray();
+
         return [
             'id' => $package->id,
             'name' => $package->name,
@@ -42,8 +43,8 @@ class PackageController extends Controller
             'accent' => $package->accent,
             'bg' => $package->bg,
             'featured' => $package->featured,
-            'prices' => $package->prices,
-            'price' => $package->prices[$guests] ?? null,
+            'prices' => $prices,
+            'price' => $prices[$guests] ?? null,
             'sort_order' => $package->sort_order,
             'is_active' => $package->is_active,
             'features' => PackageFeatureResource::collection($package->features)->resolve(),

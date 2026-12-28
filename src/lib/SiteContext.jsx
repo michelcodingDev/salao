@@ -64,9 +64,23 @@ function mapMenuItem(item) {
   };
 }
 
+function parsePrices(value) {
+  let parsed = value;
+
+  for (let depth = 0; depth < 3 && typeof parsed === "string"; depth += 1) {
+    try {
+      parsed = JSON.parse(parsed);
+    } catch {
+      return {};
+    }
+  }
+
+  return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+}
+
 function mapPackage(pkg) {
   if (!pkg) return null;
-  const prices = parseJsonArray(pkg.prices, {});
+  const prices = parsePrices(pkg.prices);
   const features = Array.isArray(pkg.features)
     ? pkg.features.map((f) => (typeof f === "object" ? f.text : f))
     : [];

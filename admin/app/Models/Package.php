@@ -40,15 +40,53 @@ class Package extends Model
     ];
 
     /**
-     * Converter prices (array) para string para exibição na tabela.
+     * Converter prices para string JSON para exibição no admin,
+     * desfazendo eventuais codificações duplas antigas.
      */
     public function getPricesAttribute($value): string
     {
         if (is_array($value)) {
-            return implode(', ', $value);
+            return json_encode($value);
         }
 
-        return (string) $value;
+        $decoded = json_decode((string) $value, true);
+
+        for ($depth = 0; $depth < 3 && is_string($decoded); $depth++) {
+            $decoded = json_decode($decoded, true);
+        }
+
+        return is_array($decoded) ? json_encode($decoded) : (string) $value;
+    }
+
+    /**
+     * Normalizar prices recebido do admin (string JSON ou array) antes de gravar,
+     * evitando JSON duplamente codificado (barras) no banco.
+     */
+    public function setPricesAttribute($value): void
+    {
+        if (is_string($value)) {
+            $decoded = json_decode($value, true);
+
+            for ($depth = 0; $depth < 3 && is_string($decoded); $depth++) {
+                $decoded = json_decode($decoded, true);
+            }
+
+            $value = is_array($decoded) ? $decoded : [];
+        }
+
+        $this->attributes['prices'] = json_encode(is_array($value) ? $value : []);
+    }
+
+    /**
+     * Preços como array associativo (para a API).
+     *
+     * @return array<int|string, int>
+     */
+    public function pricesArray(): array
+    {
+        $decoded = json_decode($this->prices, true);
+
+        return is_array($decoded) ? $decoded : [];
     }
 
     /**

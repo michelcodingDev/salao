@@ -50,20 +50,24 @@ class SiteController extends Controller
                 'packages' => Package::where('is_active', true)
                     ->orderBy('sort_order')
                     ->get()
-                    ->map(fn (Package $package) => [
-                        'id' => $package->id,
-                        'name' => $package->name,
-                        'slug' => $package->slug,
-                        'tagline' => $package->tagline,
-                        'accent' => $package->accent,
-                        'bg' => $package->bg,
-                        'featured' => $package->featured,
-                        'prices' => $package->prices,
-                        'price' => $package->prices[30] ?? null,
-                        'sort_order' => $package->sort_order,
-                        'is_active' => $package->is_active,
-                        'features' => PackageFeatureResource::collection($package->features)->resolve(),
-                    ])
+                    ->map(function (Package $package): array {
+                        $prices = $package->pricesArray();
+
+                        return [
+                            'id' => $package->id,
+                            'name' => $package->name,
+                            'slug' => $package->slug,
+                            'tagline' => $package->tagline,
+                            'accent' => $package->accent,
+                            'bg' => $package->bg,
+                            'featured' => $package->featured,
+                            'prices' => $prices,
+                            'price' => $prices[30] ?? null,
+                            'sort_order' => $package->sort_order,
+                            'is_active' => $package->is_active,
+                            'features' => PackageFeatureResource::collection($package->features)->resolve(),
+                        ];
+                    })
                     ->toArray(),
                 'testimonials' => Testimonial::where('is_active', true)
                     ->orderBy('sort_order')
