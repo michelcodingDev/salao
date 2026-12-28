@@ -133,6 +133,7 @@
 119. ✅ Cardápio mobile: 1 card por página, sem overflow horizontal e contador de páginas (print `cardapiobug.png`) — Tarefa 169
 120. ✅ Vídeos mobile: setas simétricas sobre as bordas do card (a da esquerda igual à da direita) e 1 vídeo por página — Tarefa 170
 121. ✅ Planos mobile: setas no meio do card, meio para fora do box (estilo das setas de vídeos), com o contador abaixo — Tarefa 171
+122. ✅ Galeria: 2 fotos por página no carrossel mobile/tablet — Tarefa 172
 - **Resultado:** ZIP reconstruído do zero a partir do site-admin-raiz.zip existente + TODO o conteúdo do admin/ local (exceto vendor/, node_modules/, storage/, .env, .env.*, database-export.sql, criar-usuario-admin.sql, testes/debug, configs locais). Inclui: front React (index.html, assets/, images/, videos/, favicons, sitemap.xml, robots.txt) + núcleo Laravel completo (app/, config/, database/, resources/, routes/, lang/, public/, artisan, composer.json, etc.) + entrypoints da raiz (index.php, .htaccess). Customizações de login incluídas: resources/views/vendor/tyro-login/login.blade.php (PT-BR, logo Espaço Vila Renata, toggle mostrar senha), layouts/auth.blade.php, config/tyro-login.php (cores da marca, redirect /dashboard), lang/pt_BR/{auth,passwords,validation}.php. `npm run build` passou (49 módulos · CSS 66,80 kB · JS 270,67 kB). ZIP ~22,8 MB. Não contém .env nem database-export.sql (conforme README). Pronto para extrair direto na raiz do htdocs (site em /, painel em /dashboard, API em /api/v1 relativo — mesmos domínio, sem CORS).
 
 ## Histórico de Tarefas
@@ -1187,6 +1188,14 @@
   - `src/components/Plans.jsx`: novo wrapper `.plans-palco` em volta de `.plans-viewport` e das setas; as duas (`.plans-seta--prev`/`--next`, mesmos `aria-label` e `disabled`) saíram da linha `.plans-nav`, que agora contém só o contador `.carousel-pagination` ("X de 3").
   - `src/index.css`: `.plans-palco { position: relative }`; `.plans-seta` virou `position: absolute; top: 50%; transform: translateY(-50%); z-index: 2` com 2.4rem; `--prev { left: -1.2rem }` e `--next { right: -1.2rem }` — metade da seta fica para fora de cada borda do card (19px), no meio da altura do conteúdo; hover/active atualizados para manter o `translateY(-50%)`; `:disabled` continua visível e idêntica à outra seta (só sem cursor de clique), como nas setas de vídeos (sem o antigo `opacity: 0.35`).
 - **Validação:** `npm run build` ✅ (49 módulos · CSS 61,29 kB · JS 267,98 kB). CDP em 390×844 (`mobile: true`): `scrollWidth == innerWidth == 390`; card em `x 20–370`, setas em `x 1–39` e `351–389` (19px para fora de cada lado, simétricas), centro vertical no meio do card (card 289–937, setas 594–632); contador "1 de 3" abaixo centralizado. Testes de `Plans.test.jsx` preservados (mesmos labels/disabled/contador).
+
+### Tarefa 172 — Galeria: 2 fotos por página no carrossel mobile/tablet
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "galeria deixe 2 fotos por página".
+- **Implementado:**
+  - `src/components/Momentos.jsx`: `SLIDES` passou a agrupar as fotos de 2 em 2 (`i += 2` → 5 slides para 9 fotos: 2, 2, 2, 2, 1); o skeleton do mural foi ajustado para 2 lembranças por slide (`[...Array(2)]` × `[...Array(2)]`, `--i` = `slideIndex * 2 + i`).
+  - `src/index.css` (bloco `@media (max-width: 1023px)`): `.lembranca` com `flex: 0 0 calc((100% - 1.5rem) / 2)` em vez de `flex: 1 1 0`, então cada foto ocupa metade da página (descontado o gap de 1.5rem) e a última foto sozinha não estica. No desktop (≥1024px) nada mudou: os slides seguem `display: contents` e o mural 3D continua mostrando todas as fotos.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 61,32 kB · JS 267,98 kB). CDP em 390×844 (`mobile: true`): `scrollWidth == innerWidth == 390`, sem overflow; `.mural-cena` com `scrollWidth 1918` (5 páginas de 382px + gaps) e slides com 2, 2, 2, 2, 1 fotos; quadros com ~181–184px (antes 1 foto ocupava a página inteira em 3 por slide).
 
 ---
 
