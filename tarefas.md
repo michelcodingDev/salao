@@ -129,6 +129,7 @@
 115. ✅ Corrigir sombra do card do plano anterior vazando no carrossel de Planos no mobile (print `plan1.png`) — Tarefa 165
 116. ✅ Melhorar as setas do carrossel de Planos no mobile (botões circulares com ícone SVG, mesmo estilo das setas de vídeos) — Tarefa 166
 117. ✅ Seção Cardápio no layout do print `cardapio.png` (carrossel de cards com foto, selo, nome, descrição e ação), mantendo os textos e as cores do site — Tarefa 167
+118. ✅ Cardápio: grade com todos os cards no desktop e carrossel com scroll-snap/setas apenas no mobile — Tarefa 168
 - **Resultado:** ZIP reconstruído do zero a partir do site-admin-raiz.zip existente + TODO o conteúdo do admin/ local (exceto vendor/, node_modules/, storage/, .env, .env.*, database-export.sql, criar-usuario-admin.sql, testes/debug, configs locais). Inclui: front React (index.html, assets/, images/, videos/, favicons, sitemap.xml, robots.txt) + núcleo Laravel completo (app/, config/, database/, resources/, routes/, lang/, public/, artisan, composer.json, etc.) + entrypoints da raiz (index.php, .htaccess). Customizações de login incluídas: resources/views/vendor/tyro-login/login.blade.php (PT-BR, logo Espaço Vila Renata, toggle mostrar senha), layouts/auth.blade.php, config/tyro-login.php (cores da marca, redirect /dashboard), lang/pt_BR/{auth,passwords,validation}.php. `npm run build` passou (49 módulos · CSS 66,80 kB · JS 270,67 kB). ZIP ~22,8 MB. Não contém .env nem database-export.sql (conforme README). Pronto para extrair direto na raiz do htdocs (site em /, painel em /dashboard, API em /api/v1 relativo — mesmos domínio, sem CORS).
 
 ## Histórico de Tarefas
@@ -1148,6 +1149,15 @@
   - `src/components/Cardapio.jsx` reescrito: cabeçalho `.cardapio-topo` com `.section-head` padrão (eyebrow "Gastronomia", h2 "Um buffet que faz a festa", lead original) e CTAs `.btn btn-gold` "Ver pacotes" + `.btn btn-outline` "Chamar no WhatsApp" (ícones SVG mantidos; link de WhatsApp com `contact.whatsappMessage`). Abaixo, `.cardapio-carrossel` com setas circulares (`aria-label` "Item anterior"/"Próximo item") e `.cardapio-trilho` (scroll-snap horizontal, `region`/`aria-roledescription="carrossel"`, `tabIndex=0`). Cada `.cardapio-card` (um por item da API): foto 4:3 em `.cardapio-card-foto` com fundo `color-mix` do `--accent` do item, selo em pílula = `tags[0]` ("Feito na hora", "Servido à vontade"…), nome completo, descrição (line-clamp 2), rodapé com `tags[1]` ("Incluso nos 3 pacotes") e botão circular com ícone WhatsApp (link por item). Estado de setas atualizado no scroll/resize (`useEffect` + listeners) e rolagem por card via `scrollBy` respeitando `prefers-reduced-motion`. Skeleton atualizado à nova estrutura (4 cards).
   - `src/index.css`: bloco do Cardápio substituído — removidos hero, círculo/overlay, título display, barra de categorias, keyframes e regras mortas `.cardaio-grid.skeleton`; novos `.cardapio-topo`, `.cardapio-links`, `.cardapio-carrossel`, `.cardapio-trilho`, `.cardapio-card` (+ `-foto`, `-img`, `-selo`, `-corpo`, `-nome`, `-sub`, `-rodape`, `-nota`, `-mais`), `.cardapio-seta` (branca com borda, hover ink, disabled `opacity: 0`); mobile: carrossel full-bleed (`calc(100% + 2.5rem)`), cards `min(72vw, 16.5rem)`, CTAs em coluna, setas dentro das bordas; `prefers-reduced-motion` desliga transições/hover; só tokens do site.
 - **Validação:** `npm run build` ✅ (49 módulos · CSS 60,54 kB · JS 267,52 kB). Conferência visual (1440px e 390px) pendente com Ctrl+F5.
+
+### Tarefa 168 — Cardápio: grade no desktop, carrossel só no mobile
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "agora ajeite no mobile, transformando em carrossel quando estiver no mobile".
+- **Implementado (só CSS, `src/index.css`):**
+  - Desktop (base): `.cardapio-trilho` vira grade `repeat(auto-fit, minmax(11rem, 1fr))` com todos os cards visíveis na linha (como no print), sem overflow/scroll-snap; `.cardapio-seta { display: none }` (setas saem do layout e da árvore de acessibilidade no desktop).
+  - Mobile (`max-width: 719px`): `.cardapio-trilho` volta a ser carrossel horizontal full-bleed com `overflow-x: auto`, `scroll-snap-type: x mandatory`, `scroll-padding-inline: 1.25rem`, scrollbar oculta; cards `flex: 0 0 min(74vw, 17rem)` (próximo card aparecendo ~25%); `.cardapio-seta { display: grid }` com 2.4rem dentro das bordas.
+  - `prefers-reduced-motion` mantém transições desligadas.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 60,56 kB · JS 267,51 kB). Conferência visual (1440px e 390px) pendente com Ctrl+F5.
 
 ---
 
