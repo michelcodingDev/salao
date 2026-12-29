@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Traits\InvalidatesApiCache;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 
 class GalleryPhoto extends Model
 {
@@ -80,84 +81,151 @@ class GalleryPhoto extends Model
         });
 
         static::saved(function ($photo) {
-            // Se o caminho da imagem não aponta para um arquivo real, tenta
-            // resgatar o upload mais recente em uploads/ e movê-lo para o
-            // caminho esperado em images/momentos/.
-            if (blank($photo->image) || file_exists(public_path($photo->image))) {
-                return;
-            }
-
-            $uploadsDir = public_path('uploads');
-            if (! is_dir($uploadsDir)) {
-                return;
-            }
-
-            $arquivos = array_filter(scandir($uploadsDir), function ($a) {
-                return $a !== '.' && $a !== '..' && is_file($uploadsDir.'/'.$a);
-            });
-
-            if (empty($arquivos)) {
-                return;
-            }
-
-            // Pega o arquivo mais recente (último modificação)
-            usort($arquivos, fn ($a, $b) => filemtime($uploadsDir.'/'.$b) <=> filemtime($uploadsDir.'/'.$a));
-            $maisRecente = $arquivos[0];
-            $origem = $uploadsDir.'/'.$maisRecente;
-            $destinoDir = public_path('images/momentos');
-            $destino = $destinoDir.'/'.$maisRecente;
-
-            if (! is_dir($destinoDir)) {
-                mkdir($destinoDir, 0755, true);
-            }
-
-            if (rename($origem, $destino)) {
-                // Atualiza o banco com o nome do arquivo movido
-                self::where('id', $photo->id)->update(['image' => 'images/momentos/'.$maisRecente]);
-            }
+            $photo->garantirArquivoDaGaleria();
         });
     }
 
     /**
-     * Quando a imagem vem de um upload temporário (caminho em uploads/),
-     * move o arquivo para a pasta definitiva da galeria e armazena o
-     * caminho correto no banco. Assim o site consegue carregar a foto.
+     * Quando a imagem vem de um upload do admin (caminho em uploads/, que o
+     * Tyro grava no disco público em storage/app/public/uploads), move o
+     * arquivo para a pasta definitiva da galeria — em public/images/momentos
+     * do Laravel e na cópia do site (front) — e guarda o caminho final no
+     * banco. Sem isso o site pedia images/momentos/<hash>.jpg e recebia 404.
      */
     public function setImageAttribute($value): void
     {
-        if (blank($value)) {
+        if (blank($value) || ! str_starts_with((string) $value, 'uploads/')) {
             $this->attributes['image'] = $value;
 
             return;
         }
 
-        // Já é um caminho definitivo da galeria: mantém como está
-        if (str_starts_with($value, 'images/momentos/')) {
-            $this->attributes['image'] = $value;
+        $nomeArquivo = basename($value);
 
+        $this->attributes['image'] = $this->moverUploadParaGaleria($nomeArquivo)
+            ? 'images/momentos/'.$nomeArquivo
+            : $value;
+    }
+
+    /**
+     * Recupera registros antigos cujo caminho aponta para images/momentos/...
+     * mas cujo arquivo ficou preso em uploads/ (bug de versões anteriores) e
+     * mantém a cópia do front em dia quando o arquivo já está no lugar.
+     */
+    private function garantirArquivoDaGaleria(): void
+    {
+        $caminho = (string) $this->image;
+
+        if (blank($caminho)) {
             return;
         }
 
-        // Caminho de upload temporário: move para a galeria
-        if (str_starts_with($value, 'uploads/')) {
-            $nomeArquivo = basename($value);
-            $origem = public_path($value);                 // admin/public/uploads/xxx
-            $destinoDir = public_path('images/momentos');  // admin/public/images/momentos
-            $destino = $destinoDir.'/'.$nomeArquivo;
-
-            if (file_exists($origem) && ! file_exists($destino)) {
-                if (! is_dir($destinoDir)) {
-                    mkdir($destinoDir, 0755, true);
-                }
-                rename($origem, $destino);
+        if (file_exists(public_path($caminho))) {
+            if (str_starts_with($caminho, 'images/momentos/')) {
+                $this->espelharNoFront(public_path($caminho));
             }
 
-            $this->attributes['image'] = 'images/momentos/'.$nomeArquivo;
-
             return;
         }
 
-        $this->attributes['image'] = $value;
+        if (! str_starts_with($caminho, 'images/momentos/')) {
+            return;
+        }
+
+        $nomeArquivo = basename($caminho);
+
+        if (! $this->moverUploadParaGaleria($nomeArquivo)) {
+            return;
+        }
+
+        $novoCaminho = 'images/momentos/'.$nomeArquivo;
+
+        if ($this->image !== $novoCaminho) {
+            self::whereKey($this->getKey())->update(['image' => $novoCaminho]);
+            $this->attributes['image'] = $novoCaminho;
+        }
+    }
+
+    /**
+     * Procura o upload pelo nome onde o admin pode tê-lo deixado
+     * (public/uploads ou disco público do Laravel) e coloca o arquivo em
+     * public/images/momentos/ e na cópia do site.
+     */
+    private function moverUploadParaGaleria(string $nomeArquivo): bool
+    {
+        $destinoDir = public_path('images/momentos');
+        $destino = $destinoDir.'/'.$nomeArquivo;
+
+        if (! is_file($destino)) {
+            $origem = $this->localizarUpload($nomeArquivo);
+
+            if ($origem === null) {
+                return false;
+            }
+
+            if (! is_dir($destinoDir) && ! @mkdir($destinoDir, 0755, true) && ! is_dir($destinoDir)) {
+                return false;
+            }
+
+            if (! @rename($origem, $destino) && ! @copy($origem, $destino)) {
+                return false;
+            }
+        }
+
+        $this->espelharNoFront($destino);
+
+        return true;
+    }
+
+    private function localizarUpload(string $nomeArquivo): ?string
+    {
+        $disco = (string) config('tyro-dashboard.uploads.disk', 'public');
+        $diretorio = trim((string) config('tyro-dashboard.uploads.directory', 'uploads'), '/');
+
+        $candidatos = array_filter([
+            public_path($diretorio.'/'.$nomeArquivo),
+            storage_path('app/public/'.$diretorio.'/'.$nomeArquivo),
+            $disco === 'public' ? null : Storage::disk($disco)->path($diretorio.'/'.$nomeArquivo),
+        ]);
+
+        foreach ($candidatos as $caminho) {
+            if (is_file($caminho)) {
+                return $caminho;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Em dev o site (Vite) usa public/ da raiz do monorepo; em produção
+     * (site + admin no mesmo domínio) a pasta images/momentos fica ao lado do
+     * núcleo do Laravel. Copia o arquivo para essas pastas quando existirem.
+     */
+    private function espelharNoFront(string $origem): void
+    {
+        $pastas = [
+            base_path('../public/images/momentos'),
+            base_path('../images/momentos'),
+        ];
+
+        foreach ($pastas as $pasta) {
+            if (! is_dir(dirname($pasta))) {
+                continue;
+            }
+
+            if (! is_dir($pasta) && ! @mkdir($pasta, 0755, true) && ! is_dir($pasta)) {
+                continue;
+            }
+
+            $destino = $pasta.'/'.basename($origem);
+
+            if (is_file($destino) && filesize($destino) === filesize($origem)) {
+                continue;
+            }
+
+            @copy($origem, $destino);
+        }
     }
 
     protected function invalidateCache(): void

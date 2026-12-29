@@ -6,7 +6,13 @@ use Illuminate\Support\Facades\Cache;
 
 trait InvalidatesApiCache
 {
-    protected static function booted(): void
+    /**
+     * Convenção do Eloquent para traits: é chamado em bootTraits() junto com
+     * o booted() do próprio model. Antes se chamava booted(), o que fazia o
+     * GalleryPhoto (que define o próprio booted) sobrescrever estes hooks e
+     * deixar o cache da API sem invalidação.
+     */
+    protected static function bootInvalidatesApiCache(): void
     {
         static::saving(function ($model) {
             if (! empty($model->video_file) && empty($model->src)) {
