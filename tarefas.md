@@ -140,6 +140,7 @@
 126. ✅ Espaço: remover a animação/classe `palco-texto-inner` do texto do palco — Tarefa 176
 127. ✅ Espaço mobile: sem `palco-contador` e sem `palco-texto` (título/descrição), `palco-selo` no topo da imagem e botão "Ver pacotes" full width — Tarefa 177
 128. ✅ Espaço mobile: títulos das miniaturas (abas de atração) maiores — Tarefa 178
+129. ✅ Espaço mobile: títulos das miniaturas ainda maiores (pedido repetido) — Tarefa 179
 - **Resultado:** ZIP reconstruído do zero a partir do site-admin-raiz.zip existente + TODO o conteúdo do admin/ local (exceto vendor/, node_modules/, storage/, .env, .env.*, database-export.sql, criar-usuario-admin.sql, testes/debug, configs locais). Inclui: front React (index.html, assets/, images/, videos/, favicons, sitemap.xml, robots.txt) + núcleo Laravel completo (app/, config/, database/, resources/, routes/, lang/, public/, artisan, composer.json, etc.) + entrypoints da raiz (index.php, .htaccess). Customizações de login incluídas: resources/views/vendor/tyro-login/login.blade.php (PT-BR, logo Espaço Vila Renata, toggle mostrar senha), layouts/auth.blade.php, config/tyro-login.php (cores da marca, redirect /dashboard), lang/pt_BR/{auth,passwords,validation}.php. `npm run build` passou (49 módulos · CSS 66,80 kB · JS 270,67 kB). ZIP ~22,8 MB. Não contém .env nem database-export.sql (conforme README). Pronto para extrair direto na raiz do htdocs (site em /, painel em /dashboard, API em /api/v1 relativo — mesmos domínio, sem CORS).
 
 ## Histórico de Tarefas
@@ -1242,6 +1243,12 @@
 - **Descrição:** Cliente: "deixe os titulos na minuatura em espaço maiores".
 - **Implementado:** `src/index.css` (mobile): `.palco-aba` com `width: 5.65rem` (antes 5.1rem) e `font-size: 0.8rem` (antes 0.68rem), `line-height: 1.2`; `.palco-aba-nome` com `-webkit-line-clamp: 3` (antes 2) para os nomes longos ("Salão com jogos de mesas", "Brinquedos infláveis") aparecerem por inteiro em vez de cortados com reticências.
 - **Validação:** `npm run build` ✅ (49 módulos · CSS 63,55 kB · JS 269,14 kB); CDP mobile 390×844: nomes completos em até 3 linhas, abas com ~90px de largura, `overflow 0`.
+
+### Tarefa 179 — Espaço mobile: títulos das miniaturas ainda maiores
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente repetiu o pedido: "deixe os titulos na minuatura em espaço maiores" — a T178 (0.68 → 0.8rem) ficou discreta, então o tamanho subiu de novo.
+- **Implementado:** `src/index.css` (mobile): `.palco-aba` com `width: 6.4rem` (antes 5.65rem) e `font-size: 0.9rem` (antes 0.8rem), mantendo `font-weight: 700`, `line-height: 1.2` e `-webkit-line-clamp: 3` em `.palco-aba-nome`. Miniatura `.palco-aba-thumb` mantida em 3.1rem.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 63,55 kB · JS 269,14 kB); CDP mobile 390×844: "Salão com jogos de mesas" em 3 linhas completas, "Piscina de bolinha" e "Cama elástica" em 2 linhas, abas ~102px de largura, `overflow 0`.
 
 ---
 
