@@ -138,6 +138,8 @@
 124. ✅ Cardápio/Pacotes: seletor de convidados redesenhado (valor atual em destaque + controle segmentado de 4 colunas) — Tarefa 174
 125. ✅ Espaço mobile (revisão da T173): foto limpa, sem texto/botões/overlay por cima; painel com textos e CTA abaixo da foto e abas de miniaturas — Tarefa 175
 126. ✅ Espaço: remover a animação/classe `palco-texto-inner` do texto do palco — Tarefa 176
+127. ✅ Espaço mobile: sem `palco-contador` e sem `palco-texto` (título/descrição), `palco-selo` no topo da imagem e botão "Ver pacotes" full width — Tarefa 177
+128. ✅ Espaço mobile: títulos das miniaturas (abas de atração) maiores — Tarefa 178
 - **Resultado:** ZIP reconstruído do zero a partir do site-admin-raiz.zip existente + TODO o conteúdo do admin/ local (exceto vendor/, node_modules/, storage/, .env, .env.*, database-export.sql, criar-usuario-admin.sql, testes/debug, configs locais). Inclui: front React (index.html, assets/, images/, videos/, favicons, sitemap.xml, robots.txt) + núcleo Laravel completo (app/, config/, database/, resources/, routes/, lang/, public/, artisan, composer.json, etc.) + entrypoints da raiz (index.php, .htaccess). Customizações de login incluídas: resources/views/vendor/tyro-login/login.blade.php (PT-BR, logo Espaço Vila Renata, toggle mostrar senha), layouts/auth.blade.php, config/tyro-login.php (cores da marca, redirect /dashboard), lang/pt_BR/{auth,passwords,validation}.php. `npm run build` passou (49 módulos · CSS 66,80 kB · JS 270,67 kB). ZIP ~22,8 MB. Não contém .env nem database-export.sql (conforme README). Pronto para extrair direto na raiz do htdocs (site em /, painel em /dashboard, API em /api/v1 relativo — mesmos domínio, sem CORS).
 
 ## Histórico de Tarefas
@@ -1228,6 +1230,18 @@
 - **Descrição:** Cliente: "palco-texto-inner remova."
 - **Implementado:** `src/components/Espaco.jsx`: removida a div `.palco-texto-inner` (com `key={item.id}`) — `h3` e `p` agora ficam direto dentro de `.palco-texto`. `src/index.css`: removidos `.palco-texto-inner { animation: palco-texto-in ... }`, o `@keyframes palco-texto-in` e a referência no bloco `prefers-reduced-motion`.
 - **Validação:** `npm run build` ✅ (49 módulos · CSS 63,40 kB · JS 269,14 kB); CDP mobile 390×844: painel com título/descrição intactos e sem animação de entrada; nenhuma ocorrência restante de `palco-texto-inner` no `src/`.
+
+### Tarefa 177 — Espaço mobile: sem contador/texto, selo no topo da imagem e CTA full width
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "alguns ajustes em palco 1: remova palco-contador 2: <div class="palco-texto" ...> 3: coloque 'palco-selo' no topo da imagem" e depois "coloque um botão full width 'ver pacotes'". Confirmado por pergunta ao cliente: o `.palco-texto` (título + descrição) sai inteiro e os ajustes valem **somente no mobile**.
+- **Implementado:** `src/index.css`, bloco `@media (max-width: 900px)` do palco: `.palco-contador` e `.palco-texto` com `display: none`; `.palco-topo` passa a `position: absolute; top: 0.85rem; left: 0.85rem; right: 0.85rem; z-index: 4; justify-content: flex-start; pointer-events: none` — o `.palco-selo` (pílula branca com bolinha accent) fica sobre o topo esquerdo da foto; `.palco-rodape .btn-gold { width: 100% }` para o CTA ocupar toda a largura do painel. Desktop (≥901px) mantém contador, selo no painel, título/descrição e botão como antes.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 63,55 kB · JS 269,14 kB). CDP mobile 390×844: sem contador e sem título/descrição no DOM visível, selo "PACOTE PREMIUM" sobre o topo da foto, botão "Ver pacotes" de ponta a ponta, `overflow 0`. Desktop 1440×900 conferido em screenshot: layout intacto.
+
+### Tarefa 178 — Espaço mobile: títulos das miniaturas maiores
+- **Status:** ✅ Concluída
+- **Descrição:** Cliente: "deixe os titulos na minuatura em espaço maiores".
+- **Implementado:** `src/index.css` (mobile): `.palco-aba` com `width: 5.65rem` (antes 5.1rem) e `font-size: 0.8rem` (antes 0.68rem), `line-height: 1.2`; `.palco-aba-nome` com `-webkit-line-clamp: 3` (antes 2) para os nomes longos ("Salão com jogos de mesas", "Brinquedos infláveis") aparecerem por inteiro em vez de cortados com reticências.
+- **Validação:** `npm run build` ✅ (49 módulos · CSS 63,55 kB · JS 269,14 kB); CDP mobile 390×844: nomes completos em até 3 linhas, abas com ~90px de largura, `overflow 0`.
 
 ---
 
