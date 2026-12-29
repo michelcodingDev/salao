@@ -1061,16 +1061,32 @@ svg {
     padding: 1.5rem 1.25rem 1.75rem;
   }
 
-  .palco-texto h3 {
-    font-size: clamp(1.9rem, 7vw, 2.6rem);
+  /* Mobile: painel enxuto — sem contador e sem título/descrição. O selo da
+     atração vai para o topo da foto (primeira coisa do card), acima dela;
+     o CTA fica abaixo da foto e as abas com miniatura trocam a atração.
+     As setas verticais dão lugar às abas/dots. */
+  .palco-contador,
+  .palco-texto {
+    display: none;
   }
 
-  /* Mobile: a foto fica limpa (sem texto, botões nem overlay por cima — o
-     painel com contador, selo, título, descrição e CTA fica abaixo dela) e as
-     abas com miniatura trocam a atração. As setas verticais dão lugar às
-     abas/dots. */
+  .palco-topo {
+    position: absolute;
+    top: 0.85rem;
+    left: 0.85rem;
+    right: 0.85rem;
+    z-index: 4;
+    justify-content: flex-start;
+    pointer-events: none;
+  }
+
   .palco-nav {
     display: none;
+  }
+
+  /* CTA "Ver pacotes" ocupando a largura toda do painel no mobile. */
+  .palco-rodape .btn-gold {
+    width: 100%;
   }
 
   /* Abas de atração: miniatura + nome; a ativa vira um cartão branco com a
@@ -1093,7 +1109,7 @@ svg {
 
   .palco-aba {
     flex: 0 0 auto;
-    width: 5.1rem;
+    width: 5.65rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1104,9 +1120,9 @@ svg {
     background: transparent;
     color: var(--ink-soft);
     font-family: inherit;
-    font-size: 0.68rem;
+    font-size: 0.8rem;
     font-weight: 700;
-    line-height: 1.15;
+    line-height: 1.2;
     text-align: center;
     cursor: pointer;
     scroll-snap-align: center;
@@ -1135,7 +1151,7 @@ svg {
 
   .palco-aba-nome {
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
