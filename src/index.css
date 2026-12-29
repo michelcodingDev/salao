@@ -1109,7 +1109,7 @@ svg {
 
   .palco-aba {
     flex: 0 0 auto;
-    width: 5.65rem;
+    width: 6.4rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1120,7 +1120,7 @@ svg {
     background: transparent;
     color: var(--ink-soft);
     font-family: inherit;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     font-weight: 700;
     line-height: 1.2;
     text-align: center;
